@@ -1,0 +1,43 @@
+# Configuración del panel de PANORAMA 593 (Pages CMS: app.pagescms.org)
+# Le dice al panel qué archivo editar y qué casillas mostrar.
+# Los "name" deben coincidir con los campos de noticias.json. No los cambies.
+content:
+  - name: noticias
+    label: Noticias
+    type: file
+    path: noticias.json
+    list: true
+    fields:
+      - name: seccion
+        label: Sección
+        type: select
+        required: true
+        default: Economía
+        options:
+          values: [Mercados, Economía, Empresas, Banca, Finanzas personales, Internacional, Opinión]
+      - name: titulo
+        label: Titular
+        type: string
+        required: true
+      - name: entradilla
+        label: Entradilla (resumen de una o dos frases)
+        type: text
+        required: true
+      - name: autor
+        label: Autor
+        type: string
+        default: Redacción
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: principal
+        label: Nota principal de la portada
+        type: boolean
+        default: false
+      - name: texto
+        label: Texto (línea en blanco = nuevo párrafo; ### al inicio = subtítulo)
+        type: text
+        required: true
