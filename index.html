@@ -363,6 +363,26 @@ footer p{margin:0 0 6px;font-size:14.5px}
 .vec .vpp{color:var(--soft);font-style:italic}
 .vtools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:10px 0 4px}
 
+/* ---------- 3.18c Ficha de cada acción (enlace #accion-CODIGO) ----------
+   a.acc   enlace en las tablas (código y nombre) que abre la ficha
+   .kpis   cuadritos con los datos clave
+   .graf   cada gráfico, con su título y su "Cómo leerlo"                 */
+a.acc{display:block}
+a.acc:hover b,a.acc:hover .co{color:var(--cel);text-decoration:underline}
+.tape a:hover b{text-decoration:underline}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin:18px 0 8px}
+.kpi{border:1px solid var(--line);border-top:3px solid var(--cel);padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--soft)}
+.kpi b{display:block;font-size:21px;margin-top:2px;white-space:normal}
+.kpi small{color:var(--soft);font-size:12.5px}
+.grafs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:26px;margin-top:22px}
+.graf{border-top:3px solid var(--ink);padding-top:10px}
+.graf h3{font-size:21px;margin-bottom:6px}
+.graf svg{width:100%;height:auto;display:block;margin-top:6px}
+.graf .ley{display:flex;gap:16px;font-size:13.5px;color:var(--soft)}
+.graf .ley i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.espera{padding:26px;text-align:center;color:var(--soft);border:1.5px dashed var(--line);font-size:15px}
+
 /* ---------- 3.19b Páginas numeradas al final de cada sección ----------
    Botones redondos  ‹ 1 2 3 … 9 ›  . La página abierta va rellena de color. */
 .pags{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:30px}
@@ -631,11 +651,16 @@ function aplicarMarca() {
 
 /* ---------- 5.7 Cinta, tablas y gráficos de cotizaciones ---------- */
 
+// Enlace a la ficha de una acción: el archivo + "#accion-" + su código.
+// Desde las tablas se abre en pestaña nueva (como las noticias).
+const enlaceAccion = (codigo, mismaPestana) => `href="#accion-${encodeURIComponent(codigo)}"`
+  + (mismaPestana ? "" : ` target="_blank" rel="noopener"`);
+
 // Cinta en movimiento: código, precio y variación de cada acción
 function dibujarCinta() {
   const items = mercado.q.map(q => {
     const v = variacion(q);
-    return `<span><b>${esc(q.c)}</b>${usd(q.p)} <i class="${colorDe(v)}">${flecha(v)} ${porcentaje(v)}</i></span>`;
+    return `<a ${enlaceAccion(q.c)}><b>${esc(q.c)}</b>${usd(q.p)} <i class="${colorDe(v)}">${flecha(v)} ${porcentaje(v)}</i></a>`;
   }).join("");
   // Se escribe dos veces seguidas para que la vuelta sea continua, sin saltos
   document.getElementById("tape").innerHTML = items + items;
@@ -646,7 +671,7 @@ function tablaBolsa(completa) {
   const cabecera = `<tr><th>Emisor</th><th>Cierre</th><th>Var.</th>${completa ? "<th>Anterior</th><th>Monto</th>" : ""}</tr>`;
   const filas = mercado.q.map(q => {
     const v = variacion(q);
-    return `<tr><td><b>${esc(q.c)}</b><span class="co">${esc(q.n)}</span></td>`
+    return `<tr><td><a class="acc" ${enlaceAccion(q.c)}><b>${esc(q.c)}</b><span class="co">${esc(q.n)}</span></a></td>`
       + `<td class="num">${usd(q.p)}</td>`
       + `<td class="num ${colorDe(v)}">${porcentaje(v)}</td>`
       + (completa ? `<td class="num">${usd(q.a)}</td><td class="num">${usd(q.v, 0)}</td>` : "")
@@ -672,7 +697,7 @@ function barrasVariacion() {
     const estilo = v >= 0
       ? `left:50%;width:${ancho}%;background:var(--up)`
       : `left:${50 - ancho}%;width:${ancho}%;background:var(--dn)`;
-    return `<div class="bar"><span><b>${esc(q.c)}</b> <span class="by">${esc(q.n)}</span></span>`
+    return `<div class="bar"><a class="acc" ${enlaceAccion(q.c)}><b>${esc(q.c)}</b> <span class="by">${esc(q.n)}</span></a>`
       + `<span class="tr"><i style="${estilo}"></i></span>`
       + `<span class="num ${colorDe(v)}" style="text-align:right">${porcentaje(v)}</span></div>`;
   }).join("") + `</div>`;
@@ -687,7 +712,7 @@ function tablaVector(lista, id) {
   const filas = lista.map(x => {
     const tiene = x.cierre != null;
     const v = tiene && x.anterior ? (x.cierre - x.anterior) / x.anterior * 100 : null;
-    return `<tr${tiene ? "" : ` class="sinp"`}><td><b>${esc(x.codigo)}</b><span class="co">${esc(x.emisor)}</span></td>`
+    return `<tr${tiene ? "" : ` class="sinp"`}><td><a class="acc" ${enlaceAccion(x.codigo)}><b>${esc(x.codigo)}</b><span class="co">${esc(x.emisor)}</span></a></td>`
       + `<td>${esc(x.tipo)}</td>`
       + `<td class="num">${precio(x.nominal)}</td>`
       + `<td class="num">${precio(x.precioUIO)}</td>`
@@ -705,7 +730,7 @@ function tablaVector(lista, id) {
 // Las dos tablas grandes, con su título y la nota de la fuente
 function tablasVector() {
   if (!vector) return "";
-  const nota = `<p class="note" style="margin-top:8px">Precio nacional de cierre del trimestre móvil según el vector de precios de las bolsas de valores de Quito y Guayaquil, al ${esc(fechaLarga(vector.fecha))}. Quito y Guayaquil = último precio en cada bolsa. Ruedas = días con negociación en el trimestre. Var. = cambio frente a la carga anterior. * No marcó precio: se muestra el valor patrimonial proporcional (VPP).</p>`;
+  const nota = `<p class="note" style="margin-top:8px">Pulsa el código de cualquier título para ver su ficha con gráficos. Precio nacional de cierre del trimestre móvil según el vector de precios de las bolsas de valores de Quito y Guayaquil, al ${esc(fechaLarga(vector.fecha))}. Quito y Guayaquil = último precio en cada bolsa. Ruedas = días con negociación en el trimestre. Var. = cambio frente a la carga anterior. * No marcó precio: se muestra el valor patrimonial proporcional (VPP).</p>`;
   return `<section class="blk"><div class="blkh"><h2>Todas las acciones</h2><span class="by">Bolsas de Quito y Guayaquil</span></div>${tablaVector(vector.acciones || [], "vac")}${nota}</section>`
     + `<section class="blk"><div class="blkh"><h2>Fondos de inversión y fideicomisos</h2><span class="by">Cuotas y valores de titularización</span></div>${tablaVector(vector.fondos || [], "vfo")}${nota}</section>`;
 }
@@ -973,6 +998,168 @@ function dibujarNoticia(id) {
 }
 
 
+/* ---------- 5.11c Ficha de cada acción, fondo o fideicomiso ----------
+   Se abre al pulsar un código en cualquier tabla (enlace #accion-SLU).
+   Usa historico.json: cada Excel que cargas en /actualizar le suma un
+   día. Por eso los gráficos se van llenando con el tiempo: con 1 día
+   solo hay datos; desde 2 días aparecen las líneas.
+   Cada día guarda por código: [cierre, Quito, Guayaquil, ruedas Quito,
+   ruedas Guayaquil, VPP].                                                 */
+
+// El historial se pide solo la primera vez que abres una ficha
+let HISTORICO = null;
+const pedirHistorico = () => HISTORICO ? Promise.resolve(HISTORICO)
+  : fetch("historico.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => (HISTORICO = d && Array.isArray(d.dias) ? d : { dias: [] }));
+
+// Fecha corta para los ejes: "9 dic"
+const fechaEje = t => aFecha(t).toLocaleDateString("es-EC", { day: "numeric", month: "short" }).replace(".", "");
+
+// Precio con 2 decimales, o 4 si es menor a 10 centavos de diferencia (fondos de $1.0729)
+const precioFicha = x => x == null ? "—" : usd(x, x < 10 ? 4 : 2).replace(/(\.\d\d)0+$/, "$1");
+
+// Gráfico de líneas. series = [{ nombre, color, puntos: [[fecha, valor], ...] }]
+// Devuelve un dibujo SVG de 720 x 260 que se ajusta al ancho de la pantalla.
+function graficoLineas(series, formato) {
+  const todos = series.flatMap(s => s.puntos);
+  const fechas = [...new Set(todos.map(p => p[0]))].sort();
+  if (fechas.length < 2) return "";
+  const W = 720, H = 260, izq = 70, der = 14, arr = 14, aba = 34;
+  let min = Math.min(...todos.map(p => p[1])), max = Math.max(...todos.map(p => p[1]));
+  if (min === max) { min -= Math.abs(min) * .05 || 1; max += Math.abs(max) * .05 || 1; }
+  const pad = (max - min) * .08; min -= pad; max += pad;
+  const X = f => izq + fechas.indexOf(f) / (fechas.length - 1) * (W - izq - der);
+  const Y = v => arr + (1 - (v - min) / (max - min)) * (H - arr - aba);
+  let s = "";
+  for (let i = 0; i <= 4; i++) {                       // 5 líneas guía con su valor
+    const v = min + (max - min) * i / 4, y = Y(v);
+    s += `<line x1="${izq}" x2="${W - der}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${izq - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--soft)">${esc(formato(v))}</text>`;
+  }
+  const marcas = fechas.length <= 6 ? fechas : [0, .25, .5, .75, 1].map(k => fechas[Math.round(k * (fechas.length - 1))]);
+  for (const f of new Set(marcas)) s += `<text x="${X(f)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--soft)">${esc(fechaEje(f))}</text>`;
+  for (const se of series) {
+    if (!se.puntos.length) continue;
+    s += `<polyline fill="none" stroke="${se.color}" stroke-width="2.5" points="${se.puntos.map(p => X(p[0]) + "," + Y(p[1])).join(" ")}"/>`;
+    if (se.puntos.length <= 40) s += se.puntos.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${se.color}"><title>${esc(fechaCorta(p[0]))}: ${esc(formato(p[1]))}</title></circle>`).join("");
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de líneas">${s}</svg>`;
+}
+
+// Gráfico de barras. puntos = [[fecha, valor], ...]. Verdes hacia arriba, rojas hacia abajo.
+function graficoBarras(puntos, formato, colorFijo) {
+  if (puntos.length < 1) return "";
+  const W = 720, H = 240, izq = 70, der = 14, arr = 14, aba = 34;
+  const max = Math.max(0, ...puntos.map(p => p[1])), min = Math.min(0, ...puntos.map(p => p[1]));
+  const rango = (max - min) || 1;
+  const Y = v => arr + (1 - (v - min) / rango) * (H - arr - aba);
+  const ancho = (W - izq - der) / puntos.length;
+  let s = `<line x1="${izq}" x2="${W - der}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
+  for (const v of [max, min].filter((v, i, a) => v !== 0 && a.indexOf(v) === i))
+    s += `<text x="${izq - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--soft)">${esc(formato(v))}</text>`;
+  s += `<text x="${izq - 8}" y="${Y(0) + 4}" text-anchor="end" font-size="12" fill="var(--soft)">0</text>`;
+  puntos.forEach(([f, v], i) => {
+    const x = izq + i * ancho + ancho * .15, w = Math.max(2, ancho * .7);
+    const color = colorFijo || (v >= 0 ? "var(--up)" : "var(--dn)");
+    s += `<rect x="${x}" y="${Math.min(Y(v), Y(0))}" width="${w}" height="${Math.abs(Y(v) - Y(0))}" fill="${color}"><title>${esc(fechaCorta(f))}: ${esc(formato(v))}</title></rect>`;
+    if (puntos.length <= 8 || i === 0 || i === puntos.length - 1) s += `<text x="${x + w / 2}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--soft)">${esc(fechaEje(f))}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras">${s}</svg>`;
+}
+
+// Un gráfico con su título, leyenda y explicación. Si aún no hay datos, un aviso.
+const cajaGrafico = (titulo, dibujo, leer, leyenda = "") => `<div class="graf"><h3>${titulo}</h3>${leyenda}`
+  + (dibujo || `<div class="espera">Este gráfico aparecerá cuando haya al menos 2 días de precios. Cada Excel que cargas en /actualizar suma un día.</div>`)
+  + `<p class="note" style="margin-top:6px"><b>Cómo leerlo:</b> ${leer}</p></div>`;
+
+// Palabras del nombre que sirven para buscar noticias (se quitan las muy comunes)
+const COMUNES = new Set("banco corporacion fondo inversion colectivo cotizado fideicomiso mercantil holding forestal nacional ecuador compania sociedad anonima titularizacion conjunto".split(" "));
+const clavesDe = nombre => [...palabras(nombre)].filter(w => !COMUNES.has(w));
+
+function dibujarFicha(codigo) {
+  redaccion.hidden = true;
+  seccionActual = "Mercados";
+  dibujarMenu();
+  dibujarCinta();
+  const titulo = [...(vector?.acciones || []), ...(vector?.fondos || [])].find(x => x.codigo === codigo);
+  const destacada = mercado.q.find(q => q.c === codigo);
+  if (!titulo && !destacada) {
+    vista.innerHTML = `<div class="empty">No encontramos el título ${esc(codigo)}. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
+    return;
+  }
+  const nombre = destacada?.n || titulo.emisor;
+  document.title = codigo + " · " + nombre + " | " + (C.nombre || "Diario");
+  vista.innerHTML = `<div class="espera">Cargando el historial de ${esc(codigo)}…</div>`;
+  window.scrollTo(0, 0);
+
+  pedirHistorico().then(hist => {
+    if (location.hash !== "#accion-" + encodeURIComponent(codigo)) return;   // ya te fuiste a otra página
+    // Serie de este código: un punto por día que tenga datos
+    const dias = hist.dias.filter(d => d.p && d.p[codigo]).map(d => {
+      const [c, u, g, ru, rg, vpp] = d.p[codigo];
+      return { f: d.fecha, c, u, g, ru: ru || 0, rg: rg || 0, vpp };
+    });
+    const conPrecio = dias.filter(d => d.c != null);
+    const ultimo = titulo ? { c: titulo.cierre, u: titulo.precioUIO, g: titulo.precioGYE, ru: titulo.ruedasUIO, rg: titulo.ruedasGYE, vpp: titulo.vpp } : {};
+    const cierre = destacada ? destacada.p : ultimo.c;
+    const anterior = destacada ? destacada.a : titulo.anterior;
+    const varDia = cierre != null && anterior ? (cierre - anterior) / anterior * 100 : null;
+    const precios = conPrecio.map(d => d.c);
+    const maximo = precios.length ? Math.max(...precios) : null, minimo = precios.length ? Math.min(...precios) : null;
+    const desdeInicio = conPrecio.length >= 2 ? (conPrecio[conPrecio.length - 1].c / conPrecio[0].c - 1) * 100 : null;
+    const pvpp = cierre != null && ultimo.vpp ? cierre / ultimo.vpp : null;
+    const brecha = ultimo.u != null && ultimo.g != null ? (ultimo.u / ultimo.g - 1) * 100 : null;
+    const fechaDatos = destacada ? mercado.d : vector.fecha;
+
+    // Cuadritos de datos clave
+    const kpi = (nombreDato, valor, nota = "", clase = "") => `<div class="kpi"><span>${nombreDato}</span><b class="num ${clase}">${valor}</b>${nota ? `<small>${nota}</small>` : ""}</div>`;
+    const kpis = kpi("Último cierre", precioFicha(cierre), esc(fechaCorta(fechaDatos)))
+      + kpi("Variación", varDia == null ? "—" : porcentaje(varDia), "frente a la carga anterior", varDia == null ? "" : colorDe(varDia))
+      + kpi("Máximo", precioFicha(maximo), `en ${conPrecio.length} ${conPrecio.length === 1 ? "día" : "días"} de historial`)
+      + kpi("Mínimo", precioFicha(minimo), `en ${conPrecio.length} ${conPrecio.length === 1 ? "día" : "días"} de historial`)
+      + kpi("Desde la primera carga", desdeInicio == null ? "—" : porcentaje(desdeInicio), conPrecio.length ? "desde el " + esc(fechaCorta(conPrecio[0].f)) : "", desdeInicio == null ? "" : colorDe(desdeInicio))
+      + (titulo ? kpi("Precio / VPP", pvpp == null ? "—" : pvpp.toFixed(2) + " veces", "menos de 1 = cotiza bajo su valor en libros") : "")
+      + (titulo ? kpi("Ruedas en el trimestre", String((ultimo.ru || 0) + (ultimo.rg || 0)), `Quito ${ultimo.ru || 0} · Guayaquil ${ultimo.rg || 0}`) : "")
+      + (titulo ? kpi("Valor nominal", precioFicha(titulo.nominal), esc(titulo.tipo)) : "");
+
+    // Gráficos
+    const fmtP = v => precioFicha(v);
+    const lineaPrecio = graficoLineas([{ nombre: "Cierre", color: "var(--cel)", puntos: conPrecio.map(d => [d.f, d.c]) }], fmtP);
+    const lineasBolsas = graficoLineas([
+      { nombre: "Quito", color: "var(--cel)", puntos: dias.filter(d => d.u != null).map(d => [d.f, d.u]) },
+      { nombre: "Guayaquil", color: "#e0a526", puntos: dias.filter(d => d.g != null).map(d => [d.f, d.g]) }], fmtP);
+    const cambios = conPrecio.slice(1).map((d, i) => [d.f, (d.c / conPrecio[i].c - 1) * 100]);
+    const barrasCambio = cambios.length >= 1 ? graficoBarras(cambios, v => porcentaje(v)) : "";
+    const barrasRuedas = dias.length >= 2 ? graficoBarras(dias.map(d => [d.f, d.ru + d.rg]), v => String(Math.round(v)), "var(--ink)") : "";
+    const lineaVpp = titulo ? graficoLineas([
+      { nombre: "Cierre", color: "var(--cel)", puntos: conPrecio.map(d => [d.f, d.c]) },
+      { nombre: "VPP", color: "var(--soft)", puntos: dias.filter(d => d.vpp != null).map(d => [d.f, d.vpp]) }], fmtP) : "";
+    const ley = (a, b) => `<div class="ley"><span><i style="background:var(--cel)"></i>${a}</span><span><i style="background:${b[1]}"></i>${b[0]}</span></div>`;
+
+    // Noticias que mencionan a la empresa
+    const claves = clavesDe(nombre + " " + (titulo?.emisor || ""));
+    const noticias = claves.length ? NOTICIAS.filter(n => { const t = palabras(n.t + " " + n.d + " " + n.b); return claves.some(w => t.has(w)); }).slice(0, 4) : [];
+
+    vista.innerHTML = `<article class="nota">
+      <div class="nh"><h2>Mercados</h2><nav aria-label="Volver"><button type="button" data-s="Mercados" aria-pressed="false">← Volver a Mercados</button></nav></div>
+      <p class="sk">${esc(titulo ? titulo.tipo : "Acción")}${titulo ? " · código " + esc(codigo) : ""}</p>
+      <h1 class="nt">${esc(nombre)}</h1>
+      <p class="by">Datos al ${esc(fechaLarga(fechaDatos))}. Fuente: vector de precios de las bolsas de valores de Quito y Guayaquil.</p>
+      <div class="kpis">${kpis}</div>
+      <div class="grafs">
+        ${cajaGrafico("Precio de cierre", lineaPrecio, "la línea muestra el precio nacional de cierre de cada día cargado. Si sube con el tiempo, el mercado está pagando más por este título.")}
+        ${cajaGrafico("Cambio de un día a otro", barrasCambio, "cada barra es cuánto subió (verde) o bajó (roja) el precio frente al día anterior cargado. Muchas barras grandes = precio más volátil, más riesgo.")}
+        ${titulo ? cajaGrafico("Quito vs Guayaquil", lineasBolsas, "último precio en cada bolsa. Si las líneas se separan, el mismo título se está pagando distinto según la bolsa.", ley("Quito", ["Guayaquil", "#e0a526"])) : ""}
+        ${titulo ? cajaGrafico("Actividad: ruedas en el trimestre", barrasRuedas, "cuántos días se negoció en los últimos 3 meses (Quito + Guayaquil). Más ruedas = más fácil comprar o vender sin mover mucho el precio (más liquidez).") : ""}
+        ${titulo ? cajaGrafico("Precio frente a su valor en libros (VPP)", lineaVpp, "el VPP es lo que vale cada acción según el patrimonio de la empresa. Si el precio está por debajo del VPP, el mercado la valora menos que sus libros; si está muy por encima, espera más de ella.", ley("Cierre", ["VPP", "var(--soft)"])) : ""}
+      </div>
+      ${noticias.length ? `<section class="blk"><div class="blkh"><h2>Noticias relacionadas</h2></div><div class="grid">${noticias.map(x => tarjeta(x)).join("")}</div></section>` : ""}
+      <p class="note" style="margin-top:26px">Información referencial con fines informativos. No es una recomendación de compra o venta. Variación = cambio frente al Excel cargado antes.</p>
+      <div class="tools"><button class="btn ghost" type="button" id="cp">Copiar enlace</button><span class="by" id="cpm" role="status"></span></div>
+    </article>`;
+  });
+}
+
+
 /* ---------- 5.11b Archivo: todas las noticias, de la más nueva a la más vieja ----------
    Se abre con el botón "Archivo" del menú (enlace: panorama593.com/#archivo).
    Tiene un buscador (busca en titular, entradilla y texto, sin importar
@@ -1043,12 +1230,14 @@ function listarArchivo() {
 
 /* ---------- 5.12 ¿Qué página mostrar? ----------
    Mira el final del enlace: si empieza por "#nota-" muestra esa noticia;
-   si es "#archivo", el Archivo; si no, la portada (o la sección elegida). */
+   si es "#archivo", el Archivo; si empieza por "#accion-", la ficha de esa
+   acción; si no, la portada (o la sección elegida).                       */
 function mostrarPagina() {
   const destino = location.hash.slice(1);
   dibujarMenu();                                          // marca en el menú dónde estás
   if (destino.startsWith("nota-")) { dibujarNoticia(destino.slice(5)); return; }
   if (destino === "archivo") { dibujarArchivo(); return; }
+  if (destino.startsWith("accion-")) { dibujarFicha(decodeURIComponent(destino.slice(7))); return; }
   redaccion.hidden = false;
   document.title = C.nombre || "Diario";
   dibujarPortada();
@@ -1064,7 +1253,7 @@ document.addEventListener("click", e => {
     seccionActual = botonSeccion.dataset.s;
     paginaActual = 1;                                   // una sección nueva empieza en su página 1
     // Si estabas leyendo una noticia o en el Archivo, vuelve al diario
-    if (location.hash.startsWith("#nota-") || location.hash === "#archivo") { location.hash = "portada"; return; }
+    if (location.hash.startsWith("#nota-") || location.hash.startsWith("#accion-") || location.hash === "#archivo") { location.hash = "portada"; return; }
     dibujarMenu();
     dibujarPortada();
     window.scrollTo({ top: 0, behavior: "smooth" });
