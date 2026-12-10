@@ -41,3 +41,42 @@ content:
         label: Texto (línea en blanco = nuevo párrafo; ### al inicio = subtítulo)
         type: text
         required: true
+
+  # Cotizaciones destacadas: la cinta de arriba, la tabla de la portada y la
+  # primera tabla de Mercados. Agrega o quita acciones con los botones del panel.
+  # El "código" debe ser el del Excel (columna CODIGO EMISOR, ej. SLU, PCD)
+  # para que la página /actualizar ponga el cierre nuevo sola.
+  - name: cotizaciones
+    label: Cotizaciones destacadas
+    type: file
+    path: cotizaciones.json
+    fields:
+      - name: fecha
+        label: Fecha de la jornada
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: acciones
+        label: Acciones
+        type: object
+        list: true
+        fields:
+          - name: codigo
+            label: Código (el del Excel, ej. SLU)
+            type: string
+            required: true
+          - name: empresa
+            label: Empresa
+            type: string
+            required: true
+          - name: cierre
+            label: Cierre de hoy (USD, decimales con punto)
+            type: number
+            required: true
+          - name: anterior
+            label: Cierre anterior (USD)
+            type: number
+          - name: monto
+            label: Monto negociado (USD, sin comas)
+            type: number
