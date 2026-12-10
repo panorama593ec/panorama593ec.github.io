@@ -7,10 +7,12 @@
   Qué hace esta página:
     1. Lees aquí el Excel del vector de precios (por ejemplo "Vectores Final.xls").
     2. Toma la hoja "Renta Variable": acciones, fondos de inversión y fideicomisos.
-    3. Te prepara dos archivos para subir a GitHub:
+    3. Te prepara tres archivos para subir a GitHub:
          vector.json        las tablas "Todas las acciones" y "Fondos y fideicomisos"
          cotizaciones.json  tus acciones destacadas (cinta y tabla de la portada)
                             con el cierre nuevo; el cierre de antes pasa a "anterior".
+         historico.json     el historial: le suma el día de este Excel. Con él se
+                            dibujan los gráficos de la ficha de cada acción.
 
   El Excel se lee en tu computadora: no se envía a ningún lado.
   Usa la librería SheetJS (archivo xlsx.full.min.js, en esta misma carpeta).
@@ -78,12 +80,15 @@ ol{padding-left:1.3em} li{margin:6px 0}
   <!-- Paso 3: descargar y subir -->
   <div class="box" id="bajar" hidden>
     <h2><span class="paso">3</span>Descarga y sube a GitHub</h2>
-    <button class="btn" type="button" id="b1">Descargar vector.json</button>
-    <button class="btn" type="button" id="b2">Descargar cotizaciones.json</button>
+    <button class="btn" type="button" id="b0">Descargar los 3 archivos</button>
+    <p class="note" style="margin-top:8px">Si el navegador pregunta si permites descargar varios archivos, pulsa <b>Permitir</b>. Si no bajan los 3, usa estos botones uno por uno:</p>
+    <button class="btn" type="button" id="b1" style="background:#5b6670">vector.json</button>
+    <button class="btn" type="button" id="b2" style="background:#5b6670">cotizaciones.json</button>
+    <button class="btn" type="button" id="b3" style="background:#5b6670">historico.json</button>
     <ol>
-      <li>Pulsa los dos botones. Los archivos quedan en tu carpeta <b>Descargas</b>.</li>
-      <li>En GitHub, abre tu repositorio y pulsa <b>Add file → Upload files</b>.</li>
-      <li>Arrastra <b>vector.json</b> y <b>cotizaciones.json</b> (si el nombre termina en "(1)", renómbralo antes, sin el "(1)").</li>
+      <li>Los archivos quedan en tu carpeta <b>Descargas</b>.</li>
+      <li>En GitHub, abre tu repositorio (la página principal, donde está index.html) y pulsa <b>Add file → Upload files</b>.</li>
+      <li>Arrastra <b>vector.json</b>, <b>cotizaciones.json</b> e <b>historico.json</b> (si el nombre termina en "(1)", renómbralo antes, sin el "(1)").</li>
       <li>Pulsa <b>Commit changes</b>. En unos minutos se ve en panorama593.com.</li>
     </ol>
   </div>
@@ -207,8 +212,8 @@ const pedir = archivo => fetch("../" + archivo, { cache: "no-cache" }).then(r =>
 
 
 /* ---------- 3.4 Armar los archivos nuevos ---------- */
-let leido = null, vectorViejo = null, cotizViejas = null;
-let vectorNuevo = null, cotizNuevas = null;
+let leido = null, vectorViejo = null, cotizViejas = null, historicoViejo = null;
+let vectorNuevo = null, cotizNuevas = null, historicoNuevo = null;
 
 function armar() {
   const fecha = document.getElementById("fe").value || leido.fecha || aTexto(new Date());
@@ -242,12 +247,26 @@ function armar() {
   });
   cotizNuevas = { fecha, acciones };
 
+  // historico.json: se agrega el día de este Excel (si ya estaba esa fecha, se reemplaza).
+  // Por cada código: [cierre, precio Quito, precio Guayaquil, ruedas Quito, ruedas Guayaquil, VPP]
+  const p = {};
+  for (const r of [...leido.acciones, ...leido.fondos]) p[r.codigo] = [r.cierre, r.precioUIO, r.precioGYE, r.ruedasUIO, r.ruedasGYE, r.vpp];
+  const dias = (historicoViejo?.dias || []).filter(d => d.fecha !== fecha);
+  dias.push({ fecha, p });
+  dias.sort((x, y) => x.fecha < y.fecha ? -1 : 1);
+  historicoNuevo = {
+    nota: historicoViejo?.nota || "Historial de precios. Lo arma solo la página /actualizar: cada Excel agrega un día. No hace falta editarlo a mano. Orden de cada lista: cierre nacional, precio Quito, precio Guayaquil, ruedas Quito, ruedas Guayaquil, VPP.",
+    dias
+  };
+
   // Muestra el resumen
   const conPrecio = l => l.filter(r => r.cierre != null).length;
   document.getElementById("resumen").innerHTML =
     `<span class="ok">Excel leído.</span> ${leido.acciones.length} acciones (${conPrecio(leido.acciones)} con precio) y `
     + `${leido.fondos.length} fondos y fideicomisos (${conPrecio(leido.fondos)} con precio).`
-    + (vectorViejo ? "" : `<br><span class="note">Es la primera carga: la variación se verá desde la próxima vez que subas un Excel.</span>`);
+    + (vectorViejo ? "" : `<br><span class="note">Es la primera carga: la variación se verá desde la próxima vez que subas un Excel.</span>`)
+    + `<br>El historial tendrá <b>${historicoNuevo.dias.length} ${historicoNuevo.dias.length === 1 ? "día" : "días"}</b> de precios`
+    + (historicoViejo ? "." : ` <span class="err">(no pudimos leer el historial publicado: empezará de cero)</span>.`);
   const cifra = x => x == null || x === "" ? "—" : "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
   document.getElementById("dest").innerHTML = acciones.length
     ? acciones.map((a, i) => {
@@ -274,7 +293,7 @@ document.getElementById("xl").addEventListener("change", async e => {
   try {
     const libro = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
     leido = leerRentaVariable(libro);
-    [vectorViejo, cotizViejas] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json")]);
+    [vectorViejo, cotizViejas, historicoViejo] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json"), pedir("historico.json")]);
     document.getElementById("fe").value = leido.fecha || aTexto(new Date());
     estado.textContent = "";
     armar();
@@ -288,10 +307,14 @@ document.getElementById("xl").addEventListener("change", async e => {
 // Si cambias la fecha, se vuelve a armar
 document.getElementById("fe").addEventListener("change", () => leido && armar());
 
-// Descargar un archivo .json
-function descargar(nombre, datos) {
+// Descargar un archivo .json. "compacto" = sin espacios (para el historial, que crece mucho):
+// cada día queda en una sola línea.
+function descargar(nombre, datos, compacto) {
+  const texto = compacto
+    ? JSON.stringify(datos).replace('"dias":[{', '"dias":[\n{').replace(/\}\},\{"fecha"/g, '}},\n{"fecha"')
+    : JSON.stringify(datos, null, 2);
   const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2) + "\n"], { type: "application/json" }));
+  enlace.href = URL.createObjectURL(new Blob([texto + "\n"], { type: "application/json" }));
   enlace.download = nombre;
   document.body.appendChild(enlace);
   enlace.click();
@@ -299,6 +322,13 @@ function descargar(nombre, datos) {
 }
 document.getElementById("b1").addEventListener("click", () => descargar("vector.json", vectorNuevo));
 document.getElementById("b2").addEventListener("click", () => descargar("cotizaciones.json", cotizNuevas));
+document.getElementById("b3").addEventListener("click", () => descargar("historico.json", historicoNuevo, true));
+// "Descargar los 3 archivos": uno detrás de otro, con una pausa corta entre cada uno
+document.getElementById("b0").addEventListener("click", () => {
+  descargar("vector.json", vectorNuevo);
+  if (cotizNuevas.acciones.length) setTimeout(() => descargar("cotizaciones.json", cotizNuevas), 600);
+  setTimeout(() => descargar("historico.json", historicoNuevo, true), 1200);
+});
 
 }
 </script>
