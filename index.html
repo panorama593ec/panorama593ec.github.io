@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  #####################################################################
+  MAPA DE ESTE ARCHIVO
+  Este archivo es todo el diario. Está dividido en 5 partes.
+  Para saltar a una parte, pulsa Ctrl + F (en Mac, Cmd + F) y escribe
+  su nombre, por ejemplo  PARTE 3 .
+
+    PARTE 1 · ZONA PARA EDITAR   Nombre, lema, color, secciones y cotizaciones.
+    PARTE 2 · NOTICIAS           Todas las noticias del diario.
+    PARTE 3 · ESTILOS            Colores, letras, tamaños y espacios (CSS).
+    PARTE 4 · ESTRUCTURA         Los bloques que forman la página (HTML).
+    PARTE 5 · FUNCIONAMIENTO     Lo que hace que todo se mueva (JavaScript).
+
+  Para el día a día solo necesitas las partes 1 y 2.
+  Las partes 3, 4 y 5 están comentadas para que entiendas qué hace cada
+  cosa. Si cambias algo ahí, guarda antes una copia del archivo.
+
+  Cómo leer los comentarios:
+    En HTML los comentarios van entre  <!- -  y  - ->  (sin espacios).
+    En CSS y JavaScript van entre  /*  y  */  o después de  //  .
+    El navegador ignora los comentarios: son notas solo para ti.
+  #####################################################################
+-->
+
+<!-- =====================================================================
+     PARTE 1 · ZONA PARA EDITAR
+     Cambia solo lo que está entre comillas "..."
+     Guarda el archivo y vuelve a abrirlo en el navegador para ver el cambio.
+     ===================================================================== -->
+<script>
+window.DIARIO = {
+  // 1. Nombre del diario. La última palabra sale en el color de marca.
+  nombre: "PANORAMA 593",
+
+  // 2. Frase que aparece debajo del nombre.
+  lema: "Diario de economía y mercados del Ecuador",
+
+  // 3. Ciudad y país (arriba a la derecha y en el pie de página).
+  ciudad: "Guayaquil, Ecuador",
+
+  // 4. Correo de contacto (pie de página).
+  correo: "redaccion@ejemplo.com",
+
+  // 5. Color de marca, en código hexadecimal (busca "selector de color" en Google).
+  color: "#1478b8",
+
+  // 6. Aviso legal del pie de página.
+  aviso: "La información de mercado es referencial y no constituye recomendación de inversión.",
+
+  // 7. Franja de aviso celeste debajo del menú. Déjala vacía ("") para ocultarla.
+  avisoPrueba: "Edición de lanzamiento: las cotizaciones de la tabla son de ejemplo, no datos reales de la bolsa.",
+
+  // 8. Secciones del menú, en el orden en que aparecen. "Portada" y "Mercados" deben quedarse.
+  secciones: ["Portada","Mercados","Economía","Empresas","Banca","Finanzas personales","Internacional","Opinión"],
+
+  // 9. Acciones de la cinta y la tabla. Orden: código, empresa, cierre, cierre anterior, monto negociado.
+  //    Decimales con punto (2.10), montos sin comas ni $ (184000).
+  acciones: [
+    ["FAV", "Corporación Favorita", 2.10, 2.08, 184000],
+    ["HOL", "Holcim Ecuador", 41.50, 41.90, 62000],
+    ["PIC", "Banco Pichincha", 88.00, 88.00, 15000],
+    ["BGU", "Banco Guayaquil", 1.02, 1.00, 97000],
+    ["PRO", "Produbanco", 0.82, 0.83, 71000],
+    ["CNA", "Cervecería Nacional", 36.00, 35.40, 8400],
+    ["BOL", "Banco Bolivariano", 1.15, 1.15, 12500],
+    ["SCA", "San Carlos", 0.68, 0.66, 9800],
+    ["SUR", "Surpapelcorp", 3.20, 3.25, 5600],
+    ["CON", "Conclina", 2.45, 2.40, 3100]
+  ],
+
+  // 10. Fecha de esa jornada (año-mes-día).
+  fechaJornada: "2026-12-07"
+};
+</script>
+<!-- ===================== FIN DE LA ZONA PARA EDITAR ===================== -->
+
+<!-- =====================================================================
+     PARTE 2 · NOTICIAS
+     Para agregar una noticia nueva:
+     1. Escríbela en el formulario "Publicar una nota" del diario y pulsa "Crear noticia".
+     2. Copia el código que aparece.
+     3. Pégalo justo debajo de la línea que dice  PEGA AQUÍ  (más abajo).
+     4. Guarda el archivo (Ctrl + S) y recarga el diario (F5).
+
+     Qué es cada campo de una noticia:
+       seccion     En qué sección del menú aparece (debe estar en la lista de la PARTE 1).
+       titulo      El titular. También forma el enlace de la noticia.
+       entradilla  El resumen corto que va bajo el titular.
+       autor       Quién firma. Por defecto, "Redacción".
+       fecha       Año-mes-día. Las noticias se ordenan solas por fecha.
+       principal   true = sale en grande arriba en la portada; false = no.
+       texto       El cuerpo, entre acentos graves ` `. Una línea en blanco separa
+                   párrafos; una línea que empieza con ### es un subtítulo.
+
+     Para borrar una noticia, borra desde su llave { hasta su }, (con la coma).
+     ===================================================================== -->
+<script>
+window.NOTAS = [
+  // ↓↓↓ PEGA AQUÍ las noticias nuevas ↓↓↓
+
+  {
+    seccion: "Mercados",
+    titulo: "El mercado de valores ecuatoriano apunta a otro año récord de negociaciones",
+    entradilla: "Las bolsas de Quito y Guayaquil proyectan cerca de USD 20.000 millones negociados en 2026. La renta fija sigue dominando.",
+    autor: "Redacción",
+    fecha: "2026-12-07",
+    principal: true,
+    texto: `Las proyecciones del sector apuntan a que las negociaciones bursátiles en Ecuador ronden los USD 20.000 millones en 2026, según reportó Primicias.
+
+### Renta fija manda
+La mayor parte del volumen corresponde a renta fija: obligaciones, papel comercial y títulos del Estado. Las acciones son todavía una fracción pequeña del total.
+
+### Qué mirar
+La liquidez de las acciones locales es baja: pocas empresas concentran la mayoría de las operaciones, por lo que un solo negocio puede mover mucho el precio de un día.
+
+Texto de ejemplo para mostrar el formato de la nota principal.`
+  },
+
+  {
+    seccion: "Finanzas personales",
+    titulo: "Cómo leer una cotización de la bolsa sin ser experto",
+    entradilla: "Cierre, variación y monto negociado: lo que dice cada columna de la tabla de mercados.",
+    autor: "Redacción",
+    fecha: "2026-12-06",
+    principal: false,
+    texto: `El cierre es el último precio al que se negoció una acción en la jornada. La variación compara ese precio con el cierre anterior.
+
+### Monto negociado
+Indica cuánto dinero cambió de manos. Un precio que sube con poco monto dice menos que uno que sube con mucho.`
+  },
+
+  {
+    seccion: "Economía",
+    titulo: "Dolarización: por qué las decisiones de la Fed se sienten en Ecuador",
+    entradilla: "Sin política monetaria propia, las tasas de Estados Unidos influyen en el crédito local.",
+    autor: "Redacción",
+    fecha: "2026-12-05",
+    principal: false,
+    texto: `Desde el año 2000 Ecuador usa el dólar como moneda oficial. Eso significa que el país no fija su propia tasa de política monetaria.
+
+### El canal del crédito
+Cuando las tasas internacionales suben, el financiamiento externo se encarece y eso puede trasladarse al costo del crédito local.`
+  },
+
+  {
+    seccion: "Opinión",
+    titulo: "Más empresas medianas deberían mirar la bolsa",
+    entradilla: "Emitir obligaciones o papel comercial puede costar menos que un crédito bancario.",
+    autor: "Consejo editorial",
+    fecha: "2026-12-04",
+    principal: false,
+    texto: `El mercado de valores sigue siendo, para muchas empresas medianas, un territorio desconocido.
+
+Texto de ejemplo para mostrar el formato de una columna de opinión.`
+  },
+
+  {
+    seccion: "Banca",
+    titulo: "Qué revisar en los resultados trimestrales de un banco",
+    entradilla: "Morosidad, liquidez y rentabilidad sobre patrimonio: tres indicadores para empezar.",
+    autor: "Redacción",
+    fecha: "2026-12-03",
+    principal: false,
+    texto: `La morosidad mide qué parte de la cartera no se está pagando a tiempo. La liquidez, cuánto dinero disponible tiene el banco frente a sus depósitos. El ROE, cuánto gana sobre el capital de sus accionistas.`
+  },
+
+  {
+    seccion: "Empresas",
+    titulo: "Acciones u obligaciones: dos formas de financiarse en bolsa",
+    entradilla: "Con las acciones entran nuevos socios; con las obligaciones, la empresa se endeuda y paga intereses.",
+    autor: "Redacción",
+    fecha: "2026-12-02",
+    principal: false,
+    texto: `Una acción da una parte de la propiedad de la empresa. Una obligación es una deuda con plazo e interés definidos.
+
+Texto de ejemplo.`
+  },
+
+  {
+    seccion: "Internacional",
+    titulo: "Petróleo y riesgo país: la pareja que vigilan los inversionistas",
+    entradilla: "Por qué el precio del crudo y el diferencial de los bonos suelen moverse juntos para Ecuador.",
+    autor: "Redacción",
+    fecha: "2026-12-01",
+    principal: false,
+    texto: `El petróleo es una fuente importante de ingresos fiscales y de dólares para Ecuador, por eso su precio pesa en la percepción de riesgo de los bonos del país.
+
+Texto de ejemplo.`
+  },
+
+  {
+    seccion: "Finanzas personales",
+    titulo: "Fondo de emergencia: cuántos meses de gastos guardar",
+    entradilla: "La recomendación habitual va de tres a seis meses de gastos básicos.",
+    autor: "Redacción",
+    fecha: "2026-11-30",
+    principal: false,
+    texto: `Un fondo de emergencia evita endeudarse ante imprevistos. Lo usual es apuntar a entre tres y seis meses de gastos esenciales, en un lugar seguro y de fácil acceso.`
+  },
+];
+</script>
+<!-- ========================= FIN DE NOTICIAS ========================= -->
+
+<title>PANORAMA 593</title>
+<!-- Datos para Google y para cuando compartes el enlace en WhatsApp, Facebook,
+     LinkedIn o X: título, descripción e imagen de la vista previa.
+     Tu dominio es panorama593.com (aparece en og:url y og:image). -->
+<meta name="description" content="PANORAMA 593: noticias de economía, mercados y finanzas del Ecuador. Cotizaciones de la bolsa, empresas, banca y finanzas personales.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PANORAMA 593">
+<meta property="og:title" content="PANORAMA 593 · Economía y mercados del Ecuador">
+<meta property="og:description" content="Noticias de economía, mercados y finanzas del Ecuador.">
+<meta property="og:url" content="https://panorama593.com/">
+<meta property="og:image" content="https://panorama593.com/img/compartir.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Iconito de la pestaña del navegador y del celular -->
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<!-- Tipos de letra de Google Fonts:
+     Newsreader (titulares y cuerpo de las noticias), Public Sans (menús y textos
+     pequeños) e IBM Plex Mono (precios, para que los números queden alineados). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   PARTE 3 · ESTILOS (CSS)
+   Aquí se decide cómo se ve todo: colores, letras, tamaños y espacios.
+   Cada regla dice:  a qué se aplica { qué propiedad: qué valor; }
+   Los nombres que empiezan con punto (.card, .tape...) son "clases":
+   etiquetas que se ponen a los bloques de la PARTE 4.
+   ===================================================================== */
+
+/* ---------- 3.1 Paleta de colores ----------
+   Cada color tiene dos valores: light-dark(modo claro, modo oscuro).
+   --bg     fondo de la página          --ink    color del texto
+   --soft   texto secundario (gris)     --line   líneas divisorias
+   --cel    color de marca (celeste; lo cambia "color" de la PARTE 1)
+   --celbg  fondo celeste muy suave     --panel  fondo de la Redacción
+   --up     verde para lo que sube      --dn     rojo para lo que baja      */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1216);
+  --ink:light-dark(#111418,#eef2f5);
+  --soft:light-dark(#545c66,#a9b3bd);
+  --line:light-dark(#d9dee3,#29323b);
+  --cel:light-dark(#1478b8,#5fb8ee);
+  --celbg:light-dark(#eaf4fb,#132636);
+  --up:light-dark(#0a7d43,#3ddc84);
+  --dn:light-dark(#c8272d,#ff6b6b);
+  --panel:light-dark(#f5f7f9,#151b21);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- 3.2 Base: letra, fondo y títulos ---------- */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Newsreader,Georgia,serif;font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+/* Contorno visible al navegar con el teclado (tecla Tab) */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
+/* Ancho máximo del contenido (1240 px) centrado, con margen a los lados */
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+
+/* ---------- 3.3 Números de bolsa ---------- */
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}      /* sube: verde */
+.dn{color:var(--dn)}      /* baja: rojo */
+.eq{color:var(--soft)}    /* sin cambio: gris */
+
+/* ---------- 3.4 Franja superior (fecha y ciudad) ---------- */
+.top{border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding-block:8px}
+
+/* ---------- 3.5 Cabecera: nombre del diario y lema ---------- */
+.mast{padding-block:16px 10px;text-align:center}
+.logo{font-family:Newsreader,Georgia,serif;font-weight:700;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-.03em}
+.logo b{color:var(--cel)}  /* la última palabra del nombre, en color de marca */
+.mast p{margin:6px 0 0;color:var(--soft);font-size:14px}
+.mast-logo{margin:0;line-height:0}
+.mast-logo img{height:clamp(72px,13vw,132px);width:auto}  /* tamaño del logo: cambia 132px para agrandarlo */
+/* Con el celular en modo oscuro, el logo va sobre un recuadro blanco para que se lea */
+@media (prefers-color-scheme: dark){.mast-logo img{background:#fff;border-radius:12px;padding:8px 14px}}
+
+/* ---------- 3.6 Cinta de cotizaciones en movimiento ----------
+   "45s" es lo que tarda en dar una vuelta: súbelo para que vaya más lento.
+   Se detiene al pasar el ratón por encima.                               */
+.tape{background:#0d1b26;color:#e9f1f7;overflow:hidden;border-block:1px solid #000}
+.tape .row{display:flex;width:max-content;gap:34px;padding:9px 0;font-size:14px}
+.tape b{font-weight:600;margin-right:8px;font-family:"Public Sans",sans-serif}
+.tape i{font-style:normal}
+.tape .up{color:#3ddc84}
+.tape .dn{color:#ff7a7a}
+@media(prefers-reduced-motion:no-preference){
+  .tape .row{animation:mover 45s linear infinite}
+  .tape:hover .row{animation-play-state:paused}
+  @keyframes mover{to{transform:translateX(-50%)}}
+}
+@media(prefers-reduced-motion:reduce){.tape{overflow-x:auto}}
+
+/* ---------- 3.7 Menú de secciones (se queda pegado arriba al bajar) ---------- */
+.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-block:3px double var(--ink)}
+.sec .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.sec button{flex:none;background:none;border:0;padding:12px 11px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;border-bottom:3px solid transparent}
+.sec button[aria-pressed=true]{color:var(--cel);border-bottom-color:var(--cel)}  /* sección abierta */
+.sec .pub{margin-left:auto;color:var(--cel)}  /* botón "Redacción", a la derecha */
+
+/* ---------- 3.8 Franja de aviso celeste ---------- */
+.flash{background:var(--celbg);font-size:14.5px}
+.flash .wrap{display:flex;gap:12px;align-items:baseline;padding-block:9px;flex-wrap:wrap}
+.flash strong{color:var(--cel)}
+
+/* ---------- 3.9 Portada: nota principal + tabla de bolsa ---------- */
+main>.wrap{padding-block:24px}
+.lead{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:30px;border-bottom:1px solid var(--line);padding-bottom:26px}
+.main{display:block}
+.main h1{font-size:clamp(32px,4vw,48px);margin:8px 0 10px}
+.dek{font-size:18px;color:var(--soft);margin:0 0 8px;max-width:62ch}   /* entradilla */
+.kick{font-size:13.5px;font-weight:700;color:var(--cel)}                 /* nombre de la sección */
+.by{font-size:13.5px;color:var(--soft)}                                  /* autor y fecha */
+/* Al pasar el ratón, los titulares se pintan de color de marca */
+.main:hover h1,.card:hover h3,.it:hover h3,.mr li a:hover h4{color:var(--cel)}
+/* Gráfico de barras del monto negociado */
+.fig{position:relative;height:clamp(200px,24vw,300px);margin-top:16px;border-top:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* Columna "Bolsa Ecuador" */
+.mk h2{font-size:24px}
+.mk .hd,.na .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:3px solid var(--ink);padding-top:8px;margin-bottom:6px}
+.it{display:block;padding:12px 0;border-bottom:1px solid var(--line)}   /* titulares bajo la tabla */
+.it h3{font-size:19px;margin:4px 0}
+
+/* ---------- 3.10 Tablas de cotizaciones ---------- */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:12.5px;font-weight:600;color:var(--soft);text-align:right;padding:6px;border-bottom:1px solid var(--ink)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+td .co{display:block;font-size:12.5px;color:var(--soft);white-space:normal}  /* nombre de la empresa */
+.scroll{overflow-x:auto}  /* en celular, la tabla se desliza de lado si no cabe */
+
+/* ---------- 3.11 Bloques con título (Últimas noticias, Opinión...) ---------- */
+.blk{padding-top:28px}
+.blkh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:3px solid var(--ink);padding-top:10px;margin-bottom:18px}
+.blkh h2{font-size:28px}
+
+/* ---------- 3.12 Tarjetas de noticias en cuadrícula ----------
+   "260px" es el ancho mínimo de cada tarjeta: el número de columnas
+   se ajusta solo al tamaño de la pantalla.                              */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px 26px}
+.card{display:flex;flex-direction:column;gap:6px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.card h3{font-size:21px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.empty{padding:30px;text-align:center;color:var(--soft);border:1.5px dashed var(--line)}  /* "no hay noticias" */
+
+/* ---------- 3.13 Opinión y "Lo más leído" ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:30px}
+.op{display:block;background:var(--celbg);padding:22px;border-left:4px solid var(--cel)}
+.op h3{font-size:26px;margin:6px 0 8px}
+.op p{margin:0;color:var(--soft)}
+.mr ol{list-style:none;margin:0;padding:0;counter-reset:m}
+.mr li{counter-increment:m;display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mr li::before{content:counter(m);font:700 30px/1 Newsreader,Georgia,serif;color:var(--cel)}  /* números 1, 2, 3... */
+.mr li a{display:block}
+.mr h4{font-size:18px}
+
+/* ---------- 3.14 Barras de variación (sección Mercados) ---------- */
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:16px;background:var(--panel)}
+.bar .tr i{position:absolute;top:0;bottom:0}
+.bar .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--soft)}  /* línea del 0 % */
+
+/* ---------- 3.15 Página de cada noticia ---------- */
+.nota{padding-block:6px 10px}
+/* Cabecera: nombre de la sección en grande + otras secciones al lado */
+.nh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 26px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.nh h2{font-weight:500;font-size:clamp(28px,3vw,36px);text-transform:uppercase;letter-spacing:0;padding-bottom:10px}
+.nh nav{display:flex;flex-wrap:wrap;gap:0 4px}
+.nh nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 12px;min-height:44px;text-transform:uppercase;font-size:14.5px;cursor:pointer}
+.nh nav button[aria-pressed=true]{border-bottom-color:var(--ink)}
+/* Dos columnas: noticia (izquierda) y bolsa + más leído (derecha, 320 px) */
+.ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,4vw,56px)}
+.sk{text-transform:uppercase;color:var(--soft);font-size:15px;margin:0 0 8px}               /* sección en gris */
+.nt{font-size:clamp(32px,4.4vw,52px);line-height:1.1;margin:0 0 12px;max-width:24ch}        /* titular */
+.nd{font-family:Newsreader,Georgia,serif;font-size:clamp(19px,1.8vw,23px);line-height:1.35;margin:0 0 14px;max-width:60ch}  /* entradilla */
+/* "Notas relacionadas": cuadritos de color y enlaces */
+.rel{margin:22px 0 26px}
+.rel h4{font-family:"Public Sans",sans-serif;font-size:15px;text-transform:uppercase;margin-bottom:10px}
+.rel ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rel li{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:baseline}
+.rel li::before{content:"";width:9px;height:9px;background:var(--cel)}
+.rel a{color:var(--cel);font-size:17px}
+.rel a:hover{text-decoration:underline}
+/* Cuerpo de la noticia: letra con serifa, 19 px, líneas cómodas de leer */
+.nb{border-top:1px solid var(--line);padding-top:22px}
+.nb p{font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.6;margin:0 0 1.1em;max-width:66ch}
+.nb h3{font-size:25px;margin:1.4em 0 .5em}
+/* Columna derecha: se queda fija al bajar */
+.na{position:sticky;top:76px;align-self:start;display:grid;gap:26px}
+.na h2{font-size:22px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+
+/* ---------- 3.16 Botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:3px;border:0;background:var(--cel);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}  /* botón sin relleno */
+
+/* ---------- 3.17 Redacción: paneles y formularios ---------- */
+.desk{background:var(--panel);border-top:1px solid var(--line)}
+.desk>.wrap{padding-block:clamp(28px,4vw,56px)}
+.desk h2{font-size:clamp(28px,3vw,38px);margin-bottom:8px}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,3vw,40px);margin-top:18px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,24px);display:grid;gap:14px;align-content:start}
+.box h3{font-size:22px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.chk input{width:22px;height:22px;min-height:0}
+input,select,textarea{font:16px "Public Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:3px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:140px;resize:vertical;line-height:1.55}
+.ed td{padding:5px 4px}
+.ed input{min-height:40px;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:15px;padding:6px 8px;width:6.5em}
+.code{font-family:"IBM Plex Mono",monospace;font-size:14px;min-height:220px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.note{font-size:13.5px;color:var(--soft);margin:0}
+.ok{font-weight:600;color:var(--cel);min-height:1.4em;margin:0}   /* mensajes de "listo" */
+.outb{display:grid;gap:10px}
+.outb[hidden]{display:none}
+
+/* ---------- 3.18 Pie de página ---------- */
+footer{background:#0d1b26;color:#dbe7f0}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;padding-block:40px}
+footer .logo{font-size:40px;color:#fff}
+footer .logo b{color:color-mix(in srgb,var(--cel) 55%,#fff)}
+footer h4{font-family:"Public Sans",sans-serif;font-size:15px;margin-bottom:8px;color:#fff}
+footer p{margin:0 0 6px;font-size:14.5px}
+
+/* ---------- 3.19 Pantallas pequeñas ----------
+   Hasta 900 px (tableta): las columnas se ponen una debajo de otra.
+   Hasta 600 px (celular): se ocultan detalles y se compactan las barras. */
+@media(max-width:900px){
+  .lead,.two,.dg,.ng{grid-template-columns:minmax(0,1fr)}
+  .na{position:static}
+}
+@media(max-width:600px){
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .top .ed2{display:none}
+  .bar{grid-template-columns:minmax(0,6em) minmax(0,1fr) 5em}
+}
+</style>
+</head>
+
+<body>
+<!-- =====================================================================
+     PARTE 4 · ESTRUCTURA (HTML)
+     Estos son los bloques de la página, de arriba hacia abajo.
+     Muchos están vacíos: la PARTE 5 los llena con los datos de las
+     partes 1 y 2. Cada bloque tiene un id="..." para que la PARTE 5
+     sepa dónde escribir.
+     ===================================================================== -->
+
+<!-- 4.1 Franja superior: fecha de hoy (id="today") y ciudad (id="ciu") -->
+<div class="top"><div class="wrap"><span id="today"></span><span class="ed2" id="ciu"></span></div></div>
+
+<!-- 4.2 Cabecera: logo (carpeta img) y lema (id="lema") -->
+<header class="wrap mast">
+  <!-- Logo PANORAMA 593 (archivo img/logo.png). Para cambiar el logo, reemplaza ese
+       archivo por otro con el mismo nombre. -->
+  <h1 class="mast-logo"><img src="img/logo.png" alt="PANORAMA 593" width="603" height="300"></h1>
+  <p id="lema"></p>
+</header>
+
+<!-- 4.3 Cinta de cotizaciones en movimiento (la llena la función dibujarCinta) -->
+<div class="tape" aria-label="Cotizaciones del último cierre"><div class="row num" id="tape"></div></div>
+
+<!-- 4.4 Menú de secciones (lo llena la función dibujarMenu) -->
+<nav class="sec" aria-label="Secciones"><div class="wrap" id="secs"></div></nav>
+
+<!-- 4.5 Franja de aviso (texto de "avisoPrueba" en la PARTE 1) -->
+<div class="flash" id="flash"><div class="wrap"><strong>Aviso</strong><span id="flt"></span></div></div>
+
+<main>
+  <!-- 4.6 Zona principal (id="view"). Aquí se muestra, según el caso:
+           la portada, una sección o la página de una noticia. -->
+  <div class="wrap" id="view"></div>
+
+  <!-- 4.7 Redacción: herramientas para actualizar el diario.
+           Se oculta automáticamente en la página de cada noticia. -->
+  <section class="desk" id="redaccion"><div class="wrap">
+    <h2>Redacción</h2>
+    <p class="note" style="font-size:15px">Herramientas para actualizar el diario. En la versión final en internet estarán en un panel privado con contraseña.</p>
+    <div class="dg">
+
+      <!-- 4.7.1 Panel para escribir los cierres de cada acción -->
+      <div class="box">
+        <h3>Actualizar cotizaciones tras la jornada</h3>
+        <label for="jd">Fecha de la jornada<input id="jd" type="date"></label>
+        <div class="scroll"><table class="ed">
+          <thead><tr><th>Emisor</th><th>Cierre (USD)</th><th>Monto negociado (USD)</th></tr></thead>
+          <tbody id="edb"></tbody>
+        </table></div>
+        <div class="acts">
+          <button class="btn" type="button" id="sv">Guardar cierre</button>
+          <button class="btn ghost" type="button" id="nj">Empezar nueva jornada</button>
+          <button class="btn ghost" type="button" id="rq">Volver a los valores del archivo</button>
+        </div>
+        <p class="ok" id="qok" role="status"></p>
+        <p class="note">"Empezar nueva jornada" toma el cierre actual como cierre anterior, para que la variación del día se calcule sola. Estos cambios se guardan solo en tu navegador; para que todos los vean, cámbialos en la PARTE 1 del archivo.</p>
+      </div>
+
+      <!-- 4.7.2 Formulario para crear una noticia (genera el código para la PARTE 2) -->
+      <form class="box" id="f">
+        <h3>Publicar una nota</h3>
+        <p class="note" style="font-size:14.5px">Escribe la noticia y pulsa "Crear noticia". Te daremos un código para pegar en el archivo del diario.</p>
+        <label for="ft">Titular<input id="ft" required maxlength="140"></label>
+        <label for="fd">Entradilla<input id="fd" required maxlength="220" placeholder="Una o dos frases que resuman la nota"></label>
+        <div class="row2">
+          <label for="fs">Sección<select id="fs"></select></label>
+          <label for="fa">Autor<input id="fa" value="Redacción"></label>
+        </div>
+        <label for="fb">Texto<textarea id="fb" required placeholder="Una línea en blanco separa párrafos; ### al inicio de una línea crea un subtítulo."></textarea></label>
+        <label class="chk" for="fl"><input type="checkbox" id="fl"> Nota principal de la portada</label>
+        <div class="acts"><button class="btn" type="submit">Crear noticia</button></div>
+        <p class="ok" id="ok" role="status"></p>
+        <!-- Recuadro con el código (oculto hasta pulsar "Crear noticia") -->
+        <div id="out" hidden class="outb">
+          <label for="code">Código de tu noticia<textarea id="code" class="code" readonly></textarea></label>
+          <div class="acts"><button class="btn" type="button" id="cc">Copiar código</button></div>
+          <ol class="note" style="font-size:14.5px;margin:0;padding-left:1.2em">
+            <li>Abre el archivo del diario con el Bloc de notas.</li>
+            <li>Busca (Ctrl + F) las palabras <b>PEGA AQUÍ</b>.</li>
+            <li>Pega el código en la línea de abajo (Ctrl + V).</li>
+            <li>Guarda (Ctrl + S) y recarga el diario (F5).</li>
+          </ol>
+        </div>
+      </form>
+
+    </div>
+  </div></section>
+</main>
+
+<!-- 4.8 Pie de página: nombre, contacto y aviso legal (de la PARTE 1) -->
+<footer><div class="wrap">
+  <div><span class="logo" id="lg2"></span><p style="margin-top:8px" id="pie"></p></div>
+  <div><h4>Contacto</h4><p id="mail"></p></div>
+  <div><h4>Aviso</h4><p id="avi"></p></div>
+</div></footer>
+
+<script>
+/* =====================================================================
+   PARTE 5 · FUNCIONAMIENTO (JavaScript)
+   Esta parte lee la ZONA PARA EDITAR y las NOTICIAS, y con ellas dibuja
+   la portada, las secciones, la página de cada noticia y la cinta de
+   cotizaciones. No necesitas tocarla para el uso diario.
+
+   Palabras que verás:
+     const / let   guardan un dato con un nombre, para usarlo después.
+     function      un conjunto de pasos con nombre (por ejemplo dibujarCinta).
+     =>            otra forma corta de escribir una función.
+     `...${x}...`  un texto en el que se inserta el valor de x.
+   ===================================================================== */
+{
+
+/* ---------- 5.1 Datos de partida ---------- */
+
+// Los ajustes de la PARTE 1
+const C = window.DIARIO || {};
+
+// La lista de secciones del menú
+const SECS = C.secciones || ["Portada", "Mercados"];
+
+// Cada fila de "acciones" se convierte en una ficha con nombres cortos:
+//   c = código, n = empresa, p = cierre, a = cierre anterior, v = monto negociado
+const ACCIONES = (C.acciones || []).map(fila => ({ c: fila[0], n: fila[1], p: fila[2], a: fila[3], v: fila[4] }));
+
+
+/* ---------- 5.2 Herramientas pequeñas ---------- */
+
+// Escribe una fecha como "2026-12-08" (año-mes-día), con la hora de tu computadora
+const aTexto = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// Convierte "2026-12-08" en una fecha que el navegador entiende
+const aFecha = t => { const [y, m, d] = t.split("-").map(Number); return new Date(y, m - 1, d); };
+
+// "8 de diciembre"
+const fechaCorta = t => aFecha(t).toLocaleDateString("es-EC", { day: "numeric", month: "long" });
+
+// "martes, 8 de diciembre de 2026"
+const fechaLarga = t => aFecha(t).toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+// Dinero: 1234.5 → "$1,234.50" (dec = número de decimales)
+const usd = (x, dec = 2) => "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+// Convierte un titular en un "slug": sin tildes, en minúsculas y con guiones.
+// "Dolarización y la Fed" → "dolarizacion-y-la-fed". Es el final del enlace de cada noticia.
+const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+
+// Protege los textos para que símbolos como < o " escritos en una noticia no rompan la página
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+
+/* ---------- 5.3 Cálculos de bolsa ---------- */
+
+// Variación del día en %:  (cierre − cierre anterior) ÷ cierre anterior × 100
+const variacion = q => q.a ? (q.p - q.a) / q.a * 100 : 0;
+
+// Clase de color según el resultado: "up" verde, "dn" rojo, "eq" gris (ver 3.3)
+const colorDe = x => x > 0.0001 ? "up" : x < -0.0001 ? "dn" : "eq";
+
+// Texto del porcentaje: "+1.25%" o "−0.80%"
+const porcentaje = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2) + "%";
+
+// Flecha: ▲ sube, ▼ baja, ■ sin cambio
+const flecha = x => x > 0.0001 ? "▲" : x < -0.0001 ? "▼" : "■";
+
+
+/* ---------- 5.4 Cotizaciones guardadas en el navegador ----------
+   El panel "Actualizar cotizaciones" guarda tus cambios en la memoria
+   de este navegador (localStorage). Si cambias las acciones en la
+   PARTE 1, se usan las del archivo y se olvida lo guardado.            */
+
+const CLAVE_COT = "la-ria-cot";
+const leer = (clave, siNoHay) => { try { const v = JSON.parse(localStorage.getItem(clave)); return v ?? siNoHay; } catch (e) { return siNoHay; } };
+const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) {} };
+
+// "huella" permite saber si las acciones del archivo cambiaron
+const huella = JSON.stringify(C.acciones);
+// "mercado" = { d: fecha de la jornada, q: lista de acciones }
+const mercadoDelArchivo = () => ({ d: C.fechaJornada || aTexto(new Date()), q: ACCIONES.map(x => ({ ...x })), base: huella });
+let mercado = leer(CLAVE_COT, null);
+if (!mercado || mercado.base !== huella) mercado = mercadoDelArchivo();
+
+
+/* ---------- 5.5 Noticias ---------- */
+
+// Busca en la lista de secciones la que coincide con la de la noticia,
+// sin importar mayúsculas ni tildes. Si no existe, usa la primera
+// sección después de "Mercados", para que la noticia no se pierda.
+const seccionDe = x => {
+  const k = slug(x || "");
+  return SECS.find(z => slug(z) === k && z !== "Portada")
+      || SECS.find(z => z !== "Portada" && z !== "Mercados")
+      || "Economía";
+};
+
+// Prepara cada noticia de la PARTE 2 con nombres cortos y la ordena por
+// fecha, de la más nueva a la más antigua:
+//   id = enlace, s = sección, t = titular, d = entradilla, a = autor,
+//   f = fecha, h = principal (1 sí, 0 no), b = texto
+const NOTICIAS = (window.NOTAS || [])
+  .filter(n => n && n.titulo)
+  .map(n => ({
+    id: slug(n.titulo),
+    s: seccionDe(n.seccion),
+    t: n.titulo,
+    d: n.entradilla || "",
+    a: n.autor || "Redacción",
+    f: /^\d{4}-\d{2}-\d{2}$/.test(n.fecha || "") ? n.fecha : aTexto(new Date()),
+    h: n.principal ? 1 : 0,
+    b: String(n.texto || "").trim()
+  }))
+  .sort((x, y) => x.f < y.f ? 1 : x.f > y.f ? -1 : 0);
+
+
+/* ---------- 5.6 Marca: nombre, lema, colores y avisos ---------- */
+
+function aplicarMarca() {
+  // Separa la última palabra del nombre para pintarla en color de marca
+  const nombre = (C.nombre || "Diario").trim();
+  const corte = nombre.lastIndexOf(" ");
+  const inicio = corte > 0 ? nombre.slice(0, corte + 1) : "";
+  const ultima = corte > 0 ? nombre.slice(corte + 1) : nombre;
+  for (const id of ["lg2"]) {                 // pie de página (la cabecera usa la imagen del logo)
+    const el = document.getElementById(id);
+    el.textContent = inicio;
+    const b = document.createElement("b");
+    b.textContent = ultima;
+    el.appendChild(b);
+  }
+  // Textos de la PARTE 1 en su lugar
+  document.getElementById("lema").textContent = C.lema || "";
+  document.getElementById("ciu").textContent = C.ciudad || "";
+  document.getElementById("pie").textContent = (C.lema || "") + (C.ciudad ? ". " + C.ciudad + "." : "");
+  document.getElementById("mail").textContent = C.correo || "";
+  document.getElementById("avi").textContent = C.aviso || "";
+  // Franja de aviso: se oculta si "avisoPrueba" está vacío
+  if (C.avisoPrueba) document.getElementById("flt").textContent = C.avisoPrueba;
+  else document.getElementById("flash").hidden = true;
+  // Color de marca (solo si es un código válido como #1478b8)
+  if (/^#[0-9a-f]{6}$/i.test(C.color || "")) document.documentElement.style.setProperty("--cel", C.color);
+  // Fecha de hoy en la franja superior
+  document.getElementById("today").textContent = fechaLarga(aTexto(new Date()));
+}
+
+
+/* ---------- 5.7 Cinta, tablas y gráficos de cotizaciones ---------- */
+
+// Cinta en movimiento: código, precio y variación de cada acción
+function dibujarCinta() {
+  const items = mercado.q.map(q => {
+    const v = variacion(q);
+    return `<span><b>${esc(q.c)}</b>${usd(q.p)} <i class="${colorDe(v)}">${flecha(v)} ${porcentaje(v)}</i></span>`;
+  }).join("");
+  // Se escribe dos veces seguidas para que la vuelta sea continua, sin saltos
+  document.getElementById("tape").innerHTML = items + items;
+}
+
+// Tabla de cotizaciones. completa = true agrega "Anterior" y "Monto" (sección Mercados)
+function tablaBolsa(completa) {
+  const cabecera = `<tr><th>Emisor</th><th>Cierre</th><th>Var.</th>${completa ? "<th>Anterior</th><th>Monto</th>" : ""}</tr>`;
+  const filas = mercado.q.map(q => {
+    const v = variacion(q);
+    return `<tr><td><b>${esc(q.c)}</b><span class="co">${esc(q.n)}</span></td>`
+      + `<td class="num">${usd(q.p)}</td>`
+      + `<td class="num ${colorDe(v)}">${porcentaje(v)}</td>`
+      + (completa ? `<td class="num">${usd(q.a)}</td><td class="num">${usd(q.v, 0)}</td>` : "")
+      + `</tr>`;
+  }).join("");
+  return `<div class="scroll"><table><thead>${cabecera}</thead><tbody>${filas}</tbody></table></div>`;
+}
+
+// Frase de resumen: cuántas suben, bajan o quedan igual, y el monto total
+function resumenJornada() {
+  const suben = mercado.q.filter(q => variacion(q) > 0.0001).length;
+  const bajan = mercado.q.filter(q => variacion(q) < -0.0001).length;
+  const total = mercado.q.reduce((suma, q) => suma + Number(q.v), 0);
+  return `${suben} suben, ${bajan} bajan, ${mercado.q.length - suben - bajan} sin cambio · Monto total ${usd(total, 0)}`;
+}
+
+// Barras de variación (sección Mercados): verdes a la derecha, rojas a la izquierda
+function barrasVariacion() {
+  const maximo = Math.max(1, ...mercado.q.map(q => Math.abs(variacion(q))));
+  const ordenadas = [...mercado.q].sort((x, y) => variacion(y) - variacion(x));
+  return `<div class="bars">` + ordenadas.map(q => {
+    const v = variacion(q), ancho = Math.abs(v) / maximo * 50;
+    const estilo = v >= 0
+      ? `left:50%;width:${ancho}%;background:var(--up)`
+      : `left:${50 - ancho}%;width:${ancho}%;background:var(--dn)`;
+    return `<div class="bar"><span><b>${esc(q.c)}</b> <span class="by">${esc(q.n)}</span></span>`
+      + `<span class="tr"><i style="${estilo}"></i></span>`
+      + `<span class="num ${colorDe(v)}" style="text-align:right">${porcentaje(v)}</span></div>`;
+  }).join("") + `</div>`;
+}
+
+// Hueco para el gráfico de monto negociado (portada). Se dibuja con dibujarGrafico
+function graficoMonto() {
+  return `<div class="fig" id="fg"><svg id="fs2" role="img" aria-label="Monto negociado por emisor"></svg></div>`
+    + `<p class="by" style="margin:6px 0 0">Emisores con mayor monto negociado en la jornada del ${esc(fechaCorta(mercado.d))} (USD).</p>`;
+}
+
+// Dibuja las 6 acciones con más monto negociado, al tamaño real del hueco.
+// Se vuelve a dibujar sola si cambia el ancho de la ventana.
+let vigia = null;
+function dibujarGrafico() {
+  const svg = document.getElementById("fs2");
+  if (!svg) return;
+  const W = svg.clientWidth, H = svg.clientHeight;     // ancho y alto disponibles
+  if (!W || !H) return;
+  const datos = [...mercado.q].sort((x, y) => y.v - x.v).slice(0, 6);
+  const maximo = Math.max(1, ...datos.map(q => q.v));
+  const margen = 28, columna = (W - margen) / datos.length;
+  svg.innerHTML = datos.map((q, i) => {
+    const alto = (H - 60) * q.v / maximo;
+    const x = margen / 2 + i * columna + columna * .15, w = columna * .7;
+    const etiqueta = W < 520 ? "$" + Math.round(q.v / 1000) + "k" : usd(q.v, 0);   // en celular, abreviado
+    return `<rect x="${x}" y="${H - 28 - alto}" width="${w}" height="${alto}" fill="${i ? "var(--ink)" : "var(--cel)"}" opacity="${i ? .82 : 1}"/>`
+      + `<text x="${x + w / 2}" y="${H - 34 - alto}" text-anchor="middle" font-size="13" fill="var(--ink)" font-family="IBM Plex Mono">${etiqueta}</text>`
+      + `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--soft)" font-family="Public Sans" font-weight="600">${esc(q.c)}</text>`;
+  }).join("") + `<line x1="0" x2="${W}" y1="${H - 28}" y2="${H - 28}" stroke="var(--ink)"/>`;
+}
+
+
+/* ---------- 5.8 Piezas que se repiten en las noticias ---------- */
+
+// Línea "Sección · Autor · Fecha"
+const meta = a => `<span class="kick">${esc(a.s)}</span> <span class="by">· ${esc(a.a)} · ${esc(fechaCorta(a.f))}</span>`;
+
+// Enlace a una noticia. Desde la portada se abre en pestaña nueva;
+// dentro de una noticia (mismaPestana = true) se abre en la misma pestaña.
+const enlace = (a, mismaPestana) => `href="#nota-${esc(a.id)}"` + (mismaPestana ? "" : ` target="_blank" rel="noopener"`);
+
+// Tarjeta de noticia: sección, titular y entradilla
+const tarjeta = (a, mismaPestana) => `<a class="card" ${enlace(a, mismaPestana)}><div>${meta(a)}</div><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p></a>`;
+
+// Convierte el texto de una noticia en párrafos y subtítulos:
+// una línea en blanco = nuevo párrafo; "### " al inicio = subtítulo
+function textoAHtml(texto) {
+  return texto.split(/\n\s*\n/).map(bloque => {
+    bloque = bloque.trim();
+    if (!bloque.startsWith("### ")) return `<p>${esc(bloque)}</p>`;
+    const salto = bloque.indexOf("\n");
+    return salto < 0
+      ? `<h3>${esc(bloque.slice(4))}</h3>`
+      : `<h3>${esc(bloque.slice(4, salto))}</h3><p>${esc(bloque.slice(salto + 1))}</p>`;
+  }).join("");
+}
+
+
+/* ---------- 5.9 Menú de secciones ---------- */
+
+let seccionActual = "Portada";
+const menu = document.getElementById("secs");
+const vista = document.getElementById("view");
+const redaccion = document.getElementById("redaccion");
+
+// Un botón por sección + el botón "Redacción" al final
+function dibujarMenu() {
+  menu.innerHTML = SECS.map(s => `<button type="button" data-s="${esc(s)}" aria-pressed="${s === seccionActual}">${esc(s)}</button>`).join("")
+    + `<button type="button" class="pub" data-go="redaccion">Redacción</button>`;
+}
+
+
+/* ---------- 5.10 Portada, sección Mercados y demás secciones ---------- */
+
+function dibujarPortada() {
+  dibujarCinta();
+
+  // Sección "Mercados": tabla completa, barras de variación y sus noticias
+  if (seccionActual === "Mercados") {
+    const lista = NOTICIAS.filter(a => a.s === "Mercados");
+    vista.innerHTML = `<div class="blkh"><h2>Mercados · cierre del ${esc(fechaLarga(mercado.d))}</h2></div>
+      <p class="by" style="margin-top:-8px">${esc(resumenJornada())}</p>
+      <div class="two"><div>${tablaBolsa(true)}</div><div><h3 style="font-size:20px">Variación del día</h3>${barrasVariacion()}</div></div>
+      <section class="blk"><div class="blkh"><h2>Notas de mercados</h2></div>
+        ${lista.length ? `<div class="grid">${lista.map(a => tarjeta(a)).join("")}</div>` : `<div class="empty">Todavía no hay notas en esta sección.</div>`}
+      </section>`;
+    return;
+  }
+
+  // Cualquier otra sección: todas sus noticias en cuadrícula
+  if (seccionActual !== "Portada") {
+    const lista = NOTICIAS.filter(a => a.s === seccionActual);
+    vista.innerHTML = `<div class="blkh"><h2>${esc(seccionActual)}</h2><span class="by">${lista.length} ${lista.length === 1 ? "nota" : "notas"}</span></div>`
+      + (lista.length ? `<div class="grid">${lista.map(a => tarjeta(a)).join("")}</div>` : `<div class="empty">Todavía no hay notas en esta sección.</div>`);
+    return;
+  }
+
+  // Portada sin noticias todavía
+  if (!NOTICIAS.length) {
+    vista.innerHTML = `<div class="empty">Todavía no hay noticias. Crea la primera en Redacción.</div>`;
+    return;
+  }
+
+  // Portada. Se reparten las noticias así:
+  //   principal = la marcada con principal: true (o la más reciente)
+  //   opinion   = la más reciente de la sección Opinión
+  //   lateral   = las 2 siguientes, bajo la tabla de bolsa
+  //   ultimas   = hasta 6 más en "Últimas noticias"
+  const principal = NOTICIAS.find(a => a.h) || NOTICIAS[0];
+  const resto = NOTICIAS.filter(a => a !== principal);
+  const opinion = resto.find(a => a.s === "Opinión");
+  const lateral = resto.filter(a => a !== opinion).slice(0, 2);
+  const ultimas = resto.filter(a => a !== opinion && !lateral.includes(a)).slice(0, 6);
+  // "Lo más leído" muestra por ahora las 5 más recientes (aún no hay contador de visitas)
+  const masLeido = NOTICIAS.slice(0, 5);
+
+  vista.innerHTML = `
+    <section class="lead">
+      <div>
+        <a class="main" ${enlace(principal)}>${meta(principal)}<h1>${esc(principal.t)}</h1><p class="dek">${esc(principal.d)}</p></a>
+        ${graficoMonto()}
+      </div>
+      <aside class="mk">
+        <div class="hd"><h2>Bolsa Ecuador</h2><span class="by">Cierre ${esc(fechaCorta(mercado.d))}</span></div>
+        <p class="by" style="margin:0 0 6px">${esc(resumenJornada())}</p>
+        ${tablaBolsa(false)}
+        ${lateral.map(a => `<a class="it" ${enlace(a)}>${meta(a)}<h3>${esc(a.t)}</h3></a>`).join("")}
+      </aside>
+    </section>
+    <section class="blk">
+      <div class="blkh"><h2>Últimas noticias</h2></div>
+      <div class="grid">${ultimas.map(a => tarjeta(a)).join("")}</div>
+    </section>
+    <section class="blk two">
+      ${opinion ? `<div><div class="blkh"><h2>Opinión</h2></div><a class="op" ${enlace(opinion)}><span class="kick">${esc(opinion.a)}</span><h3>${esc(opinion.t)}</h3><p>${esc(opinion.d)}</p></a></div>` : "<div></div>"}
+      <div class="mr"><div class="blkh"><h2>Lo más leído</h2></div>
+        <ol>${masLeido.map(a => `<li><a ${enlace(a)}><h4>${esc(a.t)}</h4><span class="by">${esc(a.s)}</span></a></li>`).join("")}</ol>
+      </div>
+    </section>`;
+
+  // Dibuja el gráfico y lo vuelve a dibujar si cambia el tamaño de la ventana
+  if (vigia) vigia.disconnect();
+  vigia = new ResizeObserver(dibujarGrafico);
+  vigia.observe(document.getElementById("fg"));
+}
+
+
+/* ---------- 5.11 Página de cada noticia ----------
+   Cada noticia tiene su propio enlace: el archivo + "#nota-" + su slug.
+   Por ejemplo:  diario.html#nota-fondo-de-emergencia-cuantos-meses-de-gastos-guardar */
+
+// Palabras importantes de un texto (de más de 4 letras, sin tildes)
+const palabras = t => new Set(t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 4));
+
+// Elige las noticias más parecidas a una dada:
+//   +5 puntos si es de la misma sección
+//   +1 punto por cada palabra importante que comparten el titular o la entradilla
+// A igual puntaje, gana la más reciente.
+function similares(nota, cuantas) {
+  const suyas = palabras(nota.t + " " + nota.d);
+  return NOTICIAS
+    .filter(x => x.id !== nota.id)
+    .map(x => {
+      let puntos = x.s === nota.s ? 5 : 0;
+      for (const w of palabras(x.t + " " + x.d)) if (suyas.has(w)) puntos++;
+      return [puntos, x];
+    })
+    .sort((p, q) => q[0] - p[0] || (q[1].f > p[1].f ? 1 : -1))
+    .slice(0, cuantas)
+    .map(p => p[1]);
+}
+
+function dibujarNoticia(id) {
+  const nota = NOTICIAS.find(x => x.id === id);
+  if (!nota) {
+    vista.innerHTML = `<div class="empty">No encontramos esta noticia. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
+    return;
+  }
+  seccionActual = nota.s;
+  dibujarMenu();
+  dibujarCinta();
+  redaccion.hidden = true;                                  // la Redacción no se muestra aquí
+  document.title = nota.t + " | " + (C.nombre || "Diario");  // título de la pestaña
+
+  const parecidas = similares(nota, 6);
+  const relacionadas = parecidas.slice(0, 3);                   // "Notas relacionadas", arriba
+  const minutos = Math.max(1, Math.round(nota.b.split(/\s+/).length / 200));  // unas 200 palabras por minuto
+  const otrasSecciones = SECS.filter(x => x !== "Portada").slice(0, 6);
+  const masLeido = NOTICIAS.filter(x => x.id !== nota.id).slice(0, 4);
+
+  vista.innerHTML = `<article class="nota">
+    <!-- Cabecera: sección en grande y otras secciones -->
+    <div class="nh"><h2>${esc(nota.s)}</h2>
+      <nav aria-label="Secciones">${otrasSecciones.map(x => `<button type="button" data-s="${esc(x)}" aria-pressed="${x === nota.s}">${esc(x)}</button>`).join("")}</nav>
+    </div>
+    <div class="ng">
+      <!-- Columna izquierda: la noticia -->
+      <div>
+        <p class="sk">${esc(nota.s)}</p>
+        <h1 class="nt">${esc(nota.t)}</h1>
+        <p class="nd">${esc(nota.d)}</p>
+        <p class="by">Por ${esc(nota.a)} · ${esc(fechaLarga(nota.f))} · ${minutos} min de lectura</p>
+        ${relacionadas.length ? `<div class="rel"><h4>Notas relacionadas</h4><ul>${relacionadas.map(r => `<li><a ${enlace(r, true)}>${esc(r.t)}</a></li>`).join("")}</ul></div>` : ""}
+        <div class="nb">${textoAHtml(nota.b)}</div>
+        <div class="tools">
+          <button class="btn ghost" type="button" id="cp">Copiar enlace</button>
+          <a class="btn ghost" href="#portada">Ir a la portada</a>
+          <span class="by" id="cpm" role="status"></span>
+        </div>
+      </div>
+      <!-- Columna derecha: bolsa y lo más leído -->
+      <aside class="na">
+        <div><div class="hd"><h2>Bolsa Ecuador</h2><span class="by">Cierre ${esc(fechaCorta(mercado.d))}</span></div>${tablaBolsa(false)}</div>
+        <div class="mr"><div class="hd"><h2>Lo más leído</h2></div>
+          <ol>${masLeido.map(x => `<li><a ${enlace(x, true)}><h4>${esc(x.t)}</h4><span class="by">${esc(x.s)}</span></a></li>`).join("")}</ol>
+        </div>
+      </aside>
+    </div>
+    <!-- Al final: noticias similares -->
+    <section class="blk"><div class="blkh"><h2>Noticias similares</h2></div>
+      <div class="grid">${parecidas.map(x => tarjeta(x, true)).join("")}</div>
+    </section>
+  </article>`;
+  window.scrollTo(0, 0);
+}
+
+
+/* ---------- 5.12 ¿Qué página mostrar? ----------
+   Mira el final del enlace: si empieza por "#nota-" muestra esa noticia;
+   si no, muestra la portada (o la sección elegida).                       */
+function mostrarPagina() {
+  const destino = location.hash.slice(1);
+  if (destino.startsWith("nota-")) { dibujarNoticia(destino.slice(5)); return; }
+  redaccion.hidden = false;
+  document.title = C.nombre || "Diario";
+  dibujarPortada();
+}
+window.addEventListener("hashchange", mostrarPagina);   // cuando cambia el enlace
+
+
+/* ---------- 5.13 Clics en botones ---------- */
+document.addEventListener("click", e => {
+  // Botón de una sección del menú
+  const botonSeccion = e.target.closest("[data-s]");
+  if (botonSeccion) {
+    seccionActual = botonSeccion.dataset.s;
+    // Si estabas leyendo una noticia, vuelve al diario
+    if (location.hash.startsWith("#nota-")) { location.hash = "portada"; return; }
+    dibujarMenu();
+    dibujarPortada();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  // Botón "Redacción": baja hasta las herramientas
+  const botonIr = e.target.closest("[data-go]");
+  if (botonIr) { document.getElementById(botonIr.dataset.go).scrollIntoView({ behavior: "smooth" }); return; }
+  // Botón "Copiar enlace" de una noticia
+  if (e.target.id === "cp") {
+    const aviso = document.getElementById("cpm");
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+      .then(() => aviso.textContent = "Enlace copiado.")
+      .catch(() => aviso.textContent = "Copia el enlace desde la barra de direcciones.");
+  }
+});
+
+
+/* ---------- 5.14 Panel "Actualizar cotizaciones" ---------- */
+const cuerpoEditor = document.getElementById("edb");
+const campoFecha = document.getElementById("jd");
+const avisoCot = document.getElementById("qok");
+
+// Una fila por acción, con casillas para el cierre y el monto
+function dibujarEditor() {
+  campoFecha.value = mercado.d;
+  cuerpoEditor.innerHTML = mercado.q.map((q, i) => `<tr>
+    <td><b>${esc(q.c)}</b><span class="co">${esc(q.n)}</span></td>
+    <td><input id="p${i}" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(q.p)}" aria-label="Cierre ${esc(q.n)}"></td>
+    <td><input id="v${i}" type="number" step="1" min="0" inputmode="numeric" value="${esc(q.v)}" aria-label="Monto ${esc(q.n)}"></td>
+  </tr>`).join("");
+}
+
+// "Guardar cierre": lee las casillas, guarda en el navegador y redibuja
+document.getElementById("sv").addEventListener("click", () => {
+  mercado.q.forEach((q, i) => {
+    const p = parseFloat(document.getElementById("p" + i).value);
+    const v = parseFloat(document.getElementById("v" + i).value);
+    if (p >= 0) q.p = p;
+    if (v >= 0) q.v = v;
+  });
+  if (campoFecha.value) mercado.d = campoFecha.value;
+  guardar(CLAVE_COT, mercado);
+  dibujarPortada();
+  avisoCot.textContent = "Cierre guardado: la portada y la cinta ya muestran los nuevos precios.";
+});
+
+// "Empezar nueva jornada": el cierre de hoy pasa a ser el cierre anterior
+document.getElementById("nj").addEventListener("click", () => {
+  mercado.q.forEach(q => { q.a = q.p; q.v = 0; });
+  mercado.d = aTexto(new Date());
+  guardar(CLAVE_COT, mercado);
+  dibujarEditor();
+  dibujarPortada();
+  avisoCot.textContent = "Nueva jornada lista: escribe los cierres de hoy y pulsa Guardar cierre.";
+});
+
+// "Volver a los valores del archivo": olvida lo guardado y usa la PARTE 1
+document.getElementById("rq").addEventListener("click", () => {
+  mercado = mercadoDelArchivo();
+  guardar(CLAVE_COT, mercado);
+  dibujarEditor();
+  dibujarPortada();
+  avisoCot.textContent = "Valores del archivo restaurados.";
+});
+
+
+/* ---------- 5.15 Formulario "Publicar una nota" ----------
+   No publica directamente: arma el código de la noticia para que lo
+   pegues en la PARTE 2 del archivo.                                       */
+const listaSecciones = document.getElementById("fs");
+const avisoNota = document.getElementById("ok");
+// La lista de secciones del formulario (todas menos "Portada")
+listaSecciones.innerHTML = SECS.filter(s => s !== "Portada").map(s => `<option>${esc(s)}</option>`).join("");
+
+// Pone comillas a un texto de forma segura (si lleva comillas, no rompe el código)
+const entreComillas = v => JSON.stringify(String(v));
+
+document.getElementById("f").addEventListener("submit", e => {
+  e.preventDefault();                                   // evita que la página se recargue
+  const valor = id => document.getElementById(id).value.trim();
+  if (!valor("ft") || !valor("fd") || !valor("fb")) return;
+  // El texto va entre acentos graves `...`, así que se cambian los que haya dentro
+  const texto = valor("fb").replace(/\r/g, "").replace(/`/g, "'").replace(/\$\{/g, "$ {");
+  const codigo = "  {\n"
+    + `    seccion: ${entreComillas(listaSecciones.value)},\n`
+    + `    titulo: ${entreComillas(valor("ft"))},\n`
+    + `    entradilla: ${entreComillas(valor("fd"))},\n`
+    + `    autor: ${entreComillas(valor("fa") || "Redacción")},\n`
+    + `    fecha: "${aTexto(new Date())}",\n`
+    + `    principal: ${document.getElementById("fl").checked},\n`
+    + "    texto: `" + texto + "`\n"
+    + "  },\n";
+  const recuadro = document.getElementById("out");
+  recuadro.hidden = false;
+  document.getElementById("code").value = codigo;
+  avisoNota.textContent = "Noticia creada. Ahora copia el código y pégalo en el archivo.";
+  recuadro.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+// "Copiar código"
+document.getElementById("cc").addEventListener("click", () => {
+  const caja = document.getElementById("code");
+  caja.focus();
+  caja.select();
+  const listo = () => avisoNota.textContent = "Código copiado. Pégalo debajo de PEGA AQUÍ en el archivo.";
+  (navigator.clipboard ? navigator.clipboard.writeText(caja.value) : Promise.reject())
+    .then(listo)
+    .catch(() => {
+      try { document.execCommand("copy"); listo(); }
+      catch (x) { avisoNota.textContent = "Selecciona el código y pulsa Ctrl + C."; }
+    });
+});
+
+
+/* ---------- 5.16 Arranque: lo primero que se ejecuta al abrir el diario ---------- */
+aplicarMarca();
+dibujarMenu();
+dibujarEditor();
+mostrarPagina();
+
+}
+</script>
+</body>
+</html>
