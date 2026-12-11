@@ -445,8 +445,9 @@ a.acc:hover b,a.acc:hover .co{color:var(--cel);text-decoration:underline}
   <div class="wrap" id="view"></div>
 
   <!-- 4.7 Redacción: herramientas para actualizar el diario.
-           Se oculta automáticamente en la página de cada noticia. -->
-  <section class="desk" id="redaccion"><div class="wrap">
+           ESCONDIDA para los lectores: no está en el menú y solo se ve
+           si abres el enlace secreto  panorama593.com/#redaccion  -->
+  <section class="desk" id="redaccion" hidden><div class="wrap">
     <h2>Redacción</h2>
     <p class="note" style="font-size:15px">Herramientas para actualizar el diario. En la versión final en internet estarán en un panel privado con contraseña.</p>
     <div class="dg">
@@ -796,13 +797,13 @@ const menu = document.getElementById("secs");
 const vista = document.getElementById("view");
 const redaccion = document.getElementById("redaccion");
 
-// Un botón por sección + "Archivo" + el botón "Redacción" al final.
+// Un botón por sección + "Archivo" al final.
 // Si estás en el Archivo, se marca "Archivo" en vez de una sección.
+// (El botón "Redacción" se quitó: la Redacción es solo para ti, en #redaccion.)
 function dibujarMenu() {
   const enArchivo = location.hash === "#archivo";
   menu.innerHTML = SECS.map(s => `<button type="button" data-s="${esc(s)}" aria-pressed="${!enArchivo && s === seccionActual}">${esc(s)}</button>`).join("")
-    + `<button type="button" data-archivo aria-pressed="${enArchivo}">Archivo</button>`
-    + `<button type="button" class="pub" data-go="redaccion">Redacción</button>`;
+    + `<button type="button" data-archivo aria-pressed="${enArchivo}">Archivo</button>`;
 }
 
 
@@ -1238,9 +1239,10 @@ function mostrarPagina() {
   if (destino.startsWith("nota-")) { dibujarNoticia(destino.slice(5)); return; }
   if (destino === "archivo") { dibujarArchivo(); return; }
   if (destino.startsWith("accion-")) { dibujarFicha(decodeURIComponent(destino.slice(7))); return; }
-  redaccion.hidden = false;
+  redaccion.hidden = destino !== "redaccion";            // solo se ve con el enlace #redaccion
   document.title = C.nombre || "Diario";
   dibujarPortada();
+  if (destino === "redaccion") redaccion.scrollIntoView();
 }
 window.addEventListener("hashchange", mostrarPagina);   // cuando cambia el enlace
 
