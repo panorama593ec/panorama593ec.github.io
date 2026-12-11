@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-09",
+  "fecha": "2026-12-10",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -34,12 +34,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 22,
-      "precioUIO": 0.62,
+      "precioUIO": 0.66,
       "ruedasGYE": 15,
       "precioGYE": 0.65,
-      "cierre": 0.62,
+      "cierre": 0.66,
       "vpp": 1.4349,
-      "anterior": null
+      "anterior": 0.62
     },
     {
       "codigo": "BLD",
@@ -52,7 +52,7 @@
       "precioGYE": 2.36,
       "cierre": 2.36,
       "vpp": 1.3675,
-      "anterior": null
+      "anterior": 2.36
     },
     {
       "codigo": "SGC",
@@ -73,12 +73,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 57,
-      "precioUIO": 2.65,
-      "ruedasGYE": 55,
-      "precioGYE": 2.68,
-      "cierre": 2.65,
+      "precioUIO": 2.64,
+      "ruedasGYE": 56,
+      "precioGYE": 2.66,
+      "cierre": 2.64,
       "vpp": 1.4252,
-      "anterior": null
+      "anterior": 2.65
     },
     {
       "codigo": "MCH",
@@ -87,7 +87,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 2,
+      "ruedasGYE": 1,
       "precioGYE": null,
       "cierre": null,
       "vpp": 1.2907,
@@ -99,12 +99,12 @@
       "tipo": "Ordinaria",
       "nominal": 100,
       "ruedasUIO": 46,
-      "precioUIO": 196,
+      "precioUIO": 190,
       "ruedasGYE": 9,
       "precioGYE": 195,
-      "cierre": 196,
+      "cierre": 190,
       "vpp": 151.7566,
-      "anterior": null
+      "anterior": 196
     },
     {
       "codigo": "PRE",
@@ -117,7 +117,7 @@
       "precioGYE": 2,
       "cierre": 2,
       "vpp": 1.3233,
-      "anterior": null
+      "anterior": 2
     },
     {
       "codigo": "SLA",
@@ -143,20 +143,20 @@
       "precioGYE": 47.5,
       "cierre": 50,
       "vpp": 5.4794,
-      "anterior": null
+      "anterior": 50
     },
     {
       "codigo": "BVG",
       "emisor": "BOLSA DE VALORES DE GUAYAQUIL S.A. BVG",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 20,
+      "ruedasUIO": 19,
       "precioUIO": 2.75,
       "ruedasGYE": 5,
       "precioGYE": 2.72,
       "cierre": 2.75,
       "vpp": 1.4065,
-      "anterior": null
+      "anterior": 2.75
     },
     {
       "codigo": "BVQ",
@@ -164,12 +164,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 21,
-      "precioUIO": 4.19,
+      "precioUIO": 4.18,
       "ruedasGYE": 2,
       "precioGYE": 4.05,
-      "cierre": 4.19,
+      "cierre": 4.18,
       "vpp": 1.7386,
-      "anterior": null
+      "anterior": 4.19
     },
     {
       "codigo": "BRI",
@@ -182,7 +182,7 @@
       "precioGYE": 600,
       "cierre": 500,
       "vpp": 1091.3099,
-      "anterior": null
+      "anterior": 500
     },
     {
       "codigo": "CAL",
@@ -234,7 +234,7 @@
       "precioGYE": 55,
       "cierre": 52,
       "vpp": 7.5775,
-      "anterior": null
+      "anterior": 52
     },
     {
       "codigo": "CNP",
@@ -286,7 +286,7 @@
       "precioGYE": 4.2,
       "cierre": 4.5,
       "vpp": 1.8951,
-      "anterior": null
+      "anterior": 4.5
     },
     {
       "codigo": "COC",
@@ -299,7 +299,7 @@
       "precioGYE": 3.93,
       "cierre": 4.75,
       "vpp": 1.8951,
-      "anterior": null
+      "anterior": 4.75
     },
     {
       "codigo": "CON",
@@ -312,7 +312,7 @@
       "precioGYE": null,
       "cierre": 3826,
       "vpp": 4737.7802,
-      "anterior": null
+      "anterior": 3826
     },
     {
       "codigo": "CHP",
@@ -334,11 +334,11 @@
       "nominal": 1,
       "ruedasUIO": 61,
       "precioUIO": 2.11,
-      "ruedasGYE": 38,
+      "ruedasGYE": 39,
       "precioGYE": 2.11,
       "cierre": 2.11,
       "vpp": 2.2458,
-      "anterior": null
+      "anterior": 2.11
     },
     {
       "codigo": "AFR",
@@ -377,7 +377,7 @@
       "precioGYE": 7,
       "cierre": 7.01,
       "vpp": 2.6684,
-      "anterior": null
+      "anterior": 7.01
     },
     {
       "codigo": "DOL",
@@ -403,7 +403,7 @@
       "precioGYE": 2.57,
       "cierre": 2.57,
       "vpp": 1.0032,
-      "anterior": null
+      "anterior": 2.57
     },
     {
       "codigo": "HFT",
@@ -481,7 +481,7 @@
       "precioGYE": 45,
       "cierre": 45,
       "vpp": 15.4241,
-      "anterior": null
+      "anterior": 45
     },
     {
       "codigo": "HLF",
@@ -533,7 +533,7 @@
       "precioGYE": null,
       "cierre": 0.5,
       "vpp": 1.3081,
-      "anterior": null
+      "anterior": 0.5
     },
     {
       "codigo": "HSC",
@@ -572,7 +572,7 @@
       "precioGYE": null,
       "cierre": 1,
       "vpp": 2.113,
-      "anterior": null
+      "anterior": 1
     },
     {
       "codigo": "ISC",
@@ -580,12 +580,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 8,
-      "precioUIO": 2.54,
+      "precioUIO": 2.3,
       "ruedasGYE": 5,
       "precioGYE": null,
-      "cierre": 2.54,
+      "cierre": 2.3,
       "vpp": 2.9013,
-      "anterior": null
+      "anterior": 2.54
     },
     {
       "codigo": "STS",
@@ -715,7 +715,7 @@
       "precioGYE": null,
       "cierre": 94,
       "vpp": 608.1829,
-      "anterior": null
+      "anterior": 94
     },
     {
       "codigo": "NTK",
@@ -728,7 +728,7 @@
       "precioGYE": 7.7,
       "cierre": 7.7,
       "vpp": 3.7603,
-      "anterior": null
+      "anterior": 7.7
     },
     {
       "codigo": "RTT",
@@ -741,7 +741,7 @@
       "precioGYE": 4.45,
       "cierre": 4.45,
       "vpp": 1.8945,
-      "anterior": null
+      "anterior": 4.45
     },
     {
       "codigo": "RCG",
@@ -780,7 +780,7 @@
       "precioGYE": 5.35,
       "cierre": 5.35,
       "vpp": 1.0276,
-      "anterior": null
+      "anterior": 5.35
     },
     {
       "codigo": "SCD",
@@ -793,7 +793,7 @@
       "precioGYE": null,
       "cierre": 0.45,
       "vpp": 1.7155,
-      "anterior": null
+      "anterior": 0.45
     },
     {
       "codigo": "SPD",
@@ -832,7 +832,7 @@
       "precioGYE": 1.96,
       "cierre": 1.96,
       "vpp": null,
-      "anterior": null
+      "anterior": 1.96
     },
     {
       "codigo": "TRA",
@@ -845,7 +845,7 @@
       "precioGYE": 4.53,
       "cierre": 4.53,
       "vpp": 1.8752,
-      "anterior": null
+      "anterior": 4.53
     },
     {
       "codigo": "TCK",
@@ -884,7 +884,7 @@
       "precioGYE": 3.71,
       "cierre": 3.71,
       "vpp": 1.1933,
-      "anterior": null
+      "anterior": 3.71
     }
   ],
   "fondos": [
@@ -899,7 +899,7 @@
       "precioGYE": 3100,
       "cierre": 3100,
       "vpp": 4824.7337,
-      "anterior": null
+      "anterior": 3100
     },
     {
       "codigo": "OMN",
@@ -925,7 +925,7 @@
       "precioGYE": 3744,
       "cierre": 3744,
       "vpp": 4191.7612,
-      "anterior": null
+      "anterior": 3744
     },
     {
       "codigo": "FPM",
@@ -938,20 +938,20 @@
       "precioGYE": 101.44,
       "cierre": 101.44,
       "vpp": 109.5678,
-      "anterior": null
+      "anterior": 101.44
     },
     {
       "codigo": "ETF",
       "emisor": "FONDO DE INVERSIÓN COTIZADO FIDUCIA ETF",
       "tipo": "Fondo de inversión",
       "nominal": 1,
-      "ruedasUIO": 37,
-      "precioUIO": 1.072917,
+      "ruedasUIO": 36,
+      "precioUIO": 1.072916,
       "ruedasGYE": 3,
       "precioGYE": 1.062212,
-      "cierre": 1.072917,
+      "cierre": 1.072916,
       "vpp": 1.0779,
-      "anterior": null
+      "anterior": 1.072917
     },
     {
       "codigo": "FCV",
@@ -964,7 +964,7 @@
       "precioGYE": 101.75,
       "cierre": 101.75,
       "vpp": 102.3121,
-      "anterior": null
+      "anterior": 101.75
     },
     {
       "codigo": "FIO",
@@ -977,7 +977,7 @@
       "precioGYE": null,
       "cierre": 1.0214,
       "vpp": 1.0142,
-      "anterior": null
+      "anterior": 1.0214
     },
     {
       "codigo": "FPZ",
@@ -985,12 +985,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 1,
-      "precioUIO": 1.006243,
+      "precioUIO": 1.00624,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 1.006243,
+      "cierre": 1.00624,
       "vpp": null,
-      "anterior": null
+      "anterior": 1.006243
     },
     {
       "codigo": "FVD",
@@ -1003,7 +1003,7 @@
       "precioGYE": 418,
       "cierre": 418,
       "vpp": null,
-      "anterior": null
+      "anterior": 418
     },
     {
       "codigo": "PFI",
@@ -1016,7 +1016,7 @@
       "precioGYE": 208,
       "cierre": 208,
       "vpp": null,
-      "anterior": null
+      "anterior": 208
     },
     {
       "codigo": "FRG",
@@ -1042,7 +1042,7 @@
       "precioGYE": 1.010878,
       "cierre": 1.010878,
       "vpp": null,
-      "anterior": null
+      "anterior": 1.010878
     },
     {
       "codigo": "RIF",
@@ -1081,7 +1081,7 @@
       "precioGYE": null,
       "cierre": 109.49,
       "vpp": null,
-      "anterior": null
+      "anterior": 109.49
     },
     {
       "codigo": "FPE",
@@ -1116,11 +1116,11 @@
       "nominal": 200,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 14,
+      "ruedasGYE": 13,
       "precioGYE": 200,
       "cierre": 200,
       "vpp": null,
-      "anterior": null
+      "anterior": 200
     },
     {
       "codigo": "FOM",
@@ -1129,11 +1129,11 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 12,
-      "precioGYE": 101.8,
-      "cierre": 101.8,
+      "ruedasGYE": 13,
+      "precioGYE": 101.89,
+      "cierre": 101.89,
       "vpp": null,
-      "anterior": null
+      "anterior": 101.8
     },
     {
       "codigo": "FMO",
@@ -1146,7 +1146,7 @@
       "precioGYE": 1,
       "cierre": 1,
       "vpp": null,
-      "anterior": null
+      "anterior": 1
     },
     {
       "codigo": "FAL",
@@ -1155,11 +1155,11 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 13,
+      "ruedasGYE": 14,
       "precioGYE": 100.32,
       "cierre": 100.32,
       "vpp": null,
-      "anterior": null
+      "anterior": 100.32
     },
     {
       "codigo": "FCZ",
@@ -1168,9 +1168,22 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 4,
+      "ruedasGYE": 5,
       "precioGYE": 100,
       "cierre": 100,
+      "vpp": null,
+      "anterior": 100
+    },
+    {
+      "codigo": "FPV",
+      "emisor": "FONDO INVERSION COTIZADO FIDUCIA ECUINDEX",
+      "tipo": "Fondo de inversión",
+      "nominal": 1,
+      "ruedasUIO": 1,
+      "precioUIO": 1,
+      "ruedasGYE": 0,
+      "precioGYE": null,
+      "cierre": 1,
       "vpp": null,
       "anterior": null
     }

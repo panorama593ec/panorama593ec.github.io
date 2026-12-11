@@ -1,15 +1,75 @@
 {
-  "fecha": "2026-12-09",
+  "fecha": "2026-12-10",
   "acciones": [
-    { "codigo": "SLU", "empresa": "Corporación Favorita", "cierre": 2.11, "anterior": 2.11, "monto": 184000 },
-    { "codigo": "HLE", "empresa": "Holcim Ecuador", "cierre": 45, "anterior": 45, "monto": 62000 },
-    { "codigo": "PCD", "empresa": "Banco Pichincha", "cierre": 196, "anterior": 196, "monto": 15000 },
-    { "codigo": "GYL", "empresa": "Banco Guayaquil", "cierre": 2.65, "anterior": 2.65, "monto": 97000 },
-    { "codigo": "PRE", "empresa": "Produbanco", "cierre": 2, "anterior": 2, "monto": 71000 },
-    { "codigo": "CNC", "empresa": "Cervecería Nacional", "cierre": 52, "anterior": 52, "monto": 8400 },
-    { "codigo": "BLD", "empresa": "Banco Bolivariano", "cierre": 2.36, "anterior": 2.36, "monto": 12500 },
-    { "codigo": "ISC", "empresa": "Inversancarlos", "cierre": 2.54, "anterior": 2.54, "monto": 9800 },
-    { "codigo": "AST", "empresa": "Banco del Austro", "cierre": 0.62, "anterior": 0.62, "monto": 5600 },
-    { "codigo": "CNA", "empresa": "Conclina", "cierre": 4.5, "anterior": 4.5, "monto": 3100 }
+    {
+      "codigo": "SLU",
+      "empresa": "Corporación Favorita",
+      "cierre": 2.11,
+      "anterior": 2.11,
+      "monto": 184000
+    },
+    {
+      "codigo": "HLE",
+      "empresa": "Holcim Ecuador",
+      "cierre": 45,
+      "anterior": 45,
+      "monto": 62000
+    },
+    {
+      "codigo": "PCD",
+      "empresa": "Banco Pichincha",
+      "cierre": 190,
+      "anterior": 196,
+      "monto": 15000
+    },
+    {
+      "codigo": "GYL",
+      "empresa": "Banco Guayaquil",
+      "cierre": 2.64,
+      "anterior": 2.65,
+      "monto": 97000
+    },
+    {
+      "codigo": "PRE",
+      "empresa": "Produbanco",
+      "cierre": 2,
+      "anterior": 2,
+      "monto": 71000
+    },
+    {
+      "codigo": "CNC",
+      "empresa": "Cervecería Nacional",
+      "cierre": 52,
+      "anterior": 52,
+      "monto": 8400
+    },
+    {
+      "codigo": "BLD",
+      "empresa": "Banco Bolivariano",
+      "cierre": 2.36,
+      "anterior": 2.36,
+      "monto": 12500
+    },
+    {
+      "codigo": "ISC",
+      "empresa": "Inversancarlos",
+      "cierre": 2.3,
+      "anterior": 2.54,
+      "monto": 9800
+    },
+    {
+      "codigo": "AST",
+      "empresa": "Banco del Austro",
+      "cierre": 0.66,
+      "anterior": 0.62,
+      "monto": 5600
+    },
+    {
+      "codigo": "CNA",
+      "empresa": "Conclina",
+      "cierre": 4.5,
+      "anterior": 4.5,
+      "monto": 3100
+    }
   ]
 }
