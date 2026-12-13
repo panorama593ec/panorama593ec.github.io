@@ -1,6 +1,13 @@
 # Configuración del panel de PANORAMA 593 (Pages CMS: app.pagescms.org)
 # Le dice al panel qué archivo editar y qué casillas mostrar.
 # Los "name" deben coincidir con los campos de noticias.json. No los cambies.
+# Fotos: lo que subes con el botón de imagen se guarda en la carpeta img
+# del repositorio, y en la noticia queda escrito como "/img/nombre.jpg".
+media:
+  input: img
+  output: /img
+  extensions: [jpg, jpeg, png, webp]
+
 content:
   - name: noticias
     label: Noticias
@@ -37,8 +44,14 @@ content:
         label: Nota principal de la portada
         type: boolean
         default: false
+      - name: imagen
+        label: Foto (opcional; mejor apaisada, de menos de 500 KB)
+        type: image
+      - name: pie
+        label: "Pie de foto o crédito (opcional, ej. Foto - Banco Central)"
+        type: string
       - name: texto
-        label: Texto (línea en blanco = nuevo párrafo; ### al inicio = subtítulo)
+        label: 'Texto · línea en blanco = párrafo · ### = subtítulo · - = viñeta · 1. = lista numerada · **palabra** = negrita'
         type: text
         required: true
 
