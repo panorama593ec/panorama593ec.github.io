@@ -14,6 +14,14 @@
          historico.json     el historial: le suma el día de este Excel. Con él se
                             dibujan los gráficos de la ficha de cada acción.
 
+  TAMBIÉN acepta el REPORTE DIARIO de la Bolsa de Valores de Quito
+  (archivo "ecuindex.xls"). La página reconoce sola cuál de los dos es.
+  Con el reporte diario prepara:
+         mercado-dia.json   resumen de la jornada: índices (ECUINDEX...),
+                            montos, acciones negociadas, rendimientos.
+                            Guarda también el historial del ECUINDEX.
+         cotizaciones.json  el MONTO negociado en Quito de tus destacadas.
+
   El Excel se lee en tu computadora: no se envía a ningún lado.
   Usa la librería SheetJS (archivo xlsx.full.min.js, en esta misma carpeta).
   Partes:  1 ESTILOS · 2 ESTRUCTURA · 3 FUNCIONAMIENTO
@@ -58,12 +66,12 @@ ol{padding-left:1.3em} li{margin:6px 0}
 <!-- ======================= 2 · ESTRUCTURA ======================= -->
 <div class="wrap">
   <h1>Cargar el Excel de precios</h1>
-  <p class="note">Actualiza las tablas de la sección Mercados con el vector de precios de las bolsas. El archivo se lee en tu computadora; no se sube a ningún lado.</p>
+  <p class="note">Sirve para los dos Excel: el <b>vector de precios</b> (Vectores Final.xls) y el <b>reporte diario de la Bolsa de Quito</b> (ecuindex.xls). La página reconoce sola cuál es. El archivo se lee en tu computadora; no se sube a ningún lado.</p>
 
   <!-- Paso 1: elegir el Excel -->
   <div class="box">
     <h2><span class="paso">1</span>Elige el Excel</h2>
-    <label for="xl">Archivo .xls o .xlsx con la hoja "Renta Variable"<input id="xl" type="file" accept=".xls,.xlsx"></label>
+    <label for="xl">Archivo .xls o .xlsx (vector de precios o reporte diario)<input id="xl" type="file" accept=".xls,.xlsx"></label>
     <p id="estado" class="note" style="margin-top:10px" role="status"></p>
   </div>
 
@@ -90,6 +98,27 @@ ol{padding-left:1.3em} li{margin:6px 0}
       <li>En GitHub, abre tu repositorio (la página principal, donde está index.html) y pulsa <b>Add file → Upload files</b>.</li>
       <li>Arrastra <b>vector.json</b>, <b>cotizaciones.json</b> e <b>historico.json</b> (si el nombre termina en "(1)", renómbralo antes, sin el "(1)").</li>
       <li>Pulsa <b>Commit changes</b>. En unos minutos se ve en panorama593.com.</li>
+    </ol>
+  </div>
+
+  <!-- Reporte diario BVQ: revisar (oculto hasta elegir ese Excel) -->
+  <div class="box" id="revisarR" hidden>
+    <h2><span class="paso">2</span>Revisa el reporte diario</h2>
+    <p id="resumenR"></p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Acción negociada en Quito</th><th>Código en el diario</th><th style="text-align:right">Monto (USD)</th><th style="text-align:right">Precio</th></tr></thead><tbody id="accR"></tbody></table></div>
+    <p class="note" style="margin-top:8px">El monto de tus destacadas pasa a ser el negociado hoy en la Bolsa de Quito (0 si no se negoció). El precio de cierre no cambia: ese lo pone el vector de precios.</p>
+  </div>
+  <div class="box" id="bajarR" hidden>
+    <h2><span class="paso">3</span>Descarga y sube a GitHub</h2>
+    <button class="btn" type="button" id="r0">Descargar los 2 archivos</button>
+    <p class="note" style="margin-top:8px">Si no bajan los 2, usa estos botones uno por uno:</p>
+    <button class="btn" type="button" id="r1" style="background:#5b6670">mercado-dia.json</button>
+    <button class="btn" type="button" id="r2" style="background:#5b6670">cotizaciones.json</button>
+    <ol>
+      <li>Los archivos quedan en tu carpeta <b>Descargas</b>.</li>
+      <li>En GitHub, en la página principal (donde está index.html), pulsa <b>Add file → Upload files</b>.</li>
+      <li>Arrastra <b>mercado-dia.json</b> y <b>cotizaciones.json</b> (si terminan en "(1)", quítale el "(1)" al nombre).</li>
+      <li>Pulsa <b>Commit changes</b>. En unos minutos se ve en la sección Mercados.</li>
     </ol>
   </div>
 </div>
@@ -205,6 +234,120 @@ function leerRentaVariable(libro) {
 }
 
 
+/* ---------- 3.2b Leer el REPORTE DIARIO de la Bolsa de Valores de Quito ----------
+   Busca cada bloque por su título ("Índices del Mercado Bursátil",
+   "Montos Negociados en Acciones"...) y no por su número de fila, así
+   sigue funcionando si el reporte crece o cambia un poco.               */
+
+// Un número de Excel que es fecha (46366) → "2026-12-10"
+const fechaExcel = n => { const d = XLSX.SSF.parse_date_code(n); return d ? aTexto(new Date(d.y, d.m - 1, d.d)) : null; };
+
+function esReporteDiario(libro) {
+  return libro.SheetNames.some(n => {
+    const filas = XLSX.utils.sheet_to_json(libro.Sheets[n], { header: 1, raw: true, defval: "" });
+    return filas.some(f => f.some(c => limpio(c).includes("ECUINDEX") || limpio(c).includes("REPORTE DIARIO")));
+  });
+}
+
+function leerReporteDiario(libro) {
+  const hoja = libro.SheetNames.find(n => XLSX.utils.sheet_to_json(libro.Sheets[n], { header: 1, raw: true, defval: "" })
+    .some(f => f.some(c => limpio(c).includes("ECUINDEX"))));
+  if (!hoja) throw new Error("No encontramos la tabla de índices (ECUINDEX) en el reporte.");
+  const F = XLSX.utils.sheet_to_json(libro.Sheets[hoja], { header: 1, raw: true, defval: "" });
+  const buscar = (texto, desde = 0) => { for (let i = desde; i < F.length; i++) for (let c = 0; c < F[i].length; c++) if (limpio(F[i][c]).startsWith(texto)) return [i, c]; return [-1, -1]; };
+  const cols = (i, nombres) => nombres.map(n => F[i].findIndex(c => limpio(c).startsWith(n)));
+  const out = { fuente: "Reporte diario de la Bolsa de Valores de Quito." };
+
+  // Fecha: el número que está debajo de "REPORTE DIARIO"
+  const [rf, cf] = buscar("REPORTE DIARIO");
+  for (let i = rf + 1; i < rf + 4 && rf >= 0; i++) if (typeof F[i][cf] === "number") { out.fecha = fechaExcel(F[i][cf]); break; }
+
+  // Resumen en miles de dólares: filas entre "Mercado Bursátil Nacional" y "TOTAL"
+  out.resumen = [];
+  const [rm, cm] = buscar("MERCADO BURSATIL NACIONAL");
+  if (rm >= 0) {
+    const [rh] = buscar("BVQ", rm);
+    const [cBvq, cTot] = cols(rh, ["BVQ", "TOTAL"]);
+    for (let i = rh + 1; i < F.length; i++) {
+      const nombre = String(F[i][cm]).trim();
+      if (!nombre) break;
+      out.resumen.push({ nombre, bvq: redondear(numero(F[i][cBvq]), 2), total: redondear(numero(F[i][cTot]), 2) });
+      if (limpio(nombre) === "TOTAL") break;
+    }
+  }
+
+  // Montos por tipo de valor (izquierda) y acciones negociadas (derecha)
+  out.tiposFija = []; out.tiposVariable = []; out.acciones = [];
+  const [rt] = buscar("NEGOCIACIONES POR TIPO DE VALOR");
+  if (rt >= 0) {
+    let rh = rt + 1; while (rh < F.length && !F[rh].some(c => limpio(c) === "EMISOR")) rh++;
+    const [cValor, cEfect, cEmisor] = cols(rh, ["VALOR", "VALOR EFECTIVO", "EMISOR"]);
+    const cEfectAcc = F[rh].findIndex((c, k) => k > cEmisor && limpio(c) === "VALOR EFECTIVO");
+    const [cCant, cPrecio] = cols(rh, ["# ACCIONES", "PRECIO"]);
+    let grupo = null;
+    for (let i = rh + 1; i < F.length; i++) {
+      if (limpio(F[i][cValor]).startsWith("VALORES DE MAYOR")) break;
+      const v = String(F[i][cValor]).trim(), monto = numero(F[i][cEfect]);
+      if (limpio(v) === "RENTA FIJA") grupo = out.tiposFija;
+      else if (limpio(v) === "RENTA VARIABLE") grupo = out.tiposVariable;
+      else if (v && monto != null && grupo) grupo.push({ valor: v, monto: redondear(monto, 2) });
+      const emisor = String(F[i][cEmisor]).trim();
+      if (emisor && numero(F[i][cEfectAcc]) != null)
+        out.acciones.push({ emisor, codigo: null, monto: redondear(numero(F[i][cEfectAcc]), 2), cantidad: numero(F[i][cCant]), precio: redondear(numero(F[i][cPrecio]), 4) });
+    }
+  }
+
+  // Tablas con encabezado "Emisor": mayor rendimiento y mayor valor efectivo
+  const tabla = titulo => {
+    const [rt2] = buscar(titulo);
+    if (rt2 < 0) return [];
+    let rh = rt2 + 1; while (rh < F.length && !F[rh].some(c => limpio(c) === "EMISOR")) rh++;
+    const [cE, cV, cP, cR, cPl] = cols(rh, ["EMISOR", "VALOR", "PRECIO", "RENDIMIENTO", "PLAZO"]);
+    const cM = F[rh].findIndex(c => limpio(c) === "VALOR EFECTIVO");
+    const filas = [];
+    for (let i = rh + 1; i < F.length && String(F[i][cE]).trim(); i++)
+      filas.push({ emisor: String(F[i][cE]).trim(), valor: String(F[i][cV]).trim(),
+        precio: cP >= 0 ? redondear(numero(F[i][cP]), 4) : null, tea: redondear(numero(F[i][cR]), 6),
+        plazo: numero(F[i][cPl]), monto: cM >= 0 ? redondear(numero(F[i][cM]), 2) : null });
+    return filas;
+  };
+  out.rendimiento = tabla("VALORES DE MAYOR RENDIMIENTO");
+  out.mayorMonto = tabla("VALORES DE MAYOR VALOR EFECTIVO");
+
+  // Índices: encabezado "Índice" + 5 fechas + variación del día y de la semana
+  out.indices = []; out.dias = {};
+  let rh = -1, cIdx = -1;                        // la celda que dice exactamente "Índice"
+  for (let i = 0; i < F.length && rh < 0; i++) { const k = F[i].findIndex(c => limpio(c) === "INDICE"); if (k >= 0) { rh = i; cIdx = k; } }
+  if (rh < 0) throw new Error("No encontramos la tabla de índices.");
+  const fechasCols = [];
+  F[rh].forEach((c, k) => { if (typeof c === "number" && c > 40000) fechasCols.push([k, fechaExcel(c)]); });
+  const [cDia, cSem] = cols(rh, ["VARIACION DEL DIA", "VARIACION DE LA SEMANA"]);
+  for (let i = rh + 1; i < F.length && String(F[i][cIdx]).trim(); i++) {
+    const nombre = String(F[i][cIdx]).trim();
+    const serie = fechasCols.map(([k, f]) => [f, redondear(numero(F[i][k]), 4)]).filter(p => p[1] != null);
+    out.indices.push({ nombre, valor: serie.length ? serie[serie.length - 1][1] : null, varDia: redondear(numero(F[i][cDia]), 6), varSemana: redondear(numero(F[i][cSem]), 6) });
+    out.dias[nombre] = serie;
+  }
+  if (!out.fecha && fechasCols.length) out.fecha = fechasCols[fechasCols.length - 1][1];
+  return out;
+}
+
+// Busca el código del diario (SLU, PCD...) para un nombre del reporte, por palabras en común.
+// Ej.: "BANCO DE LA PRODUCCION S.A . PRODUBANCO" → "BANCO PRODUBANCO" (PRE)
+const VACIAS = new Set("S A C SA CA DE LA DEL EL LOS LAS Y BANCO CORPORACION COMPANIA BOLSA VALORES SOCIEDAD ANONIMA ECUADOR VN".split(" "));
+const palabrasDe = t => new Set(limpio(t).split(/[^A-Z0-9]+/).filter(w => w.length >= 3 && !VACIAS.has(w)));
+function codigoPara(emisor, titulos) {
+  const suyas = palabrasDe(emisor);
+  let mejor = null, puntos = 0;
+  for (const t of titulos) {
+    let p = 0;
+    for (const w of palabrasDe(t.emisor)) if (suyas.has(w)) p++;
+    if (p > puntos || (p === puntos && p > 0 && t.tipo === "Ordinaria" && mejor.tipo !== "Ordinaria")) { mejor = t; puntos = p; }
+  }
+  return mejor ? mejor.codigo : null;
+}
+
+
 /* ---------- 3.3 Pedir los archivos que ya están publicados ----------
    Para calcular la variación necesitamos el cierre anterior: lo sacamos
    de vector.json y cotizaciones.json tal como están hoy en el diario.   */
@@ -281,6 +424,52 @@ function armar() {
 }
 
 
+/* ---------- 3.4b Armar los archivos del reporte diario ---------- */
+let reporte = null, diaNuevo = null, cotizMontos = null;
+
+function armarReporte(diaViejo) {
+  // Código del diario para cada acción negociada (para enlazar a su ficha)
+  const titulos = [...(vectorViejo?.acciones || [])];
+  for (const a of reporte.acciones) a.codigo = codigoPara(a.emisor, titulos);
+
+  // Historial de índices: lo que ya había + los 5 días de este reporte
+  const historial = { ...(diaViejo?.historialIndices || {}) };
+  for (const [nombre, serie] of Object.entries(reporte.dias)) {
+    const porFecha = Object.fromEntries((historial[nombre] || []).map(p => [p[0], p[1]]));
+    for (const [f, v] of serie) porFecha[f] = v;
+    historial[nombre] = Object.entries(porFecha).sort((x, y) => x[0] < y[0] ? -1 : 1);
+  }
+  const { dias, ...resto } = reporte;
+  diaNuevo = { ...resto, historialIndices: historial };
+
+  // Montos de tus destacadas = valor efectivo negociado hoy en Quito
+  const montoDe = {};
+  for (const a of reporte.acciones) if (a.codigo) montoDe[a.codigo] = (montoDe[a.codigo] || 0) + a.monto;
+  cotizMontos = cotizViejas ? { ...cotizViejas, acciones: cotizViejas.acciones.map(a => ({ ...a, monto: montoDe[limpio(a.codigo)] || 0 })) } : null;
+
+  // Resumen en pantalla
+  const ecu = reporte.indices.find(i => limpio(i.nombre) === "ECUINDEX");
+  document.getElementById("resumenR").innerHTML = `<span class="ok">Reporte del ${esc(reporte.fecha)} leído.</span> `
+    + (ecu ? `ECUINDEX ${ecu.valor.toLocaleString("en-US", { maximumFractionDigits: 2 })} (${(ecu.varDia * 100).toFixed(2)} % en el día). ` : "")
+    + `${reporte.indices.length} índices, ${reporte.acciones.length} acciones negociadas, ${reporte.rendimiento.length} valores de mayor rendimiento.`
+    + `<br>El historial del ECUINDEX tendrá <b>${(historial.ECUINDEX || []).length} días</b>.`
+    + (cotizViejas ? "" : ` <span class="err">No pudimos leer cotizaciones.json: abre esta página desde panorama593.com/actualizar.</span>`);
+  const cifra = x => x == null ? "—" : "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById("accR").innerHTML = reporte.acciones.map(a =>
+    `<tr><td>${esc(a.emisor)}</td><td>${a.codigo ? `<b>${esc(a.codigo)}</b>` : '<span class="note">sin código</span>'}</td><td class="n">${cifra(a.monto)}</td><td class="n">${cifra(a.precio)}</td></tr>`).join("")
+    || '<tr><td colspan="4" class="note">Ese día no hubo acciones negociadas.</td></tr>';
+  document.getElementById("r2").disabled = !cotizMontos;
+  document.getElementById("revisarR").hidden = document.getElementById("bajarR").hidden = false;
+}
+
+document.getElementById("r1").addEventListener("click", () => descargar("mercado-dia.json", diaNuevo));
+document.getElementById("r2").addEventListener("click", () => descargar("cotizaciones.json", cotizMontos));
+document.getElementById("r0").addEventListener("click", () => {
+  descargar("mercado-dia.json", diaNuevo);
+  if (cotizMontos) setTimeout(() => descargar("cotizaciones.json", cotizMontos), 600);
+});
+
+
 /* ---------- 3.5 Botones y casillas ---------- */
 const estado = document.getElementById("estado");
 
@@ -292,6 +481,17 @@ document.getElementById("xl").addEventListener("change", async e => {
   estado.textContent = "Leyendo el Excel…";
   try {
     const libro = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
+    // Oculta lo de la vez anterior
+    for (const id of ["revisar", "bajar", "revisarR", "bajarR"]) document.getElementById(id).hidden = true;
+    // ¿Es el reporte diario de la Bolsa de Quito? (no tiene hoja "Renta Variable")
+    if (!libro.SheetNames.some(n => limpio(n).includes("RENTA VARIABLE")) && esReporteDiario(libro)) {
+      reporte = leerReporteDiario(libro);
+      let diaViejo;
+      [vectorViejo, cotizViejas, diaViejo] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json"), pedir("mercado-dia.json")]);
+      estado.textContent = "";
+      armarReporte(diaViejo);
+      return;
+    }
     leido = leerRentaVariable(libro);
     [vectorViejo, cotizViejas, historicoViejo] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json"), pedir("historico.json")]);
     document.getElementById("fe").value = leido.fecha || aTexto(new Date());
@@ -300,7 +500,7 @@ document.getElementById("xl").addEventListener("change", async e => {
   } catch (err) {
     estado.className = "err";
     estado.textContent = "No se pudo leer: " + err.message;
-    document.getElementById("revisar").hidden = document.getElementById("bajar").hidden = true;
+    for (const id of ["revisar", "bajar", "revisarR", "bajarR"]) document.getElementById(id).hidden = true;
   }
 });
 
