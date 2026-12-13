@@ -1,0 +1,374 @@
+{
+  "fuente": "Reporte diario de la Bolsa de Valores de Quito.",
+  "fecha": "2026-12-10",
+  "resumen": [
+    {
+      "nombre": "Renta Fija",
+      "bvq": 34277.91,
+      "total": 64689.59
+    },
+    {
+      "nombre": "Sector Privado",
+      "bvq": 11206.71,
+      "total": 17060.15
+    },
+    {
+      "nombre": "Sector Público",
+      "bvq": 23071.2,
+      "total": 47629.44
+    },
+    {
+      "nombre": "Renta Variable",
+      "bvq": 1186.77,
+      "total": 1484.85
+    },
+    {
+      "nombre": "TOTAL",
+      "bvq": 35464.68,
+      "total": 66174.44
+    }
+  ],
+  "tiposFija": [
+    {
+      "valor": "NOTAS DEL TESORO",
+      "monto": 18969991.34
+    },
+    {
+      "valor": "PAPEL COMERCIAL CERO CUPON",
+      "monto": 3320827.1
+    },
+    {
+      "valor": "CERTIFICADOS DE INVERSION",
+      "monto": 3155459.52
+    },
+    {
+      "valor": "CERTIFICADO DE DEPOSITO",
+      "monto": 3009689.8
+    },
+    {
+      "valor": "NOTAS DE CREDITO",
+      "monto": 2952053.77
+    },
+    {
+      "valor": "BONOS DEL ESTADO",
+      "monto": 1149152.98
+    },
+    {
+      "valor": "OBLIGACIONES",
+      "monto": 630987.96
+    },
+    {
+      "valor": "CERT INVER DESMATERIALIZADO LP",
+      "monto": 550000
+    },
+    {
+      "valor": "VALORES DE CONTENIDO CREDITICIO",
+      "monto": 524944.42
+    },
+    {
+      "valor": "FACTURA COMERCIAL NEGOCIABLE",
+      "monto": 14802.12
+    }
+  ],
+  "tiposVariable": [
+    {
+      "valor": "CUOTAS DE PARTICIPACION",
+      "monto": 601862.69
+    },
+    {
+      "valor": "ACCIONES",
+      "monto": 584904.88
+    }
+  ],
+  "acciones": [
+    {
+      "emisor": "BANCO DE LA PRODUCCION S.A . PRODUBANCO",
+      "codigo": "PRE",
+      "monto": 34236,
+      "cantidad": 17100,
+      "precio": 2.0021
+    },
+    {
+      "emisor": "BANCO DEL AUSTRO",
+      "codigo": "AST",
+      "monto": 15378,
+      "cantidad": 23300,
+      "precio": 0.66
+    },
+    {
+      "emisor": "BANCO GUAYAQUIL S.A.",
+      "codigo": "GYL",
+      "monto": 292861,
+      "cantidad": 110315,
+      "precio": 2.64
+    },
+    {
+      "emisor": "BANCO PICHINCHA C.A.",
+      "codigo": "PCD",
+      "monto": 74340,
+      "cantidad": 390,
+      "precio": 190
+    },
+    {
+      "emisor": "BOLSA DE VALORES DE QUITO",
+      "codigo": "BVQ",
+      "monto": 4740.12,
+      "cantidad": 1134,
+      "precio": 4.18
+    },
+    {
+      "emisor": "CORPORACION FAVORITA C.A.",
+      "codigo": "SLU",
+      "monto": 117349.76,
+      "cantidad": 55616,
+      "precio": 2.11
+    },
+    {
+      "emisor": "INVERSANCARLOS",
+      "codigo": "ISC",
+      "monto": 46000,
+      "cantidad": 20000,
+      "precio": 2.3
+    }
+  ],
+  "rendimiento": [
+    {
+      "emisor": "SUPERDEPORTE S.A.",
+      "valor": "OBLIGACIONES",
+      "precio": null,
+      "tea": 0.092025,
+      "plazo": 1786,
+      "monto": null
+    },
+    {
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "BONOS DEL ESTADO",
+      "precio": null,
+      "tea": 0.088391,
+      "plazo": 1587,
+      "monto": null
+    },
+    {
+      "emisor": "FID PRIMERA TIT DE CARTERA AUSTRAL",
+      "valor": "VALORES DE CONTENIDO CREDITICIO",
+      "precio": null,
+      "tea": 0.087748,
+      "plazo": 1791,
+      "monto": null
+    },
+    {
+      "emisor": "CARTIMEX S.A.",
+      "valor": "OBLIGACIONES",
+      "precio": null,
+      "tea": 0.087748,
+      "plazo": 1398,
+      "monto": null
+    }
+  ],
+  "mayorMonto": [
+    {
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "NOTAS DEL TESORO",
+      "precio": 95.8444,
+      "tea": 0.043605,
+      "plazo": 358,
+      "monto": 9699453.26
+    },
+    {
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "NOTAS DEL TESORO",
+      "precio": 97.9832,
+      "tea": 0.039359,
+      "plazo": 190,
+      "monto": 5800604.22
+    },
+    {
+      "emisor": "BANCO PICHINCHA C.A.",
+      "valor": "PAPEL COMERCIAL CERO CUPON",
+      "precio": 99.2349,
+      "tea": 0.030849,
+      "plazo": 91,
+      "monto": 2977047.79
+    },
+    {
+      "emisor": "BANCO DE MACHALA S.A.",
+      "valor": "CERTIFICADO DE DEPOSITO",
+      "precio": 100.3167,
+      "tea": 0.043494,
+      "plazo": 168,
+      "monto": 2006333.76
+    }
+  ],
+  "indices": [
+    {
+      "nombre": "ECUINDEX",
+      "valor": 1863.1424,
+      "varDia": -0.005071,
+      "varSemana": -0.011133
+    },
+    {
+      "nombre": "Financiero",
+      "valor": 1787.2579,
+      "varDia": -0.009067,
+      "varSemana": -0.013103
+    },
+    {
+      "nombre": "Industrial",
+      "valor": 1832.954,
+      "varDia": 0,
+      "varSemana": -0.022007
+    },
+    {
+      "nombre": "Servicios",
+      "valor": 1755.6591,
+      "varDia": 0,
+      "varSemana": 0
+    },
+    {
+      "nombre": "IVQ",
+      "valor": 95.1375,
+      "varDia": -0.556233,
+      "varSemana": 0.75982
+    },
+    {
+      "nombre": "IRRF",
+      "valor": 107.009,
+      "varDia": -0.037179,
+      "varSemana": -0.085141
+    }
+  ],
+  "historialIndices": {
+    "ECUINDEX": [
+      [
+        "2026-12-04",
+        1884.1189
+      ],
+      [
+        "2026-12-07",
+        1881.0755
+      ],
+      [
+        "2026-12-08",
+        1882.2343
+      ],
+      [
+        "2026-12-09",
+        1872.6382
+      ],
+      [
+        "2026-12-10",
+        1863.1424
+      ]
+    ],
+    "Financiero": [
+      [
+        "2026-12-04",
+        1810.9868
+      ],
+      [
+        "2026-12-07",
+        1809.749
+      ],
+      [
+        "2026-12-08",
+        1820.1374
+      ],
+      [
+        "2026-12-09",
+        1803.6113
+      ],
+      [
+        "2026-12-10",
+        1787.2579
+      ]
+    ],
+    "Industrial": [
+      [
+        "2026-12-04",
+        1874.1995
+      ],
+      [
+        "2026-12-07",
+        1874.1995
+      ],
+      [
+        "2026-12-08",
+        1832.954
+      ],
+      [
+        "2026-12-09",
+        1832.954
+      ],
+      [
+        "2026-12-10",
+        1832.954
+      ]
+    ],
+    "Servicios": [
+      [
+        "2026-12-04",
+        1755.6591
+      ],
+      [
+        "2026-12-07",
+        1746.1641
+      ],
+      [
+        "2026-12-08",
+        1755.6591
+      ],
+      [
+        "2026-12-09",
+        1755.6591
+      ],
+      [
+        "2026-12-10",
+        1755.6591
+      ]
+    ],
+    "IVQ": [
+      [
+        "2026-12-04",
+        54.0609
+      ],
+      [
+        "2026-12-07",
+        1.3613
+      ],
+      [
+        "2026-12-08",
+        178.5558
+      ],
+      [
+        "2026-12-09",
+        214.3859
+      ],
+      [
+        "2026-12-10",
+        95.1375
+      ]
+    ],
+    "IRRF": [
+      [
+        "2026-12-04",
+        116.9678
+      ],
+      [
+        "2026-12-07",
+        116.6927
+      ],
+      [
+        "2026-12-08",
+        120.7309
+      ],
+      [
+        "2026-12-09",
+        111.1411
+      ],
+      [
+        "2026-12-10",
+        107.009
+      ]
+    ]
+  }
+}
