@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-10",
+  "fecha": "2026-12-11",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -34,12 +34,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 22,
-      "precioUIO": 0.66,
+      "precioUIO": 0.67,
       "ruedasGYE": 15,
       "precioGYE": 0.65,
-      "cierre": 0.66,
+      "cierre": 0.67,
       "vpp": 1.4349,
-      "anterior": 0.62
+      "anterior": 0.66
     },
     {
       "codigo": "BLD",
@@ -73,12 +73,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 57,
-      "precioUIO": 2.64,
+      "precioUIO": 2.65,
       "ruedasGYE": 56,
-      "precioGYE": 2.66,
-      "cierre": 2.64,
+      "precioGYE": 2.64,
+      "cierre": 2.65,
       "vpp": 1.4252,
-      "anterior": 2.65
+      "anterior": 2.64
     },
     {
       "codigo": "MCH",
@@ -99,12 +99,12 @@
       "tipo": "Ordinaria",
       "nominal": 100,
       "ruedasUIO": 46,
-      "precioUIO": 190,
+      "precioUIO": 195,
       "ruedasGYE": 9,
       "precioGYE": 195,
-      "cierre": 190,
+      "cierre": 195,
       "vpp": 151.7566,
-      "anterior": 196
+      "anterior": 190
     },
     {
       "codigo": "PRE",
@@ -137,7 +137,7 @@
       "emisor": "BEVERAGE BRAND & PATENTS COMPANY BBPC S.A",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 5,
+      "ruedasUIO": 4,
       "precioUIO": 50,
       "ruedasGYE": 2,
       "precioGYE": 47.5,
@@ -150,7 +150,7 @@
       "emisor": "BOLSA DE VALORES DE GUAYAQUIL S.A. BVG",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 19,
+      "ruedasUIO": 18,
       "precioUIO": 2.75,
       "ruedasGYE": 5,
       "precioGYE": 2.72,
@@ -164,12 +164,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 21,
-      "precioUIO": 4.18,
+      "precioUIO": 4.19,
       "ruedasGYE": 2,
       "precioGYE": 4.05,
-      "cierre": 4.18,
+      "cierre": 4.19,
       "vpp": 1.7386,
-      "anterior": 4.19
+      "anterior": 4.18
     },
     {
       "codigo": "BRI",
@@ -178,8 +178,8 @@
       "nominal": 1000,
       "ruedasUIO": 4,
       "precioUIO": 500,
-      "ruedasGYE": 3,
-      "precioGYE": 600,
+      "ruedasGYE": 2,
+      "precioGYE": null,
       "cierre": 500,
       "vpp": 1091.3099,
       "anterior": 500
@@ -230,7 +230,7 @@
       "nominal": 1,
       "ruedasUIO": 24,
       "precioUIO": 52,
-      "ruedasGYE": 11,
+      "ruedasGYE": 10,
       "precioGYE": 55,
       "cierre": 52,
       "vpp": 7.5775,
@@ -280,7 +280,7 @@
       "emisor": "CONCLINA CONJUNTO CLINICO NACIONAL",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 21,
+      "ruedasUIO": 22,
       "precioUIO": 4.5,
       "ruedasGYE": 2,
       "precioGYE": 4.2,
@@ -579,13 +579,13 @@
       "emisor": "INVERSANCARLOS",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 8,
+      "ruedasUIO": 9,
       "precioUIO": 2.3,
       "ruedasGYE": 5,
       "precioGYE": null,
       "cierre": 2.3,
       "vpp": 2.9013,
-      "anterior": 2.54
+      "anterior": 2.3
     },
     {
       "codigo": "STS",
@@ -724,7 +724,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 27,
+      "ruedasGYE": 28,
       "precioGYE": 7.7,
       "cierre": 7.7,
       "vpp": 3.7603,
@@ -880,9 +880,9 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 7,
-      "precioGYE": 3.71,
-      "cierre": 3.71,
+      "ruedasGYE": 8,
+      "precioGYE": 3.73,
+      "cierre": 3.73,
       "vpp": 1.1933,
       "anterior": 3.71
     }
@@ -934,7 +934,7 @@
       "nominal": 100,
       "ruedasUIO": 4,
       "precioUIO": 101.19,
-      "ruedasGYE": 25,
+      "ruedasGYE": 24,
       "precioGYE": 101.44,
       "cierre": 101.44,
       "vpp": 109.5678,
@@ -946,12 +946,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 36,
-      "precioUIO": 1.072916,
+      "precioUIO": 1.073333,
       "ruedasGYE": 3,
       "precioGYE": 1.062212,
-      "cierre": 1.072916,
+      "cierre": 1.073333,
       "vpp": 1.0779,
-      "anterior": 1.072917
+      "anterior": 1.072916
     },
     {
       "codigo": "FCV",
@@ -985,12 +985,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 1,
-      "precioUIO": 1.00624,
+      "precioUIO": 1.006243,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 1.00624,
+      "cierre": 1.006243,
       "vpp": null,
-      "anterior": 1.006243
+      "anterior": 1.00624
     },
     {
       "codigo": "FVD",
@@ -1117,8 +1117,8 @@
       "ruedasUIO": 0,
       "precioUIO": null,
       "ruedasGYE": 13,
-      "precioGYE": 200,
-      "cierre": 200,
+      "precioGYE": 203,
+      "cierre": 203,
       "vpp": null,
       "anterior": 200
     },
@@ -1133,7 +1133,7 @@
       "precioGYE": 101.89,
       "cierre": 101.89,
       "vpp": null,
-      "anterior": 101.8
+      "anterior": 101.89
     },
     {
       "codigo": "FMO",
@@ -1185,7 +1185,7 @@
       "precioGYE": null,
       "cierre": 1,
       "vpp": null,
-      "anterior": null
+      "anterior": 1
     }
   ]
 }
