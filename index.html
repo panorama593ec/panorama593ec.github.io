@@ -79,6 +79,17 @@ window.DIARIO = {
   //                         acciones negociadas, rendimientos. Se arma en /actualizar
   //                         con el reporte diario de la BVQ (ecuindex.xls).
   //    El Excel también actualiza el cierre de tus destacadas en cotizaciones.json.
+
+  // 10. Redes sociales: pega el enlace completo de cada cuenta entre las comillas.
+  //     Las que quedan vacías ("") no se muestran. Salen arriba a la derecha y en el pie.
+  redes: {
+    x:         "https://x.com/Panorama_593",
+    instagram: "https://www.instagram.com/panorama_593_/",
+    facebook:  "",
+    tiktok:    "https://www.tiktok.com/@panorama593ec",
+    linkedin:  "",
+    youtube:   ""
+  }
 };
 </script>
 <!-- ===================== FIN DE LA ZONA PARA EDITAR ===================== -->
@@ -87,6 +98,10 @@ window.DIARIO = {
      PARTE 2 · NOTICIAS
      Las noticias ya NO están aquí: viven en el archivo  noticias.json ,
      junto a este index.html. Así este archivo no se toca para publicar.
+
+     Para noticias con fotos o gráficos entre párrafos: la Redacción
+       Entra a  panorama593.com/redactar , elige la noticia (o "Nueva noticia"),
+       escribe por bloques y pulsa "Publicar". Guarda directo en noticias.json.
 
      Forma fácil (recomendada): el panel de Pages CMS
        Entra a  app.pagescms.org  (o  panorama593.com/admin ), inicia sesión
@@ -111,6 +126,10 @@ window.DIARIO = {
        pie         (opcional) Pie de foto o crédito: "Foto: Banco Central".
        texto       El cuerpo. Una línea en blanco separa párrafos; una línea
                    que empieza con ### es un subtítulo.
+       imagenes    (opcional) Fotos entre párrafos: [{src, alt, pie}]. En el texto,
+                   una línea [[imagen 1]] pone la primera foto en ese lugar.
+       graficos    (opcional) Gráficos entre párrafos. En el texto, una línea
+                   [[grafico 1]] pone el primero. Se crean en /redactar.
      ===================================================================== -->
 <script>
 window.NOTAS = [
@@ -140,6 +159,9 @@ window.NOTAS = [
      pequeños) e IBM Plex Mono (precios, para que los números queden alineados). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- Fotos y gráficos dentro de las noticias (archivos graficos.css y graficos.js) -->
+<link rel="stylesheet" href="graficos.css">
+<script src="graficos.js"></script>
 
 <style>
 /* =====================================================================
@@ -192,6 +214,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* ---------- 3.4 Franja superior (fecha y ciudad) ---------- */
 .top{border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
 .top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding-block:8px}
+
+/* ---------- 3.4b Botones de redes sociales (arriba y en el pie) ---------- */
+.top-d{display:flex;align-items:center;gap:14px}
+.redes{display:flex;align-items:center;gap:2px;margin:0}
+.redes a{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:inherit}
+.redes a:hover{color:var(--cel);background:var(--celbg)}
+.redes svg{width:17px;height:17px;fill:currentColor}
+footer .redes{margin:10px 0 0 -9px}
+footer .redes a:hover{color:#fff;background:rgb(255 255 255/.12)}
+.top .wrap{align-items:center}
 
 /* ---------- 3.5 Cabecera: nombre del diario y lema ---------- */
 .mast{padding-block:16px 10px;text-align:center}
@@ -448,8 +480,8 @@ a.acc:hover b,a.acc:hover .co{color:var(--cel);text-decoration:underline}
      sepa dónde escribir.
      ===================================================================== -->
 
-<!-- 4.1 Franja superior: fecha de hoy (id="today") y ciudad (id="ciu") -->
-<div class="top"><div class="wrap"><span id="today"></span><span class="ed2" id="ciu"></span></div></div>
+<!-- 4.1 Franja superior: fecha de hoy (id="today"), ciudad (id="ciu") y redes sociales (id="redes1") -->
+<div class="top"><div class="wrap"><span id="today"></span><span class="top-d"><span class="ed2" id="ciu"></span><span class="redes" id="redes1"></span></span></div></div>
 
 <!-- 4.2 Cabecera: logo (carpeta img) y lema (id="lema") -->
 <header class="wrap mast">
@@ -522,10 +554,10 @@ a.acc:hover b,a.acc:hover .co{color:var(--cel);text-decoration:underline}
   </div></section>
 </main>
 
-<!-- 4.8 Pie de página: nombre, contacto y aviso legal (de la PARTE 1) -->
+<!-- 4.8 Pie de página: nombre, contacto, redes sociales y aviso legal (de la PARTE 1) -->
 <footer><div class="wrap">
   <div><span class="logo" id="lg2"></span><p style="margin-top:8px" id="pie"></p></div>
-  <div><h4>Contacto</h4><p id="mail"></p></div>
+  <div><h4>Contacto</h4><p id="mail"></p><p class="redes" id="redes2"></p></div>
   <div><h4>Aviso</h4><p id="avi"></p></div>
 </div></footer>
 
@@ -631,7 +663,8 @@ const seccionDe = x => {
 // Prepara cada noticia con nombres cortos y la ordena por fecha, de la
 // más nueva a la más antigua:
 //   id = enlace, s = sección, t = titular, d = entradilla, a = autor,
-//   f = fecha, h = principal (1 sí, 0 no), b = texto, i = imagen, p = pie de foto
+//   f = fecha, h = principal (1 sí, 0 no), b = texto, i = imagen, p = pie de foto,
+//   im = fotos entre párrafos, gr = gráficos entre párrafos (ver graficos.js)
 // Empieza vacía: se llena en la 5.16, cuando llega el archivo noticias.json.
 let NOTICIAS = [];
 const prepararNoticias = lista => lista
@@ -646,7 +679,9 @@ const prepararNoticias = lista => lista
     h: n.principal ? 1 : 0,
     b: String(n.texto || "").trim(),
     i: String(n.imagen || "").trim(),          // i = imagen (puede estar vacía)
-    p: String(n.pie || "").trim()              // p = pie de foto
+    p: String(n.pie || "").trim(),             // p = pie de foto
+    im: Array.isArray(n.imagenes) ? n.imagenes : [],   // im = fotos entre párrafos ([[imagen N]])
+    gr: Array.isArray(n.graficos) ? n.graficos : []    // gr = gráficos entre párrafos ([[grafico N]])
   }))
   .sort((x, y) => x.f < y.f ? 1 : x.f > y.f ? -1 : 0);
 
@@ -679,7 +714,20 @@ function aplicarMarca() {
   if (/^#[0-9a-f]{6}$/i.test(C.color || "")) document.documentElement.style.setProperty("--cel", C.color);
   // Fecha de hoy en la franja superior
   document.getElementById("today").textContent = fechaLarga(aTexto(new Date()));
+  // Redes sociales: un ícono por cada cuenta con enlace (arriba y en el pie)
+  const redes = Object.entries(C.redes || {}).filter(([red, url]) => ICONOS_REDES[red] && /^https:\/\//.test(url || ""));
+  const htmlRedes = redes.map(([red, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="PANORAMA 593 en ${ICONOS_REDES[red][0]}" title="${ICONOS_REDES[red][0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS_REDES[red][1]}</svg></a>`).join("");
+  for (const id of ["redes1", "redes2"]) { const el = document.getElementById(id); el.innerHTML = htmlRedes; el.hidden = !redes.length; }
 }
+// Nombre y dibujo (ícono) de cada red social
+const ICONOS_REDES = {
+  x:         ["X", '<path d="M18.2 2.3h3.3l-7.2 8.3 8.5 11.2h-6.6l-5.2-6.8-6 6.8H1.7l7.7-8.8L1.3 2.3h6.8l4.7 6.2zm-1.1 17.5h1.8L7.1 4.1h-2z"/>'],
+  instagram: ["Instagram", '<path d="M12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zm0 7.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2zM17.1 5.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/><path d="M16.5 2h-9A5.5 5.5 0 0 0 2 7.5v9A5.5 5.5 0 0 0 7.5 22h9a5.5 5.5 0 0 0 5.5-5.5v-9A5.5 5.5 0 0 0 16.5 2zm3.7 14.5a3.7 3.7 0 0 1-3.7 3.7h-9a3.7 3.7 0 0 1-3.7-3.7v-9a3.7 3.7 0 0 1 3.7-3.7h9a3.7 3.7 0 0 1 3.7 3.7z"/>'],
+  facebook:  ["Facebook", '<path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.6c-4 0-4.9 3-4.9 4.9v2H6.8v4H9.1V22.4H14V12.5h3.3l.4-4z"/>'],
+  tiktok:    ["TikTok", '<path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.3 6.3 0 1 0 5.4 6.3V8.6a7.9 7.9 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/>'],
+  linkedin:  ["LinkedIn", '<path d="M3.2 8.6h3.9V21H3.2zM5.2 2.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM9.5 8.6h3.7v1.7h.1c.5-1 1.8-2 3.7-2 3.9 0 4.6 2.6 4.6 5.9V21h-3.9v-6c0-1.4 0-3.3-2-3.3s-2.3 1.6-2.3 3.2V21H9.5z"/>'],
+  youtube:   ["YouTube", '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.9 3z"/>']
+};
 
 
 /* ---------- 5.7 Cinta, tablas y gráficos de cotizaciones ---------- */
@@ -1060,6 +1108,7 @@ function dibujarNoticia(id) {
   redaccion.hidden = true;                                  // la Redacción no se muestra aquí
   document.title = nota.t + " | " + (C.nombre || "Diario");  // título de la pestaña
 
+  G593.destruir(vista);                                     // quita los gráficos de la noticia anterior
   const parecidas = similares(nota, 6);
   const relacionadas = parecidas.slice(0, 3);                   // "Notas relacionadas", arriba
   const minutos = Math.max(1, Math.round(nota.b.split(/\s+/).length / 200));  // unas 200 palabras por minuto
@@ -1080,7 +1129,7 @@ function dibujarNoticia(id) {
         <p class="by">Por ${esc(nota.a)} · ${esc(fechaLarga(nota.f))} · ${minutos} min de lectura</p>
         ${nota.i ? `<figure class="fig-nota"><img src="${esc(nota.i)}" alt="${esc(nota.p || nota.t)}">${nota.p ? `<figcaption>${esc(nota.p)}</figcaption>` : ""}</figure>` : ""}
         ${relacionadas.length ? `<div class="rel"><h4>Notas relacionadas</h4><ul>${relacionadas.map(r => `<li><a ${enlace(r, true)}>${esc(r.t)}</a></li>`).join("")}</ul></div>` : ""}
-        <div class="nb">${textoAHtml(nota.b)}</div>
+        <div class="nb">${G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml)}</div>
         <div class="tools">
           <button class="btn ghost" type="button" id="cp">Copiar enlace</button>
           <a class="btn ghost" href="#portada">Ir a la portada</a>
@@ -1100,6 +1149,7 @@ function dibujarNoticia(id) {
       <div class="grid">${parecidas.map(x => tarjeta(x, true)).join("")}</div>
     </section>
   </article>`;
+  G593.montar(vista, nota.gr);                              // dibuja los gráficos (graficos.js)
   window.scrollTo(0, 0);
 }
 

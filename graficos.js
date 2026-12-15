@@ -1,0 +1,443 @@
+/* =====================================================================
+   graficos.js · FOTOS Y GRÁFICOS DENTRO DE LAS NOTICIAS (PANORAMA 593)
+
+   Lo usan la web (index.html) y el editor (redactar/index.html).
+   Todo queda guardado en window.G593, para usarlo desde esas páginas.
+
+   CÓMO SE GUARDA UNA NOTICIA CON FOTOS Y GRÁFICOS (en noticias.json):
+     "texto": "Primer párrafo...\n\n[[imagen 1]]\n\nOtro párrafo...\n\n[[grafico 1]]"
+     "imagenes": [ { "src": "/img/foto.jpg", "alt": "Qué se ve", "pie": "Pie de foto" } ]
+     "graficos": [ { "tipo": "barras", "titulo": "...", "etiquetas": [...], "series": [...] } ]
+   Cada marca [[imagen N]] o [[grafico N]], sola en su línea, pone ese
+   elemento justo ahí. Las noticias sin marcas se ven igual que siempre.
+
+   PARTES
+     G-A  Colores y formato de números (estilo Ecuador: 1.234,5 · US$)
+     G-B  Tipos de gráfico
+     G-C  Configuración de Chart.js (la librería que dibuja)
+     G-D  HTML de fotos, gráficos y paneles
+     G-E  Montar, actualizar y redibujar
+   ===================================================================== */
+(function () {
+"use strict";
+
+/* ---------- G-A · Colores y números ---------- */
+
+// Librería de gráficos: Chart.js 4.5.1 (licencia MIT). Solo se descarga
+// si la noticia tiene gráficos, para que las demás carguen más rápido.
+const CHARTJS = "https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js";
+const MAX_SERIES = 8;
+
+// Colores de las series (probados para daltonismo). El primero es el celeste
+// de la marca. Cada uno tiene su versión para el modo oscuro.
+const PALETA_CLARO  = ["#1478b8","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#6a4ce2","#ec4647"];
+const PALETA_OSCURO = ["#3d9be0","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
+const TEMA = {
+  claro:  { bg:"#ffffff", ink:"#111418", soft:"#545c66", line:"#d9dee3", up:"#0a7d43", dn:"#c8272d", tip:"#111418", tipInk:"#ffffff" },
+  oscuro: { bg:"#0e1216", ink:"#eef2f5", soft:"#a9b3bd", line:"#29323b", up:"#3ddc84", dn:"#ff6b6b", tip:"#eef2f5", tipInk:"#0e1216" }
+};
+const raiz = document.documentElement;
+const mqOscuro = matchMedia("(prefers-color-scheme: dark)");
+const mqQuieto = matchMedia("(prefers-reduced-motion: reduce)");
+const esOscuro = () => raiz.dataset.theme === "dark" || (raiz.dataset.theme !== "light" && mqOscuro.matches);
+const tema = () => esOscuro() ? TEMA.oscuro : TEMA.claro;
+
+// Color de una serie: si es de la paleta, en modo oscuro usa su pareja oscura
+function colorSerie(hex, i) {
+  const h = (hex || PALETA_CLARO[i % MAX_SERIES]).toLowerCase();
+  const k = PALETA_CLARO.indexOf(h);
+  return esOscuro() && k >= 0 ? PALETA_OSCURO[k] : h;
+}
+
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+
+// 1234567.891 → "1.234.567,89"
+function numEC(n, dec) {
+  let [ent, dc] = Math.abs(n).toFixed(dec).split(".");
+  ent = ent.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (n < 0 && Number(Math.abs(n).toFixed(dec)) !== 0 ? "-" : "") + ent + (dc ? "," + dc : "");
+}
+// Valor con el formato del gráfico: "US$ 1.234,5 millones", "12,5%", "116,2"
+function fmt(n, g, op = {}) {
+  if (n == null || isNaN(n)) return "–";
+  const dec = op.dec ?? +g.decimales;
+  const signo = n < 0 ? "-" : (op.signo && n > 0 ? "+" : "");
+  const s = numEC(Math.abs(n), dec);
+  const u = op.sinUnidad || !g.unidad ? "" : " " + g.unidad;
+  if (g.formato === "moneda") return signo + "US$ " + s + u;
+  if (g.formato === "porcentaje") return signo + s + "%" + u;
+  return signo + s + u;
+}
+// Lee "1.234,5", "1234.5", "US$ 812,4", "12,5%", "(3)" (negativo).
+// Regla: la coma es decimal; un punto seguido de 3 cifras es de miles.
+function leerNum(t) {
+  t = String(t ?? "").trim().replace(/US\$|\$|%|\s| /g, "").replace(/^\((.*)\)$/, "-$1");
+  if (!t) return null;
+  const c = t.lastIndexOf(","), p = t.lastIndexOf(".");
+  if (c >= 0 && p >= 0) t = c > p ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (c >= 0) t = t.split(",").length > 2 ? t.replace(/,/g, "") : t.replace(",", ".");
+  else if (p >= 0 && (t.split(".").length > 2 || /^-?\d{1,3}\.\d{3}$/.test(t))) t = t.replace(/\./g, "");
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+}
+
+/* ---------- G-B · Tipos de gráfico ----------
+   una: usa una sola serie (cada fila es una porción o un paso).        */
+const TIPOS = {
+  barras:    { nombre: "Barras" },
+  barrasH:   { nombre: "Barras horizontales" },
+  apiladas:  { nombre: "Barras apiladas" },
+  lineas:    { nombre: "Líneas" },
+  area:      { nombre: "Área" },
+  combinado: { nombre: "Barras + línea" },
+  cascada:   { nombre: "Cascada", una: true },
+  pastel:    { nombre: "Pastel", una: true },
+  dona:      { nombre: "Dona", una: true }
+};
+const esCircular = g => g.tipo === "pastel" || g.tipo === "dona";
+const admitePanel = g => !TIPOS[g.tipo]?.una;   // periodo, selector y cifras clave
+
+/* ---------- G-C · Configuración de Chart.js ---------- */
+
+// Carga la librería una sola vez
+let promesaChart = null;
+function cargarChart() {
+  if (window.Chart) return Promise.resolve(window.Chart);
+  return promesaChart ||= new Promise((ok, mal) => {
+    const s = document.createElement("script");
+    s.src = CHARTJS; s.async = true;
+    s.onload = () => {
+      Chart.defaults.font.family = '"Public Sans", system-ui, sans-serif';
+      Chart.defaults.font.size = 13;
+      ok(window.Chart);
+    };
+    s.onerror = () => mal(new Error("Chart.js no cargó"));
+    document.head.appendChild(s);
+  });
+}
+
+// Línea vertical que sigue al cursor en líneas y áreas
+const pluginGuia = {
+  id: "guia",
+  afterDatasetsDraw(ch) {
+    const act = ch.tooltip?.getActiveElements?.() || [];
+    if (!act.length) return;
+    const x = act[0].element.x, { top, bottom } = ch.chartArea, ctx = ch.ctx;
+    ctx.save(); ctx.strokeStyle = tema().soft; ctx.globalAlpha = .5; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke(); ctx.restore();
+  }
+};
+// Dona: en el centro, el valor de la porción señalada (o de la más grande)
+const pluginCentro = {
+  id: "centro",
+  afterDraw(ch) {
+    const g = ch.$g; if (!g || g.tipo !== "dona") return;
+    const meta = ch.getDatasetMeta(0), datos = ch.data.datasets[0].data;
+    let i = ch.getActiveElements()[0]?.index;
+    if (i == null) { let max = -Infinity; datos.forEach((v, k) => { if (ch.getDataVisibility(k) && v > max) { max = v; i = k; } }); }
+    if (i == null || !meta.data[i]) return;
+    const { x, y, innerRadius } = meta.data[i], ctx = ch.ctx, t = tema();
+    ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = t.ink; ctx.font = `700 ${Math.max(16, innerRadius * .36)}px "Public Sans", sans-serif`;
+    ctx.fillText(fmt(datos[i], g, { sinUnidad: true }), x, y - innerRadius * .1);
+    ctx.fillStyle = t.soft; ctx.font = `500 ${Math.max(11, innerRadius * .15)}px "Public Sans", sans-serif`;
+    let etq = String(ch.data.labels[i]); const maxW = innerRadius * 1.6;
+    while (ctx.measureText(etq).width > maxW && etq.length > 4) etq = etq.slice(0, -2) + "…";
+    ctx.fillText(etq, x, y + innerRadius * .26);
+    ctx.restore();
+  }
+};
+// Cascada: el eje empieza un poco por debajo del menor valor, para que los cambios se vean
+function minCascada(barras) {
+  const vals = barras.flat().filter(v => v !== 0), min = Math.min(...vals), max = Math.max(...vals);
+  if (min <= 0) return undefined;
+  const paso = 10 ** Math.floor(Math.log10(Math.max(1, (max - min) || min)));
+  return Math.max(0, Math.floor((min - (max - min) * .25) / paso) * paso);
+}
+// "Certificados de depósito" → ["Certificados", "de depósito"] (etiquetas en varias líneas)
+function partirEtiqueta(l) {
+  const out = []; let linea = "";
+  for (const p of l.split(" ")) { if ((linea + " " + p).trim().length > 12 && linea) { out.push(linea); linea = p; } else linea = (linea + " " + p).trim(); }
+  if (linea) out.push(linea);
+  return out.length > 1 ? out : l;
+}
+
+// Arma la configuración de Chart.js para un gráfico (g) ya filtrado por el panel
+function configGrafico(g, animar, ancho) {
+  const t = tema(), circ = esCircular(g), horiz = g.tipo === "barrasH", apil = g.tipo === "apiladas";
+  const series = g.series.slice(0, TIPOS[g.tipo].una ? 1 : MAX_SERIES);
+  const etiquetas = g.etiquetas.slice();
+  let datasets;
+
+  if (circ) {
+    datasets = [{ label: series[0]?.nombre, data: series[0]?.datos || [], backgroundColor: etiquetas.map((_, i) => colorSerie(null, i)),
+      borderColor: t.bg, borderWidth: 2, hoverOffset: 8 }];
+  } else if (g.tipo === "cascada") {
+    // Primera fila = punto de partida; las demás suben o bajan; al final, el total
+    const s = series[0], barras = [], colores = [], cambios = [];
+    let acum = 0;
+    (s?.datos || []).forEach((v, i) => {
+      v = v || 0;
+      if (i === 0) { barras.push([0, v]); acum = v; colores.push(colorSerie(s.color, 0)); }
+      else { barras.push([acum, acum + v]); acum += v; colores.push(v >= 0 ? t.up : t.dn); }
+      cambios.push(v);
+    });
+    barras.push([0, acum]); colores.push(colorSerie(s?.color, 0)); cambios.push(acum);
+    etiquetas.push(g.total || "Total");
+    datasets = [{ type: "bar", label: s?.nombre, data: barras, backgroundColor: colores, borderRadius: 3, borderSkipped: false, maxBarThickness: 56, cambios }];
+  } else {
+    datasets = series.map((s, i) => {
+      const c = colorSerie(s.color, i);
+      const linea = g.tipo === "lineas" || g.tipo === "area" || (g.tipo === "combinado" && s.tipo === "linea");
+      return linea
+        ? { type: "line", label: s.nombre, data: s.datos, borderColor: c, backgroundColor: g.tipo === "area" ? c + "33" : c,
+            fill: g.tipo === "area" ? "origin" : false, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12,
+            pointBackgroundColor: c, pointHoverBorderColor: t.bg, pointHoverBorderWidth: 2, tension: .25, spanGaps: true, order: 0 }
+        : { type: "bar", label: s.nombre, data: s.datos, backgroundColor: c, maxBarThickness: 48, order: 1,
+            borderRadius: apil ? 0 : 4, borderSkipped: "start", borderColor: t.bg, borderWidth: apil ? { top: 2 } : 0 };
+    });
+  }
+
+  const ejeValor = horiz ? "x" : "y", ejeCat = horiz ? "y" : "x";
+  const fmtEje = v => fmt(v, g, { dec: Number.isInteger(v) ? 0 : Math.min(+g.decimales, 2), sinUnidad: true });
+  const valorDe = ctx => circ ? ctx.parsed : ctx.parsed[ejeValor];
+  const suma = arr => arr.reduce((a, b) => a + (+b || 0), 0) || 1;
+  // Con selector de series, los botones de colores hacen de leyenda
+  const leyenda = circ || (series.length > 1 && g.tipo !== "cascada" && !g.selector);
+
+  return {
+    type: circ ? (g.tipo === "dona" ? "doughnut" : "pie") : "bar",
+    data: { labels: etiquetas, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: horiz ? "y" : "x",
+      animation: animar && !mqQuieto.matches ? { duration: 900, easing: "easeOutQuart" } : false,
+      interaction: circ ? { mode: "nearest", intersect: true } : { mode: "index", intersect: false, axis: horiz ? "y" : "x" },
+      layout: { padding: { top: 4, right: 8 } },
+      cutout: g.tipo === "dona" ? "62%" : 0,
+      scales: circ ? {} : {
+        [ejeCat]: { stacked: apil, grid: { display: false }, border: { color: t.line },
+          ticks: { color: t.soft, maxRotation: 0, autoSkip: true, autoSkipPadding: 10, font: { size: 12.5 },
+            callback(v) { const l = String(this.getLabelForValue(v)); return horiz || l.length < 11 ? l : partirEtiqueta(l); } } },
+        [ejeValor]: { stacked: apil, beginAtZero: g.tipo !== "lineas" && g.tipo !== "cascada", grace: "4%",
+          min: g.tipo === "cascada" ? minCascada(datasets[0].data) : undefined,
+          grid: { color: t.line, drawTicks: false }, border: { display: false },
+          ticks: { color: t.soft, padding: 8, maxTicksLimit: 6, callback: fmtEje, font: { size: 12.5 } } }
+      },
+      plugins: {
+        legend: {
+          display: leyenda,
+          position: circ ? ((ancho || 800) >= 560 ? "right" : "bottom") : "top", align: "start",
+          labels: {
+            color: t.ink, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 10, boxHeight: 10, padding: 14, font: { size: 13 },
+            // Pastel y dona: la leyenda muestra también el valor de cada porción
+            generateLabels: circ ? ch => Chart.overrides.doughnut.plugins.legend.labels.generateLabels(ch).map(it => {
+              const d = ch.data.datasets[0].data, v = d[it.index];
+              it.text = `${it.text}  ${fmt(v, g)}${g.formato !== "porcentaje" ? ` (${numEC(v / suma(d) * 100, 1)}%)` : ""}`;
+              return it;
+            }) : undefined
+          },
+          onHover: e => { e.native.target.style.cursor = "pointer"; },
+          onLeave: e => { e.native.target.style.cursor = ""; }
+        },
+        tooltip: {
+          backgroundColor: t.tip, titleColor: t.tipInk, bodyColor: t.tipInk, footerColor: t.tipInk,
+          padding: 10, cornerRadius: 4, boxPadding: 4, usePointStyle: true,
+          titleFont: { weight: "600" }, footerFont: { weight: "600" },
+          callbacks: {
+            label: ctx => {
+              if (circ) return ` ${ctx.label}: ${fmt(ctx.parsed, g)}` + (g.formato !== "porcentaje" ? ` (${numEC(ctx.parsed / suma(ctx.dataset.data) * 100, 1)}%)` : "");
+              if (g.tipo === "cascada") {
+                const i = ctx.dataIndex, ult = ctx.dataset.data.length - 1, v = ctx.dataset.cambios[i];
+                return ` ${i === 0 || i === ult ? fmt(v, g) : fmt(v, g, { signo: true })}`;
+              }
+              return ` ${ctx.dataset.label}: ${fmt(ctx.parsed[ejeValor], g)}`;
+            },
+            footer: items => apil && items.length > 1 ? `Total: ${fmt(items.reduce((s, it) => s + (Number(valorDe(it)) || 0), 0), g)}` : ""
+          }
+        }
+      },
+      // Pastel/dona: leyenda a la derecha en pantallas anchas, abajo en celular
+      onResize: circ ? (ch, size) => {
+        const pos = size.width >= 560 ? "right" : "bottom";
+        if (ch.options.plugins.legend.position !== pos) { ch.options.plugins.legend.position = pos; ch.update("none"); }
+      } : undefined
+    },
+    plugins: g.tipo === "lineas" || g.tipo === "area" ? [pluginGuia] : g.tipo === "dona" ? [pluginCentro] : []
+  };
+}
+
+/* ---------- G-D · HTML de fotos, gráficos y paneles ---------- */
+
+// Lo que el lector eligió en el panel: qué series ve y cuántos periodos
+function estadoInicial(g) {
+  return { sel: g.series.map((_, i) => g.selector === "uno" ? i === 0 : true), n: 0, tab: "graf" };
+}
+// El gráfico recortado según el panel. Cada serie conserva su color.
+function vistaDe(g, est) {
+  const total = g.etiquetas.length;
+  const n = g.periodo && est.n && est.n < total ? est.n : total, desde = total - n;
+  const series = g.series
+    .map((s, i) => ({ ...s, color: s.color || PALETA_CLARO[i], datos: s.datos.slice(desde, total) }))
+    .filter((_, i) => !g.selector || est.sel[i]);
+  return { ...g, etiquetas: g.etiquetas.slice(desde), series };
+}
+// Opciones de periodo según cuántos datos hay: 3, 6, 12... y "Todo"
+const opcionesPeriodo = g => [3, 6, 12, 24].filter(n => n < g.etiquetas.length);
+
+// Cifras clave de cada serie visible: último valor, variación, máximo y mínimo
+function cifrasHtml(v) {
+  return v.series.slice(0, 4).map(s => {
+    const d = s.datos.map((x, i) => [x, i]).filter(([x]) => x != null);
+    if (!d.length) return "";
+    const [ult, iu] = d.at(-1), [pri] = d[0], vals = d.map(([x]) => x);
+    const cambio = pri ? (ult / pri - 1) * 100 : null;
+    const cls = cambio == null || Math.abs(cambio) < .05 ? "eq" : cambio > 0 ? "up" : "dn";
+    const flecha = cls === "up" ? "▲" : cls === "dn" ? "▼" : "=";
+    return `<div class="g-kpi" style="--c:${colorSerie(s.color, 0)}">
+      <span class="g-kn">${esc(s.nombre)}</span>
+      <span class="g-kv">${fmt(ult, v, { sinUnidad: true })}</span>
+      ${cambio == null ? "" : `<span class="g-kc ${cls}">${flecha} ${numEC(Math.abs(cambio), 1)}% <span class="g-km">desde ${esc(v.etiquetas[d[0][1]])}</span></span>`}
+      <span class="g-km">Máx. ${fmt(Math.max(...vals), v, { sinUnidad: true })} · Mín. ${fmt(Math.min(...vals), v, { sinUnidad: true })} · Último: ${esc(v.etiquetas[iu])}</span>
+    </div>`;
+  }).join("");
+}
+// Tabla con los mismos datos que muestra el gráfico
+function tablaHtml(v) {
+  const series = v.series.slice(0, TIPOS[v.tipo].una ? 1 : MAX_SERIES);
+  return `<table><thead><tr><th scope="col"></th>${series.map(s => `<th scope="col">${esc(s.nombre)}</th>`).join("")}</tr></thead><tbody>`
+    + v.etiquetas.map((e, i) => `<tr><th scope="row">${esc(e)}</th>${series.map(s => `<td>${fmt(s.datos[i], v)}</td>`).join("")}</tr>`).join("")
+    + `</tbody></table>`;
+}
+// Caja completa de un gráfico. El dibujo se hace cuando entra en pantalla.
+function htmlGrafico(g, i) {
+  const circ = esCircular(g), panel = admitePanel(g);
+  const alto = g.tipo === "barrasH" ? ` style="height:${Math.max(220, g.etiquetas.length * 38 + 60)}px"` : "";
+  const desc = `Gráfico de ${TIPOS[g.tipo].nombre.toLowerCase()}: ${g.titulo}. Los números están en la pestaña Datos.`;
+  const est = estadoInicial(g);
+  const chips = panel && g.selector && g.series.length > 1
+    ? `<div class="g-chips" role="group" aria-label="${g.selector === "uno" ? "Elige una serie" : "Elige qué comparar"}">${g.series.map((s, k) =>
+        `<button type="button" data-gsel="${k}" aria-pressed="${est.sel[k]}" style="--c:${colorSerie(s.color, k)}">${esc(s.nombre)}</button>`).join("")}</div>` : "<span></span>";
+  const periodos = panel && g.periodo && opcionesPeriodo(g).length
+    ? `<div class="g-per" role="group" aria-label="Periodo">Ver: ${opcionesPeriodo(g).map(n => `<button type="button" data-gper="${n}" aria-pressed="false">Últ. ${n}</button>`).join("")}<button type="button" data-gper="0" aria-pressed="true">Todo</button></div>` : "";
+  const v = vistaDe(g, est);
+  return `<figure class="graf" data-g="${i}">
+    <div class="g-cab"><div><h4>${esc(g.titulo)}</h4>${g.subtitulo ? `<p class="g-sub">${esc(g.subtitulo)}</p>` : ""}</div>
+      <div class="g-tabs" role="tablist" aria-label="Cómo ver"><button type="button" role="tab" data-gtab="graf" aria-selected="true">Gráfico</button><button type="button" role="tab" data-gtab="datos" aria-selected="false">Datos</button></div></div>
+    ${chips !== "<span></span>" || periodos ? `<div class="g-ctl">${chips}${periodos}</div>` : ""}
+    ${panel && g.kpis ? `<div class="g-kpis" aria-live="polite">${cifrasHtml(v)}</div>` : ""}
+    <div class="g-lienzo${circ ? " circ" : ""}"${alto}><canvas role="img" aria-label="${esc(desc)}"></canvas></div>
+    <div class="g-tabla" hidden>${tablaHtml(v)}</div>
+    ${g.fuente ? `<figcaption class="g-pie">Fuente: ${esc(g.fuente)}</figcaption>` : ""}
+  </figure>`;
+}
+function htmlFoto(im, i) {
+  return `<figure class="foto"><button type="button" data-gzoom aria-label="Ampliar foto"><img src="${esc(im.src)}" alt="${esc(im.alt || "")}" loading="lazy"></button>${im.pie ? `<figcaption>${esc(im.pie)}</figcaption>` : ""}</figure>`;
+}
+
+// Recorre el texto: los párrafos pasan por textoAHtml (de la página);
+// cada marca [[imagen N]] / [[grafico N]] se cambia por su foto o gráfico.
+const MARCA = /^\[\[\s*(imagen|grafico|gráfico)\s+(\d+)\s*\]\]$/i;
+function cuerpoHtml(texto, imagenes, graficos, textoAHtml) {
+  let html = "", trozo = [];
+  const soltar = () => { if (trozo.length) { html += textoAHtml(trozo.join("\n")); trozo = []; } };
+  for (const linea of String(texto || "").split("\n")) {
+    const m = linea.trim().match(MARCA);
+    if (!m) { trozo.push(linea); continue; }
+    soltar();
+    const n = +m[2] - 1;
+    if (/^imagen$/i.test(m[1])) { const im = imagenes?.[n]; if (im?.src) html += htmlFoto(im, n); }
+    else { const g = graficos?.[n]; if (g?.series?.length) html += htmlGrafico(g, n); }
+  }
+  soltar();
+  return html;
+}
+
+/* ---------- G-E · Montar, actualizar y redibujar ---------- */
+
+const yaAnimados = new Set();          // un gráfico se anima solo la primera vez
+const alVer = new IntersectionObserver(ents => ents.forEach(e => {
+  if (e.isIntersecting) { alVer.unobserve(e.target); crear(e.target); }
+}), { rootMargin: "0px 0px -8% 0px" });
+
+// Prepara los gráficos de un contenedor (después de poner su HTML)
+function montar(cont, graficos) {
+  const figs = cont.querySelectorAll(".graf");
+  figs.forEach(f => { f._g = graficos[+f.dataset.g]; f._est = estadoInicial(f._g); alVer.observe(f); });
+  if (figs.length) cargarChart().catch(() => figs.forEach(f => {
+    const l = f.querySelector(".g-lienzo"); if (l) l.outerHTML = `<div class="g-falla">No se pudo cargar el gráfico. Los números están en la pestaña Datos.</div>`;
+  }));
+}
+// Quita los gráficos de un contenedor antes de cambiar su HTML
+function destruir(cont) {
+  cont.querySelectorAll(".graf").forEach(f => { alVer.unobserve(f); f._chart?.destroy(); f._chart = null; });
+}
+async function crear(fig, sinAnimar) {
+  if (fig._chart || !fig._g) return;
+  try { await cargarChart(); } catch { return; }
+  if (fig._chart || !fig.isConnected) return;
+  const v = vistaDe(fig._g, fig._est), clave = JSON.stringify(fig._g);
+  fig._chart = new Chart(fig.querySelector("canvas"), configGrafico(v, !sinAnimar && !yaAnimados.has(clave), fig.clientWidth));
+  fig._chart.$g = v;
+  yaAnimados.add(clave);
+}
+// El lector cambió algo en el panel: se actualizan cifras, tabla y gráfico (con animación)
+function actualizar(fig) {
+  const v = vistaDe(fig._g, fig._est);
+  const kp = fig.querySelector(".g-kpis"); if (kp) kp.innerHTML = cifrasHtml(v);
+  fig.querySelector(".g-tabla").innerHTML = tablaHtml(v);
+  const ch = fig._chart; if (!ch) return;
+  const cfg = configGrafico(v, true, fig.clientWidth);
+  ch.data.labels = cfg.data.labels;
+  // Mantiene los objetos de cada serie para que el cambio sea animado
+  ch.data.datasets = cfg.data.datasets.map(d => Object.assign(ch.data.datasets.find(x => x.label === d.label) || {}, d));
+  ch.options = cfg.options; ch.$g = v;
+  ch.update();
+}
+// Cambio de modo claro/oscuro: se redibuja todo con los colores nuevos
+function redibujarTodo() {
+  document.querySelectorAll(".graf").forEach(f => {
+    if (!f._chart) return;
+    f._chart.destroy(); f._chart = null; crear(f, true);
+    f.querySelectorAll("[data-gsel]").forEach(b => b.style.setProperty("--c", colorSerie(f._g.series[+b.dataset.gsel].color, +b.dataset.gsel)));
+  });
+}
+mqOscuro.addEventListener("change", redibujarTodo);
+new MutationObserver(redibujarTodo).observe(raiz, { attributes: true, attributeFilter: ["data-theme"] });
+
+// Clics en paneles, pestañas y fotos
+let zoom = null;
+document.addEventListener("click", e => {
+  const fig = e.target.closest(".graf");
+  const sel = e.target.closest("[data-gsel]"), per = e.target.closest("[data-gper]"), tab = e.target.closest("[data-gtab]");
+  if (fig && sel) {
+    const k = +sel.dataset.gsel, est = fig._est;
+    if (fig._g.selector === "uno") est.sel = est.sel.map((_, i) => i === k);
+    else if (!(est.sel[k] && est.sel.filter(Boolean).length === 1)) est.sel[k] = !est.sel[k];   // siempre queda al menos una
+    fig.querySelectorAll("[data-gsel]").forEach(b => b.setAttribute("aria-pressed", est.sel[+b.dataset.gsel]));
+    actualizar(fig);
+  } else if (fig && per) {
+    fig._est.n = +per.dataset.gper;
+    fig.querySelectorAll("[data-gper]").forEach(b => b.setAttribute("aria-pressed", b === per));
+    actualizar(fig);
+  } else if (fig && tab) {
+    const datos = tab.dataset.gtab === "datos";
+    fig.querySelectorAll("[data-gtab]").forEach(b => b.setAttribute("aria-selected", b === tab));
+    fig.querySelector(".g-tabla").hidden = !datos;
+    const lienzo = fig.querySelector(".g-lienzo"); if (lienzo) lienzo.hidden = datos;
+  } else if (e.target.closest("[data-gzoom]")) {
+    // Foto ampliada (solo para ver; no hay botón de descarga)
+    const b = e.target.closest("[data-gzoom]"), img = b.querySelector("img"), pie = b.closest("figure").querySelector("figcaption");
+    if (!zoom) {
+      zoom = document.createElement("dialog"); zoom.className = "g-zoom";
+      zoom.addEventListener("click", ev => { if (ev.target === zoom || ev.target.closest("button")) zoom.close(); });
+      document.body.appendChild(zoom);
+    }
+    zoom.innerHTML = `<img src="${esc(img.src)}" alt="${esc(img.alt)}">${pie ? `<p>${esc(pie.textContent)}</p>` : ""}<button type="button" aria-label="Cerrar">✕</button>`;
+    zoom.showModal();
+  }
+});
+
+window.G593 = { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, numEC, fmt, leerNum, MARCA,
+  cuerpoHtml, htmlGrafico, montar, destruir, cargarChart };
+})();

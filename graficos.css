@@ -1,0 +1,63 @@
+/* =====================================================================
+   graficos.css · FOTOS Y GRÁFICOS DENTRO DE LAS NOTICIAS (PANORAMA 593)
+   Lo usan la web (index.html) y el editor (redactar/index.html).
+   Usa los colores de la web: --ink, --soft, --line, --cel, --up, --dn...
+   ===================================================================== */
+
+/* ---------- G1 · Fotos entre párrafos ---------- */
+.foto{margin:28px 0 30px}
+.foto button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.foto img{display:block;width:100%;height:auto;background:var(--panel)}
+.foto figcaption{font-size:14px;line-height:1.45;color:var(--soft);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+
+/* ---------- G2 · Caja del gráfico: título, subtítulo, pestañas ---------- */
+.graf{margin:32px 0 34px;border-top:2px solid var(--ink);padding-top:12px}
+.g-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}
+.g-cab>div:first-child{flex:1 1 260px}
+.graf h4{font-family:"Public Sans",sans-serif;font-size:19px;line-height:1.3;letter-spacing:0;margin:0}
+.g-sub{margin:2px 0 0;color:var(--soft);font-size:15px}
+/* Pestañas Gráfico | Datos */
+.g-tabs{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;flex:none}
+.g-tabs button{min-height:36px;padding:0 14px;border:0;background:var(--bg);font-size:13.5px;font-weight:600;cursor:pointer;color:var(--soft)}
+.g-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
+/* ---------- G3 · Panel interactivo: selector de series y de periodo ---------- */
+.g-ctl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:12px 0 4px}
+.g-chips{display:flex;flex-wrap:wrap;gap:6px}
+.g-chips button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);font-size:13.5px;font-weight:600;cursor:pointer;color:var(--soft)}
+.g-chips button::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);opacity:.35}
+.g-chips button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.g-chips button[aria-pressed=true]::before{opacity:1}
+.g-per{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--soft)}
+.g-per button{min-height:34px;min-width:44px;padding:0 9px;border:0;border-radius:3px;background:none;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--soft)}
+.g-per button[aria-pressed=true]{background:var(--celbg);color:var(--cel)}
+/* Tarjetas con cifras clave */
+.g-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:10px 0 6px}
+.g-kpi{display:grid;gap:1px;padding:10px 12px;background:var(--bg)}
+.g-kn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--soft)}
+.g-kn::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.g-kv{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:22px;font-weight:500;line-height:1.25}
+.g-kc{font-size:13.5px;font-weight:600}
+.g-kc.up{color:var(--up)} .g-kc.dn{color:var(--dn)} .g-kc.eq{color:var(--soft)}
+.g-km{font-size:12.5px;color:var(--soft)}
+
+/* ---------- G4 · Lienzo del gráfico y tabla de datos ---------- */
+.g-lienzo{position:relative;height:clamp(270px,40vw,370px);margin-top:10px}
+.g-lienzo.circ{height:380px}
+@media(max-width:560px){.g-lienzo.circ{height:470px}}
+.g-tabla{margin-top:10px;overflow-x:auto;max-height:420px;overflow-y:auto}
+.g-tabla table{border-collapse:collapse;width:100%;font-size:14px}
+.g-tabla th,.g-tabla td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+.g-tabla th:first-child,.g-tabla td:first-child{text-align:left}
+.g-tabla thead th{position:sticky;top:0;background:var(--bg);font-weight:600;color:var(--soft)}
+.g-tabla td{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-pie{margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
+.g-falla{padding:16px;background:var(--panel);color:var(--soft);font-size:14px}
+
+/* ---------- G5 · Foto ampliada ---------- */
+.g-zoom{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:min(1200px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:4px}
+.g-zoom::backdrop{background:rgb(0 0 0/.75)}
+.g-zoom img{display:block;max-width:100%;max-height:calc(100dvh - 120px);margin:0 auto}
+.g-zoom p{margin:0;padding:10px 14px;font-size:14px;color:var(--soft)}
+.g-zoom button{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;font-size:18px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.g-chips button,.g-per button{transition:none}}
