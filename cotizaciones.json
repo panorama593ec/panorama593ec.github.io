@@ -1,75 +1,75 @@
 {
-  "fecha": "2026-12-14",
+  "fecha": "2026-12-11",
   "acciones": [
     {
       "codigo": "SLU",
       "empresa": "Corporación Favorita",
       "cierre": 2.11,
       "anterior": 2.11,
-      "monto": 303951.5
+      "monto": 37140.22
     },
     {
       "codigo": "HLE",
       "empresa": "Holcim Ecuador",
       "cierre": 45,
       "anterior": 45,
-      "monto": 0
+      "monto": 2058
     },
     {
       "codigo": "PCD",
       "empresa": "Banco Pichincha",
-      "cierre": 192,
-      "anterior": 195,
-      "monto": 34125
+      "cierre": 195,
+      "anterior": 190,
+      "monto": 14500
     },
     {
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
-      "cierre": 2.64,
-      "anterior": 2.65,
-      "monto": 9275
+      "cierre": 2.65,
+      "anterior": 2.64,
+      "monto": 109375.84
     },
     {
       "codigo": "PRE",
       "empresa": "Produbanco",
-      "cierre": 2.15,
+      "cierre": 2,
       "anterior": 2,
-      "monto": 16036.1
+      "monto": 13508.87
     },
     {
       "codigo": "CNC",
       "empresa": "Cervecería Nacional",
       "cierre": 52,
       "anterior": 52,
-      "monto": 0
+      "monto": 4144
     },
     {
       "codigo": "BLD",
       "empresa": "Banco Bolivariano",
-      "cierre": 2.34,
+      "cierre": 2.36,
       "anterior": 2.36,
-      "monto": 0
+      "monto": 140376.51
     },
     {
       "codigo": "ISC",
       "empresa": "Inversancarlos",
       "cierre": 2.3,
       "anterior": 2.3,
-      "monto": 1248.38
+      "monto": 27701.35
     },
     {
       "codigo": "AST",
       "empresa": "Banco del Austro",
       "cierre": 0.67,
-      "anterior": 0.67,
-      "monto": 6700
+      "anterior": 0.66,
+      "monto": 0
     },
     {
       "codigo": "CNA",
       "empresa": "Conclina",
       "cierre": 4.5,
       "anterior": 4.5,
-      "monto": 2025
+      "monto": 2250
     }
   ]
 }
