@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redacción · PANORAMA 593</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../graficos.css">
+<script src="../graficos.js"></script>
+<style>
+/* =====================================================================
+   REDACCIÓN DE PANORAMA 593 · editor de noticias (página privada)
+   PARTE R1 colores · R2 base · R3 lista de noticias · R4 editor por bloques
+   R5 vista previa (igual que la web) · R6 ventana del gráfico · R7 celular
+   ===================================================================== */
+
+/* ---------- R1 · Colores (los mismos de la web) ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1216);
+  --ink:light-dark(#111418,#eef2f5);
+  --soft:light-dark(#545c66,#a9b3bd);
+  --line:light-dark(#d9dee3,#29323b);
+  --cel:light-dark(#1478b8,#5fb8ee);
+  --celbg:light-dark(#eaf4fb,#132636);
+  --up:light-dark(#0a7d43,#3ddc84);
+  --dn:light-dark(#c8272d,#ff6b6b);
+  --panel:light-dark(#f5f7f9,#151b21);
+  --warn:light-dark(#8a5a00,#f2c14e);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- R2 · Base ---------- */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Newsreader,Georgia,serif;font-weight:700;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;margin:0}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--cel);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(3vw,16px)}
+.cab{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.cab .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding-block:8px}
+.logo{font-family:Newsreader,Georgia,serif;font-weight:700;font-size:26px;letter-spacing:-.03em;line-height:1}
+.logo b{color:var(--cel)} .logo span{font-family:"Public Sans",sans-serif;font-size:15px;font-weight:600;color:var(--soft);letter-spacing:0;margin-left:8px}
+.conex{background:var(--celbg);font-size:14px}
+.conex .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding-block:6px}
+.conex .link{background:none;border:0;padding:0 4px;min-height:36px;color:var(--cel);font-weight:600;cursor:pointer;font-size:14px}
+.pasos{margin:0 0 14px;padding-left:1.3em;font-size:15px}
+.pasos li{margin-bottom:6px}
+.pasos code{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--panel);padding:1px 5px;border-radius:3px}
+.msg-error{color:var(--dn);font-weight:600;font-size:14px}
+input[type=text],input[type=date],input[type=search],select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg);font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:3px;border:0;background:var(--cel);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+:root[data-theme=dark] .btn{color:#0e1216}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0e1216}}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:3px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14.5px;cursor:pointer}
+.btn2:hover{border-color:var(--cel)}
+.mini{min-height:36px;min-width:36px;padding:0 8px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;color:var(--soft);font-size:15px}
+.mini:hover{border-color:var(--line);color:var(--ink)}
+.mini:disabled{opacity:.35;cursor:default}
+label.c{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.c small{font-weight:400;color:var(--soft)}
+label.chk{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;min-height:36px;cursor:pointer}
+label.chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--cel)}
+.campos{display:grid;gap:12px;margin-bottom:18px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-radius:4px;margin-bottom:12px;font-size:14px}
+.bar>span{color:var(--soft);margin-right:4px}
+.nota-c{font-size:13.5px;color:var(--soft);margin:6px 0 0}
+.falta{color:var(--warn);font-size:13px;font-weight:600}
+
+/* ---------- R3 · Lista de noticias ---------- */
+.lista-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;padding-block:22px 14px}
+.lista-cab h1{font-size:clamp(30px,4vw,42px)}
+.filtros{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.notas{list-style:none;margin:0 0 40px;padding:0;border-top:2px solid var(--ink)}
+.notas li{border-bottom:1px solid var(--line)}
+.notas a{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:4px 18px;align-items:baseline;padding:14px 4px}
+.notas a:hover h3{color:var(--cel)}
+.notas h3{font-size:21px;line-height:1.2}
+.notas .meta{font-size:13.5px;color:var(--soft)}
+.notas .sec{font-size:13px;text-transform:uppercase;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;background:var(--celbg);color:var(--cel);margin-left:6px;vertical-align:2px}
+.tag.cambio{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}
+@media(max-width:640px){.notas a{grid-template-columns:minmax(0,1fr)}.filtros{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- R4 · Editor por bloques ---------- */
+.ed-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:12px;border-bottom:1px solid var(--line)}
+.ed-top .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.guardado{font-size:13.5px;color:var(--soft)}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-block:18px 40px}
+.ed-col h2{font-size:22px;margin:0 0 12px}
+details.portada{margin-bottom:16px;border:1px solid var(--line);border-radius:4px;padding:0 12px}
+details.portada summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14.5px;cursor:pointer}
+details.portada[open]{padding-bottom:12px}
+.bloques{list-style:none;margin:0;padding:0;border-radius:4px}
+.bloques.sobre{outline:2px dashed var(--cel);outline-offset:4px;background:var(--celbg)}
+.bq{border:1px solid var(--line);border-radius:4px;background:var(--bg);transition:box-shadow .15s}
+.bq.mov{box-shadow:0 8px 24px rgb(0 0 0/.18);border-color:var(--cel);position:relative;z-index:2}
+.bq-cab{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px;border-bottom:1px solid var(--line);background:var(--panel)}
+.asa{min-height:40px;min-width:36px;border:0;background:none;cursor:grab;touch-action:none;color:var(--soft);font-size:18px;letter-spacing:-3px}
+.asa:active{cursor:grabbing}
+.bq-tipo{flex:1;font-size:13.5px;font-weight:600;text-transform:uppercase;color:var(--soft)}
+.bq-cuerpo{padding:10px}
+.bq-cuerpo textarea{border:0;padding:4px;min-height:110px;font-family:Newsreader,Georgia,serif;font-size:18px}
+.bq-img{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px}
+@media(max-width:520px){.bq-img{grid-template-columns:minmax(0,1fr)}}
+.bq-img img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:3px;background:var(--panel)}
+.bq-img .campos{gap:8px;margin:0}
+.peso{font-size:13px;color:var(--soft)}
+.zona{display:grid;place-items:center;gap:8px;text-align:center;padding:26px 12px;border:2px dashed var(--line);border-radius:4px;color:var(--soft);font-size:15px;cursor:pointer}
+.bq-graf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.bq-graf b{display:block;font-size:16px}
+.bq-graf span{font-size:14px;color:var(--soft)}
+.ins{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;padding:4px 0;opacity:.55;transition:opacity .15s}
+.ins:hover,.ins:focus-within{opacity:1}
+.ins button{min-height:36px;padding:0 10px;border:1px dashed var(--line);border-radius:3px;background:none;color:var(--cel);font-size:13.5px;font-weight:600;cursor:pointer}
+
+/* ---------- R5 · Vista previa (estilos de la página de cada noticia) ---------- */
+.pv-col{position:sticky;top:64px;align-self:start;max-height:calc(100dvh - 78px);overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.pv-bar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.pv-bar h2{font-family:"Public Sans",sans-serif;font-size:15px;text-transform:uppercase;color:var(--soft);letter-spacing:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg button{min-height:38px;padding:0 12px;border:0;background:var(--bg);font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cel);color:#fff}
+.pv-marco{margin:16px auto;background:var(--bg);padding:18px clamp(14px,3vw,28px) 26px;max-width:860px;transition:max-width .25s}
+.pv-marco.cel{max-width:390px;padding-inline:16px}
+.sk{text-transform:uppercase;color:var(--soft);font-size:15px;margin:0 0 8px}
+.nt{font-size:clamp(30px,3.4vw,44px);line-height:1.1;margin:0 0 12px}
+.nd{font-family:Newsreader,Georgia,serif;font-size:clamp(19px,1.6vw,22px);line-height:1.35;margin:0 0 14px}
+.by{font-size:13.5px;color:var(--soft);margin:0 0 16px}
+.fig-nota{margin:0 0 22px}
+.fig-nota img{display:block;width:100%;max-height:560px;object-fit:cover}
+.fig-nota figcaption{font-size:13.5px;color:var(--soft);padding-top:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.nb{border-top:1px solid var(--line);padding-top:22px}
+.nb p{font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.6;margin:0 0 1.1em;max-width:66ch}
+.nb h3{font-size:25px;margin:1.4em 0 .5em}
+.nb ul,.nb ol{font-family:Newsreader,Georgia,serif;font-size:19px;line-height:1.6;margin:0 0 1.1em;padding-left:1.4em;max-width:64ch}
+.nb li{margin:0 0 .35em}
+.nb ul li::marker{color:var(--cel)}
+.revision{margin:0 12px 16px;padding:12px 14px;background:var(--bg);border-radius:4px;font-size:14px}
+.revision h3{font-family:"Public Sans",sans-serif;font-size:15px;margin-bottom:6px;letter-spacing:0}
+.revision ul{margin:0;padding-left:1.2em}
+.revision li.ok::marker{content:"✓  ";color:var(--up)}
+.revision li.aviso::marker{content:"!  ";color:var(--warn);font-weight:700}
+
+/* ---------- R6 · Ventana para editar un gráfico ---------- */
+dialog.dl{border:0;padding:0;border-radius:6px;background:var(--bg);color:var(--ink);width:min(1160px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog.dl::backdrop{background:rgb(0 0 0/.55)}
+.dl-cab{position:sticky;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dl-cab h2{font-size:22px}
+.dl-pie{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
+.ge{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;padding:16px}
+.ge h3{font-family:"Public Sans",sans-serif;font-size:14px;letter-spacing:.02em;text-transform:uppercase;color:var(--soft);margin:20px 0 8px}
+.ge h3:first-child{margin-top:0}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.tipos label{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:4px;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;line-height:1.2}
+.tipos input{position:absolute;opacity:0;pointer-events:none}
+.tipos label:has(input:checked){border-color:var(--cel);background:var(--celbg);color:var(--cel)}
+.tipos svg{width:40px;height:28px}
+.dt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+.dt{border-collapse:collapse;min-width:100%}
+.dt th,.dt td{border-bottom:1px solid var(--line);padding:3px}
+.dt th{background:var(--panel);vertical-align:top}
+.dt input{min-height:38px;padding:4px 8px;font-size:15px;border-color:transparent;min-width:110px}
+.dt input:focus{border-color:var(--cel)}
+.dt td input.v{text-align:right;font-family:"IBM Plex Mono",monospace;min-width:96px}
+.dt input.mal{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 10%,var(--bg))}
+.sh{display:grid;grid-template-columns:38px minmax(0,1fr) 30px;gap:3px;align-items:center;min-width:150px}
+.sh input[type=color]{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;min-width:0}
+.sh select{grid-column:1/-1;min-height:34px;padding:2px 6px;font-size:13.5px}
+.sh input[type=text]{min-width:0}
+.inter{display:grid;gap:6px;padding:12px;border:1px solid var(--line);border-radius:4px}
+.ge-prev{position:sticky;top:70px;align-self:start}
+.ge-prev .graf{margin-top:0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:14.5px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+.toast button{min-height:38px;padding:0 12px;border:0;border-radius:3px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+
+/* ---------- R7 · Celular y tableta ---------- */
+.solo-movil{display:none}
+@media(max-width:900px){
+  .ed-grid{grid-template-columns:minmax(0,1fr)}
+  .pv-col{position:static;max-height:none}
+  .solo-movil{display:inline-flex;margin-top:12px}
+  .ed-grid[data-ver=vista] .ed-col,.ed-grid[data-ver=escribir] .pv-col{display:none}
+  dialog.dl{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  .ge{grid-template-columns:minmax(0,1fr)}
+  .ge-prev{position:static;order:-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="cab">
+  <div class="wrap">
+    <a class="logo" href="#lista">PANORAMA <b>593</b><span>Redacción</span></a>
+    <a class="btn2" href="../">Ver la web</a>
+  </div>
+</header>
+<div class="conex"><div class="wrap"><span id="conex-t">Comprobando conexión con GitHub…</span><button type="button" class="link" id="b-conectar">Conectar</button></div></div>
+
+<!-- ===================== VISTA 1: LISTA DE NOTICIAS ===================== -->
+<main id="v-lista" class="wrap">
+  <div class="lista-cab">
+    <h1>Noticias</h1>
+    <button type="button" class="btn" id="b-nueva">+ Nueva noticia</button>
+  </div>
+  <div class="filtros">
+    <input type="search" id="buscar" placeholder="Buscar por titular" aria-label="Buscar por titular">
+    <select id="filtro-sec" aria-label="Filtrar por sección"><option value="">Todas las secciones</option></select>
+  </div>
+  <p class="nota-c" id="conteo" style="margin:0 0 10px"></p>
+  <ul class="notas" id="notas"></ul>
+</main>
+
+<!-- ===================== VISTA 2: EDITAR UNA NOTICIA ===================== -->
+<main id="v-editar" class="wrap" hidden>
+  <div class="ed-top">
+    <a class="btn2" href="#lista">← Todas las noticias</a>
+    <div class="acc">
+      <span class="guardado" id="guardado" role="status"></span>
+      <button type="button" class="btn2" id="b-descartar">Descartar cambios</button>
+      <a class="btn2" id="b-ver" href="../index.html" target="_blank" rel="noopener">Ver en la web</a>
+      <button type="button" class="btn" id="b-publicar">Publicar</button>
+    </div>
+  </div>
+  <div class="seg solo-movil" role="group" aria-label="Qué ver">
+    <button type="button" data-ver="escribir" aria-pressed="true">Escribir</button>
+    <button type="button" data-ver="vista" aria-pressed="false">Vista previa</button>
+  </div>
+  <div class="ed-grid" id="edgrid" data-ver="escribir">
+    <section class="ed-col" aria-label="Escribir la noticia">
+      <div class="campos">
+        <div class="dos">
+          <label class="c">Sección <select id="f-seccion"></select></label>
+          <label class="c">Autor <input id="f-autor" type="text"></label>
+          <label class="c">Fecha <input id="f-fecha" type="date"></label>
+        </div>
+        <label class="c">Titular <input id="f-titulo" type="text"></label>
+        <label class="c">Entradilla <small>Resumen de una o dos frases</small><textarea id="f-entradilla" rows="2"></textarea></label>
+        <label class="chk"><input type="checkbox" id="f-principal"> Nota principal de la portada</label>
+      </div>
+      <details class="portada" id="portada">
+        <summary>Foto de portada (opcional, sale en la tarjeta y arriba de la noticia)</summary>
+        <div id="portada-cuerpo"></div>
+      </details>
+
+      <div class="bar">
+        <span>Insertar donde está el cursor:</span>
+        <button type="button" class="btn2" data-cursor="imagen">+ Imagen</button>
+        <button type="button" class="btn2" data-cursor="grafico">+ Gráfico</button>
+      </div>
+      <ol class="bloques" id="bloques" aria-label="Bloques de la noticia"></ol>
+      <p class="nota-c">Arrastra cada bloque por el asa ⋮⋮ para moverlo, o usa ↑ ↓. También puedes soltar fotos desde tu computadora sobre la lista. Formato del texto: línea en blanco = párrafo · ### = subtítulo · - = viñeta · **negrita**.</p>
+    </section>
+
+    <section class="pv-col" aria-label="Vista previa">
+      <div class="pv-bar">
+        <h2>Vista previa</h2>
+        <div class="seg" role="group" aria-label="Tamaño de pantalla">
+          <button type="button" data-ancho="pc" aria-pressed="true">Computadora</button>
+          <button type="button" data-ancho="cel" aria-pressed="false">Celular</button>
+        </div>
+      </div>
+      <div class="pv-marco" id="pvmarco"><div id="vista"></div></div>
+      <div class="revision" id="revision"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Ventana: conectar con GitHub (una sola vez en cada computadora) -->
+<dialog class="dl" id="dl-gh" aria-labelledby="dgh-t" style="width:min(640px,calc(100vw - 24px))">
+  <div class="dl-cab"><h2 id="dgh-t">Conectar con GitHub</h2><button type="button" class="mini" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div style="padding:16px">
+    <p style="margin:0 0 10px">Para que el botón Publicar guarde la noticia en tu web, esta página necesita una "llave" de GitHub. Se crea una sola vez:</p>
+    <ol class="pasos">
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--cel);font-weight:600">GitHub → Nueva llave (fine-grained token)</a> con tu cuenta <b>panorama593ec</b>.</li>
+      <li>En <b>Token name</b> escribe <code>Redacción PANORAMA 593</code> y en <b>Expiration</b> elige 1 año.</li>
+      <li>En <b>Repository access</b> marca <b>Only select repositories</b> y elige <code>panorama593ec.github.io</code>.</li>
+      <li>En <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>, elige <b>Read and write</b>.</li>
+      <li>Pulsa <b>Generate token</b>, copia la llave (empieza con <code>github_pat_</code>) y pégala aquí.</li>
+    </ol>
+    <label class="c">Llave de GitHub <input type="text" id="gh-token" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p class="nota-c">La llave se guarda solo en este navegador. No la compartas con nadie. Si usas otra computadora, tendrás que pegarla de nuevo allí.</p>
+    <p class="msg-error" id="gh-error" role="alert"></p>
+  </div>
+  <div class="dl-pie"><button type="button" class="btn2" id="gh-quitar">Desconectar</button><button type="button" class="btn" id="gh-guardar">Conectar</button></div>
+</dialog>
+
+<!-- Ventana: editar un gráfico -->
+<dialog class="dl" id="dl-graf" aria-labelledby="dg-t">
+  <div class="dl-cab"><h2 id="dg-t">Editar gráfico</h2><button type="button" class="mini" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="ge">
+    <div>
+      <h3>Tipo de gráfico</h3>
+      <div class="tipos" id="g-tipos" role="radiogroup" aria-label="Tipo de gráfico"></div>
+      <h3>Textos</h3>
+      <div class="campos">
+        <label class="c">Título <small>Mejor si dice la conclusión: "Las ventas crecieron 12%"</small><input id="g-titulo" type="text"></label>
+        <label class="c">Subtítulo <small>Qué mide y en qué unidad</small><input id="g-subtitulo" type="text"></label>
+        <label class="c">Fuente de los datos <input id="g-fuente" type="text"></label>
+      </div>
+      <h3>Formato de los números</h3>
+      <div class="dos">
+        <label class="c">Tipo
+          <select id="g-formato"><option value="moneda">Moneda (US$)</option><option value="porcentaje">Porcentaje (%)</option><option value="numero">Número</option></select></label>
+        <label class="c">Decimales
+          <select id="g-decimales"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+        <label class="c">Unidad <small>Ej. millones, mil</small><input id="g-unidad" type="text"></label>
+      </div>
+      <h3>Datos</h3>
+      <div class="dt-wrap"><table class="dt" id="g-tabla"></table></div>
+      <div class="bar" style="margin-top:8px">
+        <button type="button" class="btn2" id="g-mas-fila">+ Fila</button>
+        <button type="button" class="btn2" id="g-mas-serie">+ Serie</button>
+      </div>
+      <p class="nota-c" id="g-ayuda"></p>
+      <label class="c" style="margin-top:12px">Pegar desde Excel o CSV <small>Copia las celdas con la fila de títulos y pégalas aquí</small>
+        <textarea id="g-pegar" rows="3" placeholder="Mes&#9;2025&#9;2026&#10;Ene&#9;812,4&#9;905,2"></textarea></label>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn2" id="g-usar">Usar los datos pegados</button><span id="g-pegado-msg"></span></div>
+      <h3>Panel interactivo</h3>
+      <div class="inter" id="g-inter">
+        <label class="chk"><input type="checkbox" id="g-periodo"> Botones para elegir el periodo (últimos 3, 6, 12… o todo)</label>
+        <label class="c">Botones para elegir series
+          <select id="g-selector"><option value="">No: se ven todas (la leyenda permite ocultar)</option><option value="varios">Sí: el lector elige cuáles comparar</option><option value="uno">Sí: el lector ve una a la vez</option></select></label>
+        <label class="chk"><input type="checkbox" id="g-kpis"> Cifras clave arriba del gráfico (último valor, variación, máximo y mínimo)</label>
+      </div>
+      <p class="nota-c" id="g-inter-no" hidden>Pastel, dona y cascada no usan panel interactivo.</p>
+    </div>
+    <div class="ge-prev"><h3>Así se verá</h3><div id="g-prev"></div></div>
+  </div>
+  <div class="dl-pie"><button type="button" class="btn2" data-cerrar>Cancelar</button><button type="button" class="btn" id="g-guardar">Guardar gráfico</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-b">Deshacer</button></div>
+<datalist id="paleta"></datalist>
+
+<script>
+{
+/* =====================================================================
+   PARTE R8 · DATOS: noticias.json (en GitHub) + borradores en este navegador
+   ===================================================================== */
+const { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, leerNum, MARCA } = G593;
+const SECCIONES = ["Mercados", "Economía", "Empresas", "Banca", "Finanzas personales", "Internacional", "Opinión"];
+const CLAVE = "p593-borradores";         // borradores sin publicar (solo en este navegador)
+const CLAVE_LLAVE = "p593-github";        // la llave de GitHub (solo en este navegador)
+// Dónde vive la web en GitHub
+const REPO = "panorama593ec/panorama593ec.github.io", RAMA = "main";
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const nuevoId = () => Math.random().toString(36).slice(2, 9);
+// Igual que en index.html: el final del enlace de cada noticia
+const slug = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fechaLarga = t => { const [y, m, d] = (t || hoy()).split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+// Fotos con ruta relativa ("img/foto.jpg"): desde esta carpeta hay que subir un nivel
+const rutaImg = src => !src || /^(data:|blob:|https?:|\/)/.test(src) ? src : "../" + src;
+const enCasilla = v => v == null ? "" : String(v).replace(".", ",");
+
+let ORIGINALES = [];                 // las noticias publicadas (noticias.json)
+let shaNoticias = null;              // versión de noticias.json en GitHub (para no pisar cambios)
+// Cada noticia se reconoce por su titular y fecha ORIGINALES (aunque luego los cambies)
+const idDe = n => "n-" + slug(n.titulo || "").slice(0, 44) + "-" + (n.fecha || "");
+let R = { cambios: {}, nuevas: {} }; // borradores: cambios a publicadas y noticias nuevas
+try { R = { cambios: {}, nuevas: {}, ...JSON.parse(localStorage.getItem(CLAVE) || "{}") }; } catch { /* vacío */ }
+let guardarT;
+// callado = true: guarda sin cambiar el mensaje de estado (p. ej. después de publicar)
+function guardar(callado) {
+  clearTimeout(guardarT);
+  guardarT = setTimeout(() => {
+    try { localStorage.setItem(CLAVE, JSON.stringify(R)); if (!callado) $("guardado").textContent = "Borrador guardado (aún sin publicar)"; }
+    catch { $("guardado").textContent = "No hay espacio para guardar el borrador: publica la noticia."; }
+  }, 400);
+  if (!callado) $("guardado").textContent = "Guardando borrador…";
+}
+// Todas las noticias: las publicadas (con tus borradores encima) + las nuevas
+function todas() {
+  return ORIGINALES.map(n => ({ clave: idDe(n), nota: R.cambios[idDe(n)] || n, cambiada: !!R.cambios[idDe(n)] }))
+    .concat(Object.entries(R.nuevas).map(([k, n]) => ({ clave: k, nota: n, nueva: true })))
+    .sort((a, b) => String(b.nota.fecha).localeCompare(String(a.nota.fecha)));
+}
+
+/* ---------- R8b · GitHub: leer y publicar ----------
+   Usa la API de GitHub con tu llave (fine-grained token, permiso Contents).
+   Publicar = 1) subir las fotos nuevas a la carpeta img/
+              2) leer noticias.json más reciente, cambiar o agregar tu noticia
+              3) guardarlo. GitHub Pages actualiza la web en 1 o 2 minutos.  */
+const llave = () => { try { return localStorage.getItem(CLAVE_LLAVE) || ""; } catch { return ""; } };
+async function gh(ruta, op = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${ruta}`, {
+    ...op, cache: "no-store",
+    headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${llave()}`, "X-GitHub-Api-Version": "2022-11-28", ...(op.headers || {}) }
+  });
+  if (!r.ok) { const e = new Error(`GitHub respondió ${r.status}`); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+// Texto ↔ base64 (GitHub guarda el contenido así), respetando tildes y eñes
+const aBase64 = txt => { const b = new TextEncoder().encode(txt); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const deBase64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+
+// Lee noticias.json: con llave, directo de GitHub (lo más nuevo); sin llave, de la web
+async function leerNoticias() {
+  if (llave()) {
+    const f = await gh(`/contents/noticias.json?ref=${RAMA}`);
+    shaNoticias = f.sha;
+    const txt = f.content ? deBase64(f.content)
+      : await (await fetch(`https://api.github.com/repos/${REPO}/contents/noticias.json?ref=${RAMA}`, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json", Authorization: `Bearer ${llave()}` } })).text();
+    return JSON.parse(txt);
+  }
+  const r = await fetch("../noticias.json", { cache: "no-cache" });
+  return r.ok ? r.json() : [];
+}
+// Sube una foto (data:image/jpeg;base64,...) a img/ y devuelve su ruta "/img/…"
+async function subirFoto(dataUrl, nombre) {
+  const ruta = `img/${nombre}.jpg`;
+  await gh(`/contents/${ruta}`, { method: "PUT", body: JSON.stringify({ message: `Foto: ${nombre}`, content: dataUrl.split(",")[1], branch: RAMA }) });
+  return "/" + ruta;
+}
+async function publicar() {
+  if (!llave()) { abrirConexion(); return; }
+  const nota = aNota(est);
+  if (!nota.titulo?.trim()) { avisar("Falta el titular.", false); $("f-titulo").focus(); return; }
+  const b = $("b-publicar"); b.disabled = true; b.textContent = "Publicando…";
+  try {
+    // 1) Fotos nuevas (las que aún están dentro del borrador) → carpeta img/
+    const base = slug(nota.titulo).slice(0, 40) || "foto", sello = Date.now().toString(36);
+    let n = 0;
+    for (const bl of est.bloques) if (bl.tipo === "imagen" && bl.src?.startsWith("data:")) { $("guardado").textContent = `Subiendo foto ${++n}…`; bl.src = await subirFoto(bl.src, `${base}-${sello}-${n}`); }
+    if (est.imagen?.startsWith("data:")) { $("guardado").textContent = "Subiendo foto de portada…"; est.imagen = await subirFoto(est.imagen, `${base}-${sello}-portada`); }
+    const final = aNota(est);
+    // 2) y 3) noticias.json más reciente, con esta noticia cambiada o agregada
+    $("guardado").textContent = "Guardando la noticia…";
+    for (let intento = 0; intento < 2; intento++) {
+      const listaGH = await leerNoticias();
+      const i = claveActual.startsWith("x") ? -1 : listaGH.findIndex(x => idDe(x) === claveActual);
+      if (!claveActual.startsWith("x") && i < 0) throw Object.assign(new Error("perdida"), { status: 404 });
+      if (i >= 0) listaGH[i] = final; else listaGH.push(final);
+      try {
+        await gh("/contents/noticias.json", { method: "PUT", body: JSON.stringify({ message: `Publica: ${final.titulo}`, content: aBase64(JSON.stringify(listaGH, null, 2) + "\n"), sha: shaNoticias, branch: RAMA }) });
+        ORIGINALES = listaGH; break;
+      } catch (e) { if (e.status !== 409 || intento) throw e; }   // 409 = alguien guardó justo antes: se reintenta
+    }
+    // Listo: se borra el borrador y la noticia queda como publicada
+    if (claveActual.startsWith("x")) delete R.nuevas[claveActual]; else delete R.cambios[claveActual];
+    guardar(true);
+    claveActual = idDe(final);
+    history.replaceState(null, "", "#editar-" + claveActual);
+    $("b-descartar").hidden = true;
+    $("guardado").textContent = "Publicada. La web se actualiza en 1 o 2 minutos.";
+    avisar("Noticia publicada.", false);
+  } catch (e) {
+    cambio(); guardar(true);   // el borrador (con las fotos ya subidas) queda a salvo
+    const msj = e.status === 401 || e.status === 403 ? "La llave de GitHub no funciona o venció. Conéctate de nuevo."
+      : e.status === 404 ? "No encontré la noticia original en GitHub (¿la borraron o le cambiaron el titular en el panel?)."
+      : e.status === 409 || e.status === 422 ? "Alguien guardó noticias.json al mismo tiempo. Pulsa Publicar otra vez."
+      : "No se pudo publicar. Revisa tu internet y vuelve a intentar.";
+    $("guardado").textContent = msj; avisar(msj, false);
+    if (e.status === 401) abrirConexion();
+  } finally { b.disabled = false; b.textContent = "Publicar"; }
+}
+
+// --- Ventana "Conectar con GitHub" ---
+function abrirConexion() { $("gh-token").value = ""; $("gh-error").textContent = ""; $("gh-quitar").hidden = !llave(); $("dl-gh").showModal(); }
+async function mostrarConexion() {
+  if (!llave()) { $("conex-t").textContent = "Sin conectar a GitHub: puedes escribir borradores, pero no publicar."; $("b-conectar").textContent = "Conectar"; return; }
+  try {
+    const r = await gh("");
+    $("conex-t").textContent = r.permissions?.push ? "Conectada a GitHub: el botón Publicar guarda en tu web." : "La llave no tiene permiso para escribir (Contents: Read and write).";
+  } catch { $("conex-t").textContent = "La llave de GitHub no funciona o venció."; }
+  $("b-conectar").textContent = "Cambiar llave";
+}
+$("b-conectar").addEventListener("click", abrirConexion);
+$("gh-guardar").addEventListener("click", async () => {
+  const t = $("gh-token").value.trim();
+  if (!t) { $("gh-error").textContent = "Pega la llave primero."; return; }
+  const antes = llave();
+  try { localStorage.setItem(CLAVE_LLAVE, t); } catch { $("gh-error").textContent = "Este navegador no permite guardar la llave."; return; }
+  try {
+    const r = await gh("");
+    if (!r.permissions?.push) throw Object.assign(new Error(), { status: 403 });
+    $("dl-gh").close(); await mostrarConexion(); avisar("Conectada a GitHub.", false);
+    ORIGINALES = await leerNoticias(); ruta();
+  } catch (e) {
+    try { antes ? localStorage.setItem(CLAVE_LLAVE, antes) : localStorage.removeItem(CLAVE_LLAVE); } catch { /* nada */ }
+    $("gh-error").textContent = e.status === 403 ? "La llave no tiene permiso de escritura: revisa el paso 4." : "La llave no funciona. Revisa que la copiaste completa y que elegiste el repositorio del paso 3.";
+  }
+});
+$("gh-quitar").addEventListener("click", () => { try { localStorage.removeItem(CLAVE_LLAVE); } catch { /* nada */ } $("dl-gh").close(); mostrarConexion(); });
+
+/* =====================================================================
+   PARTE R9 · LISTA DE NOTICIAS
+   ===================================================================== */
+$("filtro-sec").innerHTML += SECCIONES.map(s => `<option>${esc(s)}</option>`).join("");
+const sinTildes = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function dibujarLista() {
+  const q = sinTildes($("buscar").value.trim()), sec = $("filtro-sec").value;
+  const lista = todas().filter(x => (!q || sinTildes(x.nota.titulo).includes(q)) && (!sec || x.nota.seccion === sec));
+  $("conteo").textContent = `${lista.length} ${lista.length === 1 ? "noticia" : "noticias"}`;
+  $("notas").innerHTML = lista.map(({ clave, nota, cambiada, nueva }) => {
+    const nf = (nota.imagenes || []).length + (nota.imagen ? 1 : 0), ng = (nota.graficos || []).length;
+    return `<li><a href="#editar-${clave}">
+      <span class="meta">${esc(nota.fecha || "")}</span>
+      <span><span class="sec">${esc(nota.seccion)}</span><h3>${esc(nota.titulo || "Sin titular")}${nueva ? `<span class="tag cambio">Nueva</span>` : cambiada ? `<span class="tag cambio">Con cambios</span>` : ""}</h3></span>
+      <span class="meta">${nf ? `${nf} ${nf === 1 ? "foto" : "fotos"}` : ""}${nf && ng ? " · " : ""}${ng ? `${ng} ${ng === 1 ? "gráfico" : "gráficos"}` : ""}</span>
+    </a></li>`;
+  }).join("") || `<li class="nota-c" style="padding:14px 4px">No hay noticias con ese filtro.</li>`;
+}
+$("buscar").addEventListener("input", dibujarLista);
+$("filtro-sec").addEventListener("change", dibujarLista);
+$("b-nueva").addEventListener("click", () => {
+  const k = "x" + nuevoId();
+  R.nuevas[k] = { seccion: "Economía", titulo: "", entradilla: "", autor: "Redacción", fecha: hoy(), principal: false, texto: "", imagenes: [], graficos: [] };
+  guardar(); location.hash = "editar-" + k;
+});
+
+/* =====================================================================
+   PARTE R10 · EDITOR POR BLOQUES
+   Mientras editas, la noticia es una lista de bloques (texto, imagen, gráfico).
+   Al guardar se convierte en texto con [[imagen N]] / [[grafico N]].
+   ===================================================================== */
+let claveActual = null, est = null;
+
+// Noticia guardada → bloques
+function aBloques(nota) {
+  const bloques = []; let texto = [];
+  const soltar = () => { const t = texto.join("\n").trim(); if (t) bloques.push({ id: nuevoId(), tipo: "texto", texto: t }); texto = []; };
+  for (const linea of String(nota.texto || "").split("\n")) {
+    const m = linea.trim().match(MARCA);
+    if (!m) { texto.push(linea); continue; }
+    soltar();
+    const n = +m[2] - 1;
+    if (/^imagen$/i.test(m[1])) { if (nota.imagenes?.[n]) bloques.push({ id: nuevoId(), tipo: "imagen", ...structuredClone(nota.imagenes[n]) }); }
+    else if (nota.graficos?.[n]) bloques.push({ id: nuevoId(), tipo: "grafico", g: structuredClone(nota.graficos[n]) });
+  }
+  soltar();
+  if (!bloques.length) bloques.push({ id: nuevoId(), tipo: "texto", texto: "" });
+  return bloques;
+}
+// Bloques → noticia (lo que va a noticias.json)
+function aNota(e) {
+  const imagenes = [], graficos = [], partes = [];
+  for (const b of e.bloques) {
+    if (b.tipo === "texto") { if (b.texto.trim()) partes.push(b.texto.trim()); }
+    else if (b.tipo === "imagen") { if (b.src) { imagenes.push({ src: b.src, alt: b.alt || "", pie: b.pie || "" }); partes.push(`[[imagen ${imagenes.length}]]`); } }
+    else { graficos.push(b.g); partes.push(`[[grafico ${graficos.length}]]`); }
+  }
+  const { bloques, ...campos } = e;
+  const nota = { ...campos, texto: partes.join("\n\n") };
+  if (imagenes.length) nota.imagenes = imagenes; else delete nota.imagenes;
+  if (graficos.length) nota.graficos = graficos; else delete nota.graficos;
+  return nota;
+}
+
+function abrirNoticia(clave) {
+  const item = todas().find(x => x.clave === clave);
+  if (!item) { location.hash = "lista"; return; }
+  claveActual = clave;
+  const { texto, imagenes, graficos, ...campos } = structuredClone(item.nota);
+  est = { ...campos, bloques: aBloques(item.nota) };
+  $("f-seccion").value = est.seccion || "Economía"; $("f-autor").value = est.autor || ""; $("f-fecha").value = est.fecha || hoy();
+  $("f-titulo").value = est.titulo || ""; $("f-entradilla").value = est.entradilla || ""; $("f-principal").checked = !!est.principal;
+  $("guardado").textContent = item.nueva ? "Noticia nueva (borrador sin publicar)" : item.cambiada ? "Tiene cambios sin publicar" : "Publicada, sin cambios";
+  $("b-descartar").textContent = item.nueva ? "Eliminar borrador" : "Descartar cambios";
+  $("b-ver").hidden = !!item.nueva;
+  $("b-descartar").hidden = !item.nueva && !item.cambiada;
+  dibujarPortada(); dibujarBloques();
+}
+function cambio() {
+  const nota = aNota(est);
+  if (claveActual.startsWith("x")) R.nuevas[claveActual] = nota; else R.cambios[claveActual] = nota;   // borrador
+  $("b-descartar").hidden = false;
+  guardar(); clearTimeout(vistaT); vistaT = setTimeout(actualizarVista, 250);
+}
+
+// Campos de arriba
+$("f-seccion").innerHTML = SECCIONES.map(s => `<option>${esc(s)}</option>`).join("");
+const CAMPOS = { seccion: "f-seccion", autor: "f-autor", fecha: "f-fecha", titulo: "f-titulo", entradilla: "f-entradilla" };
+for (const [k, id] of Object.entries(CAMPOS)) $(id).addEventListener("input", e => { est[k] = e.target.value; cambio(); });
+$("f-principal").addEventListener("change", e => { est.principal = e.target.checked; cambio(); });
+
+// Foto de portada (campo "imagen" de siempre)
+function dibujarPortada() {
+  $("portada-cuerpo").innerHTML = est.imagen
+    ? `<div class="bq-img"><img src="${esc(rutaImg(est.imagen))}" alt=""><div class="campos"><label class="c">Pie de foto o crédito <input type="text" id="p-pie" value="${esc(est.pie || "")}"></label>
+        <div class="bar" style="margin:0;padding:6px 8px"><label class="btn2">Reemplazar<input type="file" accept="image/*" id="p-archivo" hidden></label><button type="button" class="btn2" id="p-quitar">Quitar</button></div></div></div>`
+    : `<label class="zona">Sin foto de portada. <span class="btn2">Elegir archivo</span><input type="file" accept="image/*" id="p-archivo" hidden></label>`;
+}
+$("portada-cuerpo").addEventListener("input", e => { if (e.target.id === "p-pie") { est.pie = e.target.value; cambio(); } });
+$("portada-cuerpo").addEventListener("change", async e => {
+  if (e.target.id !== "p-archivo") return;
+  try { est.imagen = (await leerFoto(e.target.files[0])).src; dibujarPortada(); cambio(); } catch { avisar("Ese archivo no es una imagen.", false); }
+});
+$("portada-cuerpo").addEventListener("click", e => { if (e.target.id === "p-quitar") { est.imagen = ""; est.pie = ""; dibujarPortada(); cambio(); } });
+
+// --- Lista de bloques ---
+const lista = $("bloques");
+const etiquetaBloque = (b, i) => {
+  const n = est.bloques.slice(0, i + 1).filter(x => x.tipo === b.tipo).length;
+  return b.tipo === "texto" ? "Texto" : b.tipo === "imagen" ? `Imagen ${n}` : `Gráfico ${n} · ${TIPOS[b.g.tipo].nombre}`;
+};
+const insertador = pos => `<li class="ins" data-pos="${pos}"><button type="button" data-ins="texto">+ Texto</button><button type="button" data-ins="imagen">+ Imagen</button><button type="button" data-ins="grafico">+ Gráfico</button></li>`;
+function cuerpoBloque(b) {
+  if (b.tipo === "texto") return `<textarea data-campo="texto" aria-label="Texto" rows="4" placeholder="Escribe aquí…">${esc(b.texto)}</textarea>`;
+  if (b.tipo === "imagen") {
+    if (!b.src) return `<label class="zona">Arrastra una foto aquí o <span class="btn2">Elegir archivo</span><input type="file" accept="image/*" data-archivo hidden></label>`;
+    return `<div class="bq-img"><img src="${esc(rutaImg(b.src))}" alt="">
+      <div class="campos">
+        <label class="c">Texto alternativo <small>Describe la foto para quien no puede verla</small><input data-campo="alt" value="${esc(b.alt)}" type="text"></label>
+        <span class="falta"${b.alt?.trim() ? " hidden" : ""}>Falta el texto alternativo</span>
+        <label class="c">Pie de foto <small>Opcional</small><input data-campo="pie" value="${esc(b.pie)}" type="text"></label>
+        <div class="bar" style="margin:0;padding:6px 8px"><label class="btn2">Reemplazar<input type="file" accept="image/*" data-archivo hidden></label>${b.kb ? `<span class="peso">${b.kb} KB</span>` : ""}</div>
+      </div></div>`;
+  }
+  const g = b.g, extras = [g.periodo && "periodo", g.selector && "selector", g.kpis && "cifras"].filter(Boolean);
+  return `<div class="bq-graf"><div><b>${esc(g.titulo || "Sin título")}</b><span>${g.etiquetas.length} filas · ${g.series.length} ${g.series.length === 1 ? "serie" : "series"}${extras.length && admitePanel(g) ? " · panel: " + extras.join(", ") : ""}</span>${g.fuente ? "" : ` <span class="falta">sin fuente</span>`}</div>
+    <span><button type="button" class="btn2" data-editar>Editar gráfico</button> <button type="button" class="mini" data-duplicar title="Duplicar" aria-label="Duplicar gráfico">⧉</button></span></div>`;
+}
+function dibujarBloques() {
+  lista.innerHTML = insertador(0) + est.bloques.map((b, i) => `<li class="bq" data-id="${b.id}">
+      <div class="bq-cab"><button type="button" class="asa" data-asa aria-label="Arrastrar para mover">⋮⋮</button>
+        <span class="bq-tipo">${esc(etiquetaBloque(b, i))}</span>
+        <button type="button" class="mini" data-mover="-1" aria-label="Subir" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" class="mini" data-mover="1" aria-label="Bajar" ${i === est.bloques.length - 1 ? "disabled" : ""}>↓</button>
+        <button type="button" class="mini" data-borrar aria-label="Eliminar bloque">✕</button></div>
+      <div class="bq-cuerpo">${cuerpoBloque(b)}</div></li>` + insertador(i + 1)).join("");
+  lista.querySelectorAll("textarea").forEach(autoAlto);
+  actualizarVista();
+}
+function autoAlto(ta) { ta.style.height = "auto"; ta.style.height = Math.max(100, ta.scrollHeight + 4) + "px"; }
+
+// --- Vista previa (igual que la página de la noticia) y revisión ---
+let vistaT;
+function textoAHtml(texto) {        // copia de la función de index.html (5.8)
+  const enLinea = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  let html = "";
+  for (const bloque of String(texto || "").split(/\n\s*\n/)) {
+    let lst = null, parrafo = [];
+    const cerrarP = () => { if (parrafo.length) { html += `<p>${parrafo.map(enLinea).join("<br>")}</p>`; parrafo = []; } };
+    const cerrarL = () => { if (lst) { html += `</${lst}>`; lst = null; } };
+    for (let linea of bloque.split("\n")) {
+      linea = linea.trim(); if (!linea) continue;
+      const vin = linea.match(/^(?:[-•]|\*(?!\*))\s*(.+)/), num = linea.match(/^\d+[.)]\s+(.*)/);
+      if (linea.startsWith("### ")) { cerrarP(); cerrarL(); html += `<h3>${enLinea(linea.slice(4))}</h3>`; }
+      else if (vin || num) { const t = vin ? "ul" : "ol"; cerrarP(); if (lst !== t) { cerrarL(); html += `<${t}>`; lst = t; } html += `<li>${enLinea((vin || num)[1])}</li>`; }
+      else { cerrarL(); parrafo.push(linea); }
+    }
+    cerrarP(); cerrarL();
+  }
+  return html;
+}
+function actualizarVista() {
+  const n = aNota(est), v = $("vista");
+  G593.destruir(v);
+  v.innerHTML = `<p class="sk">${esc(n.seccion)}</p><h1 class="nt">${esc(n.titulo || "Titular")}</h1>
+    ${n.entradilla ? `<p class="nd">${esc(n.entradilla)}</p>` : ""}
+    <p class="by">Por ${esc(n.autor || "Redacción")} · ${esc(fechaLarga(n.fecha))}</p>
+    ${n.imagen ? `<figure class="fig-nota"><img src="${esc(rutaImg(n.imagen))}" alt="${esc(n.pie || n.titulo)}">${n.pie ? `<figcaption>${esc(n.pie)}</figcaption>` : ""}</figure>` : ""}
+    <div class="nb">${G593.cuerpoHtml(n.texto, (n.imagenes || []).map(im => ({ ...im, src: rutaImg(im.src) })), n.graficos, textoAHtml)}</div>`;
+  G593.montar(v, n.graficos || []);
+  $("b-ver").href = "../#nota-" + slug(n.titulo || "");
+  // Revisión antes de publicar
+  const r = [], fotos = est.bloques.filter(b => b.tipo === "imagen"), grafs = est.bloques.filter(b => b.tipo === "grafico");
+  r.push(est.titulo?.trim() ? ["ok", "Tiene titular"] : ["aviso", "Falta el titular"]);
+  r.push(est.entradilla?.trim() ? ["ok", "Tiene entradilla"] : ["aviso", "Falta la entradilla"]);
+  r.push(["ok", `${fotos.filter(b => b.src).length} ${fotos.length === 1 ? "foto" : "fotos"} y ${grafs.length} ${grafs.length === 1 ? "gráfico" : "gráficos"} entre párrafos (son opcionales)`]);
+  fotos.forEach((b, i) => {
+    if (!b.src) r.push(["aviso", `La imagen ${i + 1} está vacía (no se publicará)`]);
+    else if (!b.alt?.trim()) r.push(["aviso", `La imagen ${i + 1} no tiene texto alternativo`]);
+  });
+  grafs.forEach((b, i) => {
+    if (!b.g.fuente?.trim()) r.push(["aviso", `El gráfico ${i + 1} no indica la fuente`]);
+    if (b.g.series.some(s => s.datos.slice(0, b.g.etiquetas.length).some(v => v == null))) r.push(["aviso", `El gráfico ${i + 1} tiene casillas vacías`]);
+  });
+  $("revision").innerHTML = `<h3>Revisión antes de publicar</h3><ul>${r.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("")}</ul>`;
+}
+
+// --- Insertar bloques ---
+function nuevoGrafico() {
+  return { tipo: "barras", titulo: "Título del gráfico", subtitulo: "Qué mide, en qué unidad", fuente: "", formato: "moneda", decimales: 1, unidad: "millones",
+    periodo: false, selector: "", kpis: false, etiquetas: ["Ene", "Feb", "Mar", "Abr"], series: [{ nombre: "2026", color: "#1478b8", datos: [905.2, 860.7, 1011.4, 978.5] }] };
+}
+function insertar(tipo, pos) {
+  const b = tipo === "texto" ? { id: nuevoId(), tipo, texto: "" } : tipo === "imagen" ? { id: nuevoId(), tipo, src: "", alt: "", pie: "" } : { id: nuevoId(), tipo, g: nuevoGrafico() };
+  est.bloques.splice(pos, 0, b);
+  dibujarBloques(); cambio();
+  const li = lista.querySelector(`[data-id="${b.id}"]`);
+  li?.scrollIntoView({ block: "nearest" });
+  if (tipo === "texto") li?.querySelector("textarea")?.focus();
+  if (tipo === "imagen") li?.querySelector("[data-archivo]")?.click();
+  if (tipo === "grafico") abrirEditorGrafico(b.id);
+}
+// "Insertar donde está el cursor": parte el texto en dos y pone el elemento en medio
+let ultimoCursor = null;
+lista.addEventListener("focusout", e => { if (e.target.matches("textarea")) ultimoCursor = { id: e.target.closest(".bq").dataset.id, pos: e.target.selectionStart }; });
+document.querySelectorAll("[data-cursor]").forEach(btn => btn.addEventListener("click", () => {
+  const tipo = btn.dataset.cursor;
+  const i = ultimoCursor ? est.bloques.findIndex(b => b.id === ultimoCursor.id) : -1;
+  if (i < 0) { insertar(tipo, est.bloques.length); return; }
+  const b = est.bloques[i], antes = b.texto.slice(0, ultimoCursor.pos).trimEnd(), despues = b.texto.slice(ultimoCursor.pos).trimStart();
+  const nuevos = [];
+  if (antes) nuevos.push({ ...b, texto: antes });
+  const pos = i + nuevos.length;
+  if (despues) nuevos.push({ id: nuevoId(), tipo: "texto", texto: despues });
+  est.bloques.splice(i, 1, ...nuevos);
+  ultimoCursor = null;
+  insertar(tipo, pos);
+}));
+
+// --- Aviso con "Deshacer" ---
+let deshacer = null, toastT;
+function avisar(texto, conDeshacer) {
+  $("toast-t").textContent = texto; $("toast-b").hidden = !conDeshacer; $("toast").hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { $("toast").hidden = true; deshacer = null; }, 7000);
+}
+$("toast-b").addEventListener("click", () => { if (deshacer) { deshacer(); deshacer = null; } $("toast").hidden = true; });
+
+// --- Clics y escritura dentro de los bloques ---
+lista.addEventListener("click", e => {
+  const ins = e.target.closest("[data-ins]");
+  if (ins) { insertar(ins.dataset.ins, +ins.closest(".ins").dataset.pos); return; }
+  const li = e.target.closest(".bq"); if (!li) return;
+  const i = est.bloques.findIndex(b => b.id === li.dataset.id), b = est.bloques[i];
+  if (e.target.closest("[data-mover]")) {
+    const j = i + +e.target.closest("[data-mover]").dataset.mover;
+    if (j < 0 || j >= est.bloques.length) return;
+    est.bloques.splice(j, 0, est.bloques.splice(i, 1)[0]);
+    dibujarBloques(); cambio();
+    lista.querySelector(`[data-id="${b.id}"] [data-mover="${j > i ? 1 : -1}"]`)?.focus();
+  } else if (e.target.closest("[data-borrar]")) {
+    est.bloques.splice(i, 1);
+    dibujarBloques(); cambio();
+    deshacer = () => { est.bloques.splice(i, 0, b); dibujarBloques(); cambio(); };
+    avisar(`${b.tipo === "texto" ? "Texto eliminado" : b.tipo === "imagen" ? "Imagen eliminada" : "Gráfico eliminado"}.`, true);
+  } else if (e.target.closest("[data-editar]")) abrirEditorGrafico(b.id);
+  else if (e.target.closest("[data-duplicar]")) { est.bloques.splice(i + 1, 0, { id: nuevoId(), tipo: "grafico", g: structuredClone(b.g) }); dibujarBloques(); cambio(); }
+});
+lista.addEventListener("input", e => {
+  const campo = e.target.dataset.campo; if (!campo) return;
+  const b = est.bloques.find(x => x.id === e.target.closest(".bq").dataset.id);
+  b[campo] = e.target.value;
+  if (e.target.matches("textarea")) autoAlto(e.target);
+  if (campo === "alt") e.target.closest(".campos").querySelector(".falta").hidden = !!e.target.value.trim();
+  cambio();
+});
+
+// --- Fotos: se reducen a 1600 px de ancho y se comprimen ---
+function leerFoto(archivo) {
+  return new Promise((ok, mal) => {
+    if (!archivo?.type.startsWith("image/")) return mal(new Error("No es una imagen"));
+    const url = URL.createObjectURL(archivo), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / img.naturalWidth), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const src = c.toDataURL("image/jpeg", .82);
+      ok({ src, kb: Math.round(src.length * .75 / 1024) });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("No se pudo leer")); };
+    img.src = url;
+  });
+}
+lista.addEventListener("change", async e => {
+  if (!e.target.matches("[data-archivo]")) return;
+  const b = est.bloques.find(x => x.id === e.target.closest(".bq").dataset.id);
+  try { Object.assign(b, await leerFoto(e.target.files[0])); dibujarBloques(); cambio(); }
+  catch { avisar("Ese archivo no es una imagen.", false); }
+});
+lista.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); lista.classList.add("sobre"); } });
+lista.addEventListener("dragleave", e => { if (!lista.contains(e.relatedTarget)) lista.classList.remove("sobre"); });
+lista.addEventListener("drop", async e => {
+  if (![...e.dataTransfer.types].includes("Files")) return;
+  e.preventDefault(); lista.classList.remove("sobre");
+  const zona = e.target.closest(".bq"), b = zona && est.bloques.find(x => x.id === zona.dataset.id);
+  const archivos = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/"));
+  for (const [k, f] of archivos.entries()) {
+    const datos = await leerFoto(f);
+    if (k === 0 && b?.tipo === "imagen") Object.assign(b, datos);
+    else est.bloques.push({ id: nuevoId(), tipo: "imagen", alt: "", pie: "", ...datos });
+  }
+  if (archivos.length) { dibujarBloques(); cambio(); avisar(`${archivos.length} ${archivos.length === 1 ? "imagen agregada" : "imágenes agregadas"}.`, false); }
+});
+
+// --- Arrastrar y soltar bloques (mouse y dedo) ---
+let arrastre = null;
+lista.addEventListener("pointerdown", e => {
+  const asa = e.target.closest("[data-asa]"); if (!asa) return;
+  e.preventDefault();
+  arrastre = { li: asa.closest(".bq") };
+  arrastre.li.classList.add("mov");
+  asa.setPointerCapture(e.pointerId);
+});
+lista.addEventListener("pointermove", e => {
+  if (!arrastre) return;
+  const items = [...lista.querySelectorAll(".bq")].filter(x => x !== arrastre.li);
+  const sig = items.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+  if (sig ? arrastre.li.nextElementSibling?.nextElementSibling !== sig : lista.lastElementChild.previousElementSibling !== arrastre.li) {
+    const suIns = arrastre.li.nextElementSibling;               // cada bloque viaja con su "+ Texto…"
+    lista.insertBefore(arrastre.li, sig ? sig.previousElementSibling : null);
+    lista.insertBefore(suIns, arrastre.li.nextElementSibling);
+  }
+  if (e.clientY < 80) scrollBy(0, -12); else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
+});
+const soltarArrastre = () => {
+  if (!arrastre) return;
+  const orden = [...lista.querySelectorAll(".bq")].map(x => x.dataset.id);
+  est.bloques.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+  arrastre.li.classList.remove("mov"); arrastre = null;
+  dibujarBloques(); cambio();
+};
+lista.addEventListener("pointerup", soltarArrastre);
+lista.addEventListener("pointercancel", soltarArrastre);
+
+/* =====================================================================
+   PARTE R11 · VENTANA PARA EDITAR UN GRÁFICO
+   ===================================================================== */
+const ICONOS = {
+  barras: '<rect x="4" y="14" width="6" height="12"/><rect x="13" y="6" width="6" height="20"/><rect x="22" y="10" width="6" height="16"/><rect x="31" y="3" width="6" height="23"/>',
+  barrasH: '<rect x="3" y="2" width="32" height="5"/><rect x="3" y="9" width="24" height="5"/><rect x="3" y="16" width="17" height="5"/><rect x="3" y="23" width="10" height="4"/>',
+  apiladas: '<rect x="5" y="12" width="8" height="14"/><rect x="5" y="6" width="8" height="5" opacity=".45"/><rect x="16" y="9" width="8" height="17"/><rect x="16" y="2" width="8" height="6" opacity=".45"/><rect x="27" y="14" width="8" height="12"/><rect x="27" y="8" width="8" height="5" opacity=".45"/>',
+  lineas: '<polyline points="3,22 12,15 20,18 28,8 37,5" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="3,25 12,22 20,23 28,18 37,16" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".45"/>',
+  area: '<path d="M3 26 L3 20 L12 13 L20 16 L28 7 L37 4 L37 26 Z" opacity=".35"/><polyline points="3,20 12,13 20,16 28,7 37,4" fill="none" stroke="currentColor" stroke-width="2.5"/>',
+  combinado: '<rect x="4" y="14" width="6" height="12" opacity=".45"/><rect x="13" y="9" width="6" height="17" opacity=".45"/><rect x="22" y="12" width="6" height="14" opacity=".45"/><rect x="31" y="6" width="6" height="20" opacity=".45"/><polyline points="7,12 16,9 25,8 34,4" fill="none" stroke="currentColor" stroke-width="2.5"/>',
+  cascada: '<rect x="3" y="12" width="6" height="14"/><rect x="11" y="6" width="6" height="6" opacity=".6"/><rect x="19" y="6" width="6" height="4" opacity=".6"/><rect x="27" y="4" width="6" height="6" opacity=".6"/><rect x="35" y="4" width="4" height="22"/>',
+  pastel: '<circle cx="20" cy="14" r="12" opacity=".45"/><path d="M20 14 L20 2 A12 12 0 0 1 31 19 Z"/>',
+  dona: '<circle cx="20" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="6" opacity=".45"/><path d="M20 4 A10 10 0 0 1 29.5 17" fill="none" stroke="currentColor" stroke-width="6"/>'
+};
+let edG = null, edId = null, prevT;
+$("paleta").innerHTML = PALETA_CLARO.map(c => `<option value="${c}">`).join("");
+$("g-tipos").innerHTML = Object.entries(TIPOS).map(([k, t]) =>
+  `<label><input type="radio" name="g-tipo" value="${k}"><svg viewBox="0 0 40 28" fill="currentColor" aria-hidden="true">${ICONOS[k]}</svg>${t.nombre}</label>`).join("");
+
+function abrirEditorGrafico(id) {
+  edId = id; edG = structuredClone(est.bloques.find(b => b.id === id).g);
+  $("g-titulo").value = edG.titulo || ""; $("g-subtitulo").value = edG.subtitulo || ""; $("g-fuente").value = edG.fuente || "";
+  $("g-formato").value = edG.formato || "numero"; $("g-decimales").value = String(edG.decimales ?? 1); $("g-unidad").value = edG.unidad || "";
+  $("g-periodo").checked = !!edG.periodo; $("g-selector").value = edG.selector || ""; $("g-kpis").checked = !!edG.kpis;
+  document.querySelector(`input[name=g-tipo][value=${edG.tipo}]`).checked = true;
+  $("g-pegar").value = ""; $("g-pegado-msg").textContent = "";
+  dibujarTabla(); $("dl-graf").showModal(); prevGrafico();
+}
+function dibujarTabla() {
+  const una = TIPOS[edG.tipo].una, series = una ? edG.series.slice(0, 1) : edG.series;
+  $("g-tabla").innerHTML = `<thead><tr><th style="text-align:left;font-size:13px;padding:8px">Etiqueta</th>${series.map((s, j) => `<th><div class="sh">
+      ${esCircular(edG) ? `<span></span>` : `<input type="color" list="paleta" value="${esc(s.color || PALETA_CLARO[j])}" data-sc="${j}" aria-label="Color de ${esc(s.nombre)}">`}
+      <input value="${esc(s.nombre)}" data-sn="${j}" aria-label="Nombre de la serie ${j + 1}" type="text">
+      ${!una && series.length > 1 ? `<button type="button" class="mini" data-quitar-serie="${j}" aria-label="Quitar serie">✕</button>` : "<span></span>"}
+      ${edG.tipo === "combinado" ? `<select data-st="${j}" aria-label="Dibujar como"><option value="barra"${s.tipo !== "linea" ? " selected" : ""}>Barras</option><option value="linea"${s.tipo === "linea" ? " selected" : ""}>Línea</option></select>` : ""}
+    </div></th>`).join("")}<th></th></tr></thead><tbody>`
+    + edG.etiquetas.map((e, i) => `<tr><td><input value="${esc(e)}" data-et="${i}" aria-label="Etiqueta fila ${i + 1}" type="text"></td>${series.map((s, j) =>
+      `<td><input class="v" value="${esc(enCasilla(s.datos[i]))}" data-v="${i},${j}" inputmode="decimal" aria-label="${esc(e)}, ${esc(s.nombre)}" type="text"></td>`).join("")}
+      <td><button type="button" class="mini" data-quitar-fila="${i}" aria-label="Quitar fila" ${edG.etiquetas.length < 2 ? "disabled" : ""}>✕</button></td></tr>`).join("") + `</tbody>`;
+  $("g-mas-serie").hidden = una || edG.series.length >= MAX_SERIES;
+  $("g-inter").hidden = una; $("g-inter-no").hidden = !una;
+  $("g-ayuda").textContent = una
+    ? (edG.tipo === "cascada" ? "Cascada: la primera fila es el valor inicial; las demás, lo que sube (positivo) o baja (negativo). El total se calcula solo." : "Pastel y dona usan una sola serie: cada fila es una porción.")
+    : "Escribe los números como en Ecuador: 1.234,5. También puedes pegar celdas de Excel directamente en la tabla.";
+}
+function prevGrafico() { G593.destruir($("g-prev")); $("g-prev").innerHTML = G593.htmlGrafico(edG, 0); G593.montar($("g-prev"), [edG]); }
+function cambioG() { clearTimeout(prevT); prevT = setTimeout(prevGrafico, 200); }
+
+const CAMPOS_G = { "g-titulo": "titulo", "g-subtitulo": "subtitulo", "g-fuente": "fuente", "g-formato": "formato", "g-decimales": "decimales", "g-unidad": "unidad", "g-selector": "selector" };
+for (const [id, k] of Object.entries(CAMPOS_G)) $(id).addEventListener("input", e => { edG[k] = k === "decimales" ? +e.target.value : e.target.value; cambioG(); });
+$("g-periodo").addEventListener("change", e => { edG.periodo = e.target.checked; cambioG(); });
+$("g-kpis").addEventListener("change", e => { edG.kpis = e.target.checked; cambioG(); });
+$("g-tipos").addEventListener("change", e => {
+  edG.tipo = e.target.value;
+  if (edG.tipo === "combinado" && edG.series.length > 1 && !edG.series.some(s => s.tipo === "linea")) edG.series.at(-1).tipo = "linea";
+  dibujarTabla(); prevGrafico();
+});
+$("g-tabla").addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d.et != null) edG.etiquetas[+d.et] = e.target.value;
+  else if (d.sn != null) edG.series[+d.sn].nombre = e.target.value;
+  else if (d.sc != null) edG.series[+d.sc].color = e.target.value;
+  else if (d.st != null) edG.series[+d.st].tipo = e.target.value;
+  else if (d.v != null) {
+    const [i, j] = d.v.split(",").map(Number), n = leerNum(e.target.value);
+    e.target.classList.toggle("mal", e.target.value.trim() !== "" && n == null);
+    edG.series[j].datos[i] = n;
+  }
+  cambioG();
+});
+$("g-tabla").addEventListener("click", e => {
+  const qf = e.target.closest("[data-quitar-fila]"), qs = e.target.closest("[data-quitar-serie]");
+  if (qf) { const i = +qf.dataset.quitarFila; edG.etiquetas.splice(i, 1); edG.series.forEach(s => s.datos.splice(i, 1)); }
+  else if (qs) edG.series.splice(+qs.dataset.quitarSerie, 1);
+  else return;
+  dibujarTabla(); cambioG();
+});
+$("g-mas-fila").addEventListener("click", () => {
+  edG.etiquetas.push(`Fila ${edG.etiquetas.length + 1}`); edG.series.forEach(s => s.datos.push(null));
+  dibujarTabla(); cambioG(); $("g-tabla").querySelector("tbody tr:last-child input")?.focus();
+});
+$("g-mas-serie").addEventListener("click", () => {
+  const j = edG.series.length;
+  edG.series.push({ nombre: `Serie ${j + 1}`, color: PALETA_CLARO[j], tipo: edG.tipo === "combinado" ? "linea" : undefined, datos: edG.etiquetas.map(() => null) });
+  dibujarTabla(); cambioG();
+});
+// Pegar de Excel/CSV: primera fila = títulos, primera columna = etiquetas
+function leerTabla(texto) {
+  const filas = texto.replace(/\r/g, "").split("\n").filter(l => l.trim());
+  if (!filas.length) return null;
+  const sep = texto.includes("\t") ? "\t" : texto.includes(";") ? ";" : ",";
+  const celdas = filas.map(f => f.split(sep).map(c => c.trim().replace(/^"|"$/g, "")));
+  const conTitulos = celdas[0].slice(1).some(c => c && leerNum(c) == null);
+  const cab = conTitulos ? celdas.shift() : [];
+  const nCol = Math.min(Math.max(...celdas.map(f => f.length)) - 1, MAX_SERIES);
+  if (nCol < 1 || !celdas.length) return null;
+  return {
+    etiquetas: celdas.map(f => f[0]),
+    series: Array.from({ length: nCol }, (_, j) => ({ nombre: cab[j + 1] || `Serie ${j + 1}`, color: edG.series[j]?.color || PALETA_CLARO[j], tipo: edG.series[j]?.tipo, datos: celdas.map(f => leerNum(f[j + 1])) })),
+    malas: celdas.reduce((s, f) => s + f.slice(1, nCol + 1).filter(c => c && leerNum(c) == null).length, 0)
+  };
+}
+function usarTabla(texto) {
+  const t = leerTabla(texto);
+  if (!t) { $("g-pegado-msg").textContent = "No encontré datos. Copia al menos dos columnas."; return; }
+  edG.etiquetas = t.etiquetas; edG.series = t.series;
+  $("g-pegado-msg").textContent = `Listo: ${t.etiquetas.length} filas y ${t.series.length} ${t.series.length === 1 ? "serie" : "series"}` + (t.malas ? ` · ${t.malas} casillas no se entendieron` : "");
+  dibujarTabla(); prevGrafico();
+}
+$("g-usar").addEventListener("click", () => usarTabla($("g-pegar").value));
+$("g-tabla").addEventListener("paste", e => { const t = e.clipboardData?.getData("text") || ""; if (/[\t\n]/.test(t.trim())) { e.preventDefault(); usarTabla(t); } });
+$("g-guardar").addEventListener("click", () => { est.bloques.find(x => x.id === edId).g = edG; $("dl-graf").close(); dibujarBloques(); cambio(); });
+document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+$("dl-graf").addEventListener("close", () => G593.destruir($("g-prev")));
+
+/* =====================================================================
+   PARTE R12 · BOTONES GENERALES Y NAVEGACIÓN (#lista, #editar-...)
+   ===================================================================== */
+document.querySelectorAll("[data-ancho]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-ancho]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("pvmarco").classList.toggle("cel", b.dataset.ancho === "cel");
+}));
+document.querySelectorAll("[data-ver]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-ver]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("edgrid").dataset.ver = b.dataset.ver;
+  if (b.dataset.ver === "vista") actualizarVista();
+}));
+$("b-descartar").addEventListener("click", () => {
+  const k = claveActual, antes = k.startsWith("x") ? R.nuevas[k] : R.cambios[k];
+  if (k.startsWith("x")) delete R.nuevas[k]; else delete R.cambios[k];
+  guardar();
+  deshacer = () => { if (k.startsWith("x")) R.nuevas[k] = antes; else R.cambios[k] = antes; guardar(); location.hash = "editar-" + k; };
+  if (k.startsWith("x")) { location.hash = "lista"; avisar("Borrador eliminado.", true); }
+  else { abrirNoticia(k); avisar("Se descartaron tus cambios.", true); }
+});
+function ruta() {
+  const h = location.hash.slice(1);
+  const editar = h.startsWith("editar-") && ORIGINALES.length + Object.keys(R.nuevas).length > 0;
+  $("v-lista").hidden = editar; $("v-editar").hidden = !editar;
+  if (editar) abrirNoticia(h.slice(7)); else { G593.destruir($("vista")); dibujarLista(); }
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", ruta);
+
+$("b-publicar").addEventListener("click", publicar);
+// Aviso si cierras la pestaña mientras se publica
+addEventListener("beforeunload", e => { if ($("b-publicar").disabled) e.preventDefault(); });
+
+// Arranque: comprueba la llave y trae las noticias
+mostrarConexion();
+leerNoticias().catch(() => fetch("../noticias.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []))
+  .then(d => { ORIGINALES = Array.isArray(d) ? d : []; ruta(); });
+}
+</script>
+</body>
+</html>
