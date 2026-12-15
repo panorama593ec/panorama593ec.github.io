@@ -389,6 +389,9 @@ function armar() {
     return fila;
   });
   cotizNuevas = { fecha, acciones };
+  // Si en esta misma visita ya leíste el reporte diario, se suman sus montos
+  // (así los dos botones bajan el mismo cotizaciones.json, con cierre Y montos nuevos).
+  if (montoDia) { cotizNuevas = conMontos(cotizNuevas); cotizMontos = cotizNuevas; document.getElementById("r2").disabled = false; }
 
   // historico.json: se agrega el día de este Excel (si ya estaba esa fecha, se reemplaza).
   // Por cada código: [cierre, precio Quito, precio Guayaquil, ruedas Quito, ruedas Guayaquil, VPP]
@@ -425,7 +428,8 @@ function armar() {
 
 
 /* ---------- 3.4b Armar los archivos del reporte diario ---------- */
-let reporte = null, diaNuevo = null, cotizMontos = null;
+let reporte = null, diaNuevo = null, cotizMontos = null, montoDia = null;
+const conMontos = c => ({ ...c, acciones: c.acciones.map(a => ({ ...a, monto: montoDia[limpio(a.codigo)] || 0 })) });
 
 function armarReporte(diaViejo) {
   // Código del diario para cada acción negociada (para enlazar a su ficha)
@@ -445,7 +449,11 @@ function armarReporte(diaViejo) {
   // Montos de tus destacadas = valor efectivo negociado hoy en Quito
   const montoDe = {};
   for (const a of reporte.acciones) if (a.codigo) montoDe[a.codigo] = (montoDe[a.codigo] || 0) + a.monto;
-  cotizMontos = cotizViejas ? { ...cotizViejas, acciones: cotizViejas.acciones.map(a => ({ ...a, monto: montoDe[limpio(a.codigo)] || 0 })) } : null;
+  montoDia = montoDe;
+  // Parte de las destacadas con el cierre nuevo del vector si ya lo leíste en esta visita
+  const base = cotizNuevas || cotizViejas;
+  cotizMontos = base ? conMontos(base) : null;
+  if (cotizNuevas) cotizNuevas = cotizMontos;
 
   // Resumen en pantalla
   const ecu = reporte.indices.find(i => limpio(i.nombre) === "ECUINDEX");
