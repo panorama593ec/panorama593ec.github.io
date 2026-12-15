@@ -193,7 +193,9 @@ function configGrafico(g, animar, ancho) {
         ? { type: "line", label: s.nombre, data: s.datos, borderColor: c, backgroundColor: g.tipo === "area" ? c + "33" : c,
             fill: g.tipo === "area" ? "origin" : false, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12,
             pointBackgroundColor: c, pointHoverBorderColor: t.bg, pointHoverBorderWidth: 2, tension: .25, spanGaps: true, order: 0 }
-        : { type: "bar", label: s.nombre, data: s.datos, backgroundColor: c, maxBarThickness: 48, order: 1,
+        : { type: "bar", label: s.nombre, data: s.datos, maxBarThickness: 48, order: 1,
+            // s.colores (opcional) = un color por barra, por ejemplo para pintar distinto las negativas
+            backgroundColor: Array.isArray(s.colores) ? s.colores.map(x => colorSerie(x, i)) : c,
             borderRadius: apil ? 0 : 4, borderSkipped: "start", borderColor: t.bg, borderWidth: apil ? { top: 2 } : 0 };
     });
   }
@@ -280,7 +282,7 @@ function vistaDe(g, est) {
   const total = g.etiquetas.length;
   const n = g.periodo && est.n && est.n < total ? est.n : total, desde = total - n;
   const series = g.series
-    .map((s, i) => ({ ...s, color: s.color || PALETA_CLARO[i], datos: s.datos.slice(desde, total) }))
+    .map((s, i) => ({ ...s, color: s.color || PALETA_CLARO[i], datos: s.datos.slice(desde, total), colores: Array.isArray(s.colores) ? s.colores.slice(desde, total) : undefined }))
     .filter((_, i) => !g.selector || est.sel[i]);
   return { ...g, etiquetas: g.etiquetas.slice(desde), series };
 }

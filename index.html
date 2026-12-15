@@ -448,6 +448,20 @@ button.kpi:hover{border-color:var(--cel)}
 .graf .ley i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
 .espera{padding:26px;text-align:center;color:var(--soft);border:1.5px dashed var(--line);font-size:15px}
 
+/* ---------- 3.19c Inflación en la Portada y en Economía (parte 5.10c) ----------
+   .kpis5     las 5 tarjetas en una sola línea (en celular, de 2 en 2)
+   .infl-mas  enlace a la noticia del mes                                 */
+.kpis5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.kpis5 .kpi{padding:10px 12px}
+.kpis5 .kpi span{font-size:12.5px}
+.kpis5 .kpi b{font-size:19px}
+.kpis5 .kpi small{font-size:12px;line-height:1.35;display:block;margin-top:2px}
+.infl-mas{margin:14px 0 0;font-weight:600}
+.infl-mas a{color:var(--cel)}
+.infl-mas a:hover{text-decoration:underline}
+@media(max-width:900px){.kpis5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* ---------- 3.19b Páginas numeradas al final de cada sección ----------
    Botones redondos  ‹ 1 2 3 … 9 ›  . La página abierta va rellena de color. */
 .pags{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:30px}
@@ -924,6 +938,66 @@ document.addEventListener("click", e => {
   });
 });
 
+/* ---------- 5.10c Inflación en la Portada y en Economía (usa graficos.js) ----------
+   Los datos salen de inflacion.json (boletín mensual del IPC del INEC).
+   Cada mes solo se cambia ese archivo. Se muestran:
+     - 5 tarjetas en una línea (anual, del mes, acumulada, canasta, IPC)
+     - el gráfico de cómo se han movido los precios. Cada mes se AGREGA el
+       mes nuevo al final de "serie" en inflacion.json (no se borra nada),
+       así la línea crece sola; los botones "Últ. 12 / 24 / Todo" recortan.
+     - el enlace a la noticia del mes con el análisis completo
+       ("nota" en inflacion.json = titular exacto de esa noticia)            */
+let INFLACION = null;
+const pedirInflacion = () => INFLACION ? Promise.resolve(INFLACION)
+  : fetch("inflacion.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => (INFLACION = d && d.resumen ? d : null));
+
+// 2,00% · −0,44% (con coma decimal, como en Ecuador)
+const pctEC = (x, dec = 2) => x == null ? "—" : (x < 0 ? "−" : "") + Math.abs(x).toFixed(dec).replace(".", ",") + "%";
+// "2026-05" → "may 26" (eje del gráfico)
+const mesCorto = m => { const [a, n] = m.split("-"); return ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+n - 1] + " " + a.slice(2); };
+
+// Gráfico de evolución: anual, mensual y acumulada (mismo formato que en las noticias)
+const graficoEvolucion = d => ({
+  tipo: "lineas", titulo: "Así se han movido los precios", subtitulo: "Variación del IPC en cada mes, en %. Pulsa para comparar o elige el periodo.", periodo: true,
+  fuente: "INEC · Índice de Precios al Consumidor", formato: "porcentaje", decimales: 2, unidad: "", selector: "varios", inicio: [0, 1],
+  etiquetas: d.serie.map(f => mesCorto(f[0])),
+  series: [
+    { nombre: "Anual", color: "#1478b8", datos: d.serie.map(f => f[3]) },
+    { nombre: "Mensual", color: "#f47230", datos: d.serie.map(f => f[2]) },
+    { nombre: "Acumulada en el año", color: "#00b894", datos: d.serie.map(f => f[4]) }
+  ]
+});
+
+// Bloque completo. Devuelve "" si no hay datos.
+function bloqueInflacion(d) {
+  if (!d) return "";
+  const r = d.resumen, dinero = x => "US$ " + x.toFixed(2).replace(".", ",");
+  const tarjeta = (titulo, valor, nota) => `<div class="kpi"><span>${titulo}</span><b class="num">${valor}</b><small>${nota}</small></div>`;
+  const kpis = tarjeta("Inflación anual", pctEC(r.anual), `${pctEC(r.anualHaceUnAno)} hace un año`)
+    + tarjeta("Inflación del mes", pctEC(r.mensual), `${pctEC(r.mensualAnterior)} el mes anterior`)
+    + tarjeta("Acumulada en el año", pctEC(r.acumulada), "Desde diciembre")
+    + tarjeta("Canasta básica", dinero(r.canasta), "Al mes, hogar de 4")
+    + tarjeta("Índice de precios", r.indice.toFixed(2).replace(".", ","), "IPC, base 2025-26 = 100");
+  const nota = d.nota ? NOTICIAS.find(a => a.id === slug(d.nota)) : null;
+  const mes = d.mesNombre.charAt(0).toUpperCase() + d.mesNombre.slice(1);
+  return `<section class="blk infl"><div class="blkh"><h2>Inflación en Ecuador</h2><span class="by">${esc(mes)} · INEC</span></div>
+    <div class="kpis kpis5">${kpis}</div>
+    ${G593.htmlGrafico(graficoEvolucion(d), 0)}
+    ${nota ? `<p class="infl-mas"><a ${enlace(nota)}>Ver el análisis completo del mes: ${esc(nota.t)} →</a></p>` : ""}
+  </section>`;
+}
+// Pone el bloque en su hueco (#bloque-inflacion) y prepara el gráfico
+function montarInflacion() {
+  const h = document.getElementById("bloque-inflacion");
+  if (!h) return;
+  pedirInflacion().then(d => {
+    if (!h.isConnected) return;                           // el lector ya se fue a otra página
+    h.innerHTML = bloqueInflacion(d);
+    if (d) G593.montar(h, [graficoEvolucion(d)]);
+  });
+}
+
 // Las dos tablas grandes, con su título y la nota de la fuente
 function tablasVector() {
   if (!vector) return "";
@@ -1082,12 +1156,17 @@ function dibujarPortada() {
     return;
   }
 
-  // Cualquier otra sección: todas sus noticias en cuadrícula
+  // Cualquier otra sección: todas sus noticias en cuadrícula.
+  // En Economía (solo en su página 1) va primero el bloque de inflación (5.10c),
+  // el mismo de la Portada.
   if (seccionActual !== "Portada") {
     const lista = NOTICIAS.filter(a => a.s === seccionActual);
     const pag = paginar(lista);                          // reparte las notas en páginas
-    vista.innerHTML = `<div class="blkh"><h2>${esc(seccionActual)}</h2><span class="by">${lista.length} ${lista.length === 1 ? "nota" : "notas"}</span></div>`
+    const conInflacion = sinTildes(seccionActual) === "economia" && paginaActual === 1;
+    vista.innerHTML = (conInflacion ? `<div id="bloque-inflacion"></div>` : "")
+      + `<div class="blkh"${conInflacion ? ' style="margin-top:30px"' : ""}><h2>${conInflacion ? "Notas de economía" : esc(seccionActual)}</h2><span class="by">${lista.length} ${lista.length === 1 ? "nota" : "notas"}</span></div>`
       + (lista.length ? `<div class="grid">${pag.notas.map(a => tarjeta(a)).join("")}</div>${pag.botones}` : `<div class="empty">Todavía no hay notas en esta sección.</div>`);
+    if (conInflacion) montarInflacion();
     return;
   }
 
@@ -1127,6 +1206,7 @@ function dibujarPortada() {
       <div class="blkh"><h2>Últimas noticias</h2><a class="by" href="#archivo" style="color:var(--cel)">Ver todas en el Archivo →</a></div>
       <div class="grid">${ultimas.map(a => tarjeta(a)).join("")}</div>
     </section>
+    <div id="bloque-inflacion"></div>
     <section class="blk two">
       ${opinion ? `<div><div class="blkh"><h2>Opinión</h2></div><a class="op" ${enlace(opinion)}><span class="kick">${esc(opinion.a)}</span><h3>${esc(opinion.t)}</h3><p>${esc(opinion.d)}</p></a></div>` : "<div></div>"}
       <div class="mr"><div class="blkh"><h2>Lo más leído</h2></div>
@@ -1138,6 +1218,7 @@ function dibujarPortada() {
   if (vigia) vigia.disconnect();
   vigia = new ResizeObserver(dibujarGrafico);
   vigia.observe(document.getElementById("fg"));
+  montarInflacion();                                     // bloque de inflación (5.10c)
 }
 
 
@@ -1584,6 +1665,7 @@ document.getElementById("cc").addEventListener("click", () => {
      cotizaciones.json  tus acciones destacadas (panel → Cotizaciones destacadas)
      vector.json        las tablas grandes de Mercados (página /actualizar)
      mercado-dia.json   la jornada en la Bolsa de Quito (página /actualizar)
+   (inflacion.json se pide aparte, solo al abrir Economía: ver 5.10c)
    Cuando llegan, dibuja la página. Si uno falla, sigue sin él.
    "no-cache" = pide siempre la versión más nueva, para que un cambio
    recién publicado salga sin esperar.                                      */

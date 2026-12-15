@@ -166,5 +166,478 @@
         "pie": ""
       }
     ]
+  },
+  {
+    "seccion": "Economía",
+    "titulo": "La inflación anual de Ecuador sube a 2,00 % en noviembre de 2026",
+    "entradilla": "Los precios subieron 0,16 % en el mes, empujados por alimentos y bebidas. La canasta básica costó US$ 838,28.",
+    "autor": "Redacción",
+    "fecha": "2026-12-15",
+    "principal": false,
+    "texto": "Los precios al consumidor subieron 0,16 % en noviembre de 2026 frente al mes anterior, según el boletín del Índice de Precios al Consumidor (IPC) del Instituto Nacional de Estadística y Censos (INEC). En el mes anterior la variación había sido de 0,33 %.\n\nLa inflación anual, que compara los precios con los del mismo mes del año pasado, pasó de 1,39 % a 2,00 %, su nivel más alto desde abril de 2026 (2,60 %). Hace un año era de 1,05 %. En lo que va del año, desde diciembre, los precios acumulan un alza de 2,15 %.\n\n### Los alimentos empujaron el alza\n\nDe las 13 divisiones de consumo, alimentos y bebidas aportó 0,2223 puntos a la variación del mes. Le siguieron restaurantes y alojamiento (0,0357) y vivienda y servicios básicos (0,0294). En el otro extremo, prendas de vestir y calzado restó 0,0703 puntos.\n\n[[grafico 1]]\n\nEntre los productos, los que más pesaron fueron: arroz (3,65 %), cebolla paiteña (13,09 %) y carne de res sin hueso (4,00 %). Entre los 10 de mayor peso, el salto de precio más grande fue de 13,75 % (choclo).\n\n[[grafico 2]]\n\n### Qué subió y qué bajó\n\nLos alimentos variaron 0,99 % en el mes y el resto de productos, −0,09 %. Los bienes registraron 0,21 % y los servicios, 0,09 %. Los productos con IVA marcaron −0,30 %, frente a 0,62 % de los que no pagan IVA. Los combustibles variaron −0,63 %.\n\n[[grafico 3]]\n\n### Por ciudades\n\nLas ciudades de la Sierra tuvieron una variación de 0,18 % y las de la Costa, de 0,13 %. Santo Domingo, Guayaquil y Quito registraron la mayor alza (0,22 %), mientras que en Machala (−0,12 %) y Manta (−0,13 %) los precios bajaron.\n\n[[grafico 4]]\n\n### La canasta básica cuesta US$ 838,28\n\nLa Canasta Familiar Básica de Consumo, que mide lo que necesita al mes un hogar de cuatro personas, costó US$ 838,28 a nivel nacional. Cuenca es la ciudad más cara (US$ 899,09) y Esmeraldas la más barata (US$ 785,82). En la Sierra cuesta US$ 848,61 y en la Costa, US$ 827,78.\n\n[[grafico 5]]\n\nEl gasto más grande es alimentos y bebidas (US$ 365,17, el 44 % del total), seguido de vivienda y servicios básicos (US$ 279,47).\n\n[[grafico 6]]\n\n### En perspectiva\n\nLa inflación anual de noviembre es la más alta para ese mes desde 2022 (3,64 %).\n\n[[grafico 7]]\n\nAun así, Ecuador tiene la inflación anual más baja entre los países de la Comunidad Andina y del Mercosur que compara el INEC.\n\n[[grafico 8]]\n\nFuente: INEC, Boletín técnico N.° 11-2026-IPC (base julio 2025 – junio 2026 = 100).",
+    "graficos": [
+      {
+        "tipo": "barrasH",
+        "titulo": "¿Qué empujó los precios este mes?",
+        "subtitulo": "Aporte de cada grupo de gasto a la variación de noviembre (0,16 %), en puntos porcentuales",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "porcentaje",
+        "decimales": 4,
+        "unidad": "",
+        "etiquetas": [
+          "Alimentos y bebidas",
+          "Restaurantes y alojamiento",
+          "Vivienda y servicios básicos",
+          "Salud",
+          "Cuidado personal y otros",
+          "Educación",
+          "Seguros y finanzas",
+          "Bebidas alcohólicas y tabaco",
+          "Recreación y cultura",
+          "Muebles y hogar",
+          "Transporte",
+          "Información y comunicación",
+          "Prendas de vestir y calzado"
+        ],
+        "series": [
+          {
+            "nombre": "Aporte",
+            "color": "#f47230",
+            "colores": [
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8"
+            ],
+            "datos": [
+              0.2223,
+              0.0357,
+              0.0294,
+              0.0289,
+              0.0145,
+              0.0012,
+              0,
+              -0.0009,
+              -0.0218,
+              -0.0245,
+              -0.0267,
+              -0.0323,
+              -0.0703
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "Los productos que más pesaron",
+        "subtitulo": "Cuánto subió su precio en noviembre. Son los 10 que más aportaron a la inflación del mes.",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "porcentaje",
+        "decimales": 2,
+        "unidad": "",
+        "etiquetas": [
+          "Arroz",
+          "Cebolla paiteña",
+          "Carne de res sin hueso",
+          "Quesos",
+          "Pescado fresco",
+          "Papa",
+          "Almuerzo popular",
+          "Choclo",
+          "Alquiler de casa",
+          "Azúcar"
+        ],
+        "series": [
+          {
+            "nombre": "Variación del precio",
+            "color": "#f47230",
+            "colores": [
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230"
+            ],
+            "datos": [
+              3.65,
+              13.09,
+              4,
+              2.89,
+              3.52,
+              4.02,
+              0.35,
+              13.75,
+              0.56,
+              5.11
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "Por tipo de producto",
+        "subtitulo": "Variación mensual de noviembre, en %. Pulsa para comparar con hace un año.",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "porcentaje",
+        "decimales": 2,
+        "unidad": "",
+        "selector": "varios",
+        "inicio": [
+          1
+        ],
+        "etiquetas": [
+          "Alimentos",
+          "No alimentos",
+          "Bienes",
+          "Servicios",
+          "Con IVA",
+          "Sin IVA",
+          "Combustibles",
+          "No combustibles"
+        ],
+        "series": [
+          {
+            "nombre": "Nov. 2025",
+            "color": "#f2a600",
+            "datos": [
+              -0.93,
+              -0.29,
+              -0.52,
+              -0.35,
+              -0.04,
+              -0.79,
+              -0.7,
+              -0.43
+            ]
+          },
+          {
+            "nombre": "Nov. 2026",
+            "color": "#1478b8",
+            "datos": [
+              0.99,
+              -0.09,
+              0.21,
+              0.09,
+              -0.3,
+              0.62,
+              -0.63,
+              0.19
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "¿Dónde subieron más los precios?",
+        "subtitulo": "Variación mensual de noviembre por ciudad y región, en %",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "porcentaje",
+        "decimales": 2,
+        "unidad": "",
+        "etiquetas": [
+          "Santo Domingo",
+          "Guayaquil",
+          "Quito",
+          "Loja",
+          "Ambato",
+          "Cuenca",
+          "Esmeraldas",
+          "Machala",
+          "Manta",
+          "Región Sierra",
+          "Región Costa",
+          "Nacional"
+        ],
+        "series": [
+          {
+            "nombre": "Variación mensual",
+            "color": "#f47230",
+            "colores": [
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#f47230",
+              "#1478b8",
+              "#1478b8",
+              "#545c66",
+              "#545c66",
+              "#545c66"
+            ],
+            "datos": [
+              0.22,
+              0.22,
+              0.22,
+              0.18,
+              0.12,
+              0.04,
+              0.03,
+              -0.12,
+              -0.13,
+              0.18,
+              0.13,
+              0.16
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "¿Cuánto cuesta la canasta básica?",
+        "subtitulo": "Costo mensual de la Canasta Familiar Básica de Consumo (hogar de 4 personas), noviembre de 2026",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "moneda",
+        "decimales": 2,
+        "unidad": "",
+        "etiquetas": [
+          "Cuenca",
+          "Loja",
+          "Guayaquil",
+          "Quito",
+          "Manta",
+          "Machala",
+          "Ambato",
+          "Santo Domingo",
+          "Esmeraldas",
+          "Región Sierra",
+          "Región Costa",
+          "Nacional"
+        ],
+        "series": [
+          {
+            "nombre": "Costo",
+            "color": "#1478b8",
+            "colores": [
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#545c66",
+              "#545c66",
+              "#545c66"
+            ],
+            "datos": [
+              899.09,
+              865.44,
+              861.7,
+              859.17,
+              851.41,
+              839.5,
+              811.72,
+              804.26,
+              785.82,
+              848.61,
+              827.78,
+              838.28
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "En qué se va la canasta básica",
+        "subtitulo": "Costo por grupo de consumo, en US$. Pulsa para comparar Costa y Sierra.",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "moneda",
+        "decimales": 2,
+        "unidad": "",
+        "selector": "varios",
+        "inicio": [
+          0
+        ],
+        "etiquetas": [
+          "Alimentos y bebidas",
+          "Vivienda y servicios básicos",
+          "Vestimenta",
+          "Cuidado personal y salud",
+          "Educación",
+          "Limpieza y mantenimiento"
+        ],
+        "series": [
+          {
+            "nombre": "Nacional",
+            "color": "#1478b8",
+            "datos": [
+              365.17,
+              279.47,
+              71.06,
+              71.02,
+              29.41,
+              22.16
+            ]
+          },
+          {
+            "nombre": "Costa",
+            "color": "#f47230",
+            "datos": [
+              364.2,
+              273.87,
+              70.1,
+              72.1,
+              24.98,
+              22.53
+            ]
+          },
+          {
+            "nombre": "Sierra",
+            "color": "#00b894",
+            "datos": [
+              367.1,
+              284.3,
+              72.44,
+              69.76,
+              33.26,
+              21.77
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barras",
+        "titulo": "La inflación de cada noviembre",
+        "subtitulo": "Noviembre de los últimos 10 años, en %. Elige anual o mensual.",
+        "fuente": "INEC · Índice de Precios al Consumidor",
+        "formato": "porcentaje",
+        "decimales": 2,
+        "unidad": "",
+        "selector": "uno",
+        "etiquetas": [
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "series": [
+          {
+            "nombre": "Anual",
+            "color": "#1478b8",
+            "colores": [
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#1478b8",
+              "#f47230"
+            ],
+            "datos": [
+              -0.22,
+              0.35,
+              0.04,
+              -0.91,
+              1.84,
+              3.64,
+              1.53,
+              1.51,
+              1.05,
+              2
+            ]
+          },
+          {
+            "nombre": "Mensual",
+            "color": "#00b894",
+            "colores": [
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#00b894",
+              "#f47230"
+            ],
+            "datos": [
+              -0.27,
+              -0.25,
+              -0.7,
+              -0.01,
+              0.36,
+              -0.01,
+              -0.4,
+              -0.26,
+              -0.44,
+              0.16
+            ]
+          }
+        ]
+      },
+      {
+        "tipo": "barrasH",
+        "titulo": "Ecuador frente a la región",
+        "subtitulo": "Inflación anual en la Comunidad Andina y el Mercosur, en %. No se dibuja Argentina (Buenos Aires) (33,00 %) porque no cabe en la escala.",
+        "fuente": "INEC, con datos de los institutos de estadística de cada país. * Dato del mes anterior, el último disponible.",
+        "formato": "porcentaje",
+        "decimales": 2,
+        "unidad": "",
+        "etiquetas": [
+          "Bolivia",
+          "Colombia",
+          "Perú (Lima)",
+          "Uruguay",
+          "Chile",
+          "Brasil *",
+          "Paraguay",
+          "Ecuador"
+        ],
+        "series": [
+          {
+            "nombre": "Inflación anual",
+            "color": "#545c66",
+            "colores": [
+              "#545c66",
+              "#545c66",
+              "#545c66",
+              "#545c66",
+              "#545c66",
+              "#545c66",
+              "#545c66",
+              "#1478b8"
+            ],
+            "datos": [
+              7.83,
+              6.62,
+              6.27,
+              5.04,
+              4.8,
+              4.49,
+              2.15,
+              2
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
