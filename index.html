@@ -436,6 +436,10 @@ a.acc:hover b,a.acc:hover .co{color:var(--cel);text-decoration:underline}
 .kpi span{display:block;font-size:13px;color:var(--soft)}
 .kpi b{display:block;font-size:21px;margin-top:2px;white-space:normal}
 .kpi small{color:var(--soft);font-size:12.5px}
+/* Tarjetas de índices que se pueden pulsar (muestran u ocultan ese índice en el gráfico) */
+button.kpi{display:block;width:100%;text-align:left;background:var(--bg);font:inherit;color:inherit;cursor:pointer;border-top-color:var(--line)}
+button.kpi[aria-pressed=true]{border-top-color:var(--cel);background:var(--celbg)}
+button.kpi:hover{border-color:var(--cel)}
 .grafs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:26px;margin-top:22px}
 .graf{border-top:3px solid var(--ink);padding-top:10px}
 .graf h3{font-size:21px;margin-bottom:6px}
@@ -824,11 +828,15 @@ function jornadaQuito() {
   const dinero = x => x == null ? "—" : usd(x, 0);
   const pct = x => x == null ? "—" : (x * 100).toFixed(2).replace(".", ",") + " %";
   const AYUDA = { ECUINDEX: "Índice general de acciones", FINANCIERO: "Acciones de bancos y financieras", INDUSTRIAL: "Acciones de industrias", SERVICIOS: "Acciones de servicios", IVQ: "Volumen negociado (100 = normal)", IRRF: "Rendimiento de renta fija (100 = base)" };
-  const kpis = dia.indices.map(i => `<div class="kpi"><span>${esc(i.nombre)}</span><b class="num">${Number(i.valor).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>`
+  // Las tarjetas de los índices que están en el gráfico se pueden pulsar (data-indice)
+  const enGrafico = new Set(INDICES_GRAFICO);
+  const kpis = dia.indices.map(i => {
+    const tag = enGrafico.has(i.nombre) ? "button" : "div";
+    const extra = tag === "button" ? ` type="button" data-indice="${esc(i.nombre)}" aria-pressed="${i.nombre === "ECUINDEX"}" title="Ver ${esc(i.nombre)} en el gráfico"` : "";
+    return `<${tag} class="kpi"${extra}><span>${esc(i.nombre)}</span><b class="num">${Number(i.valor).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>`
     + `<small class="num ${colorDe(i.varDia)}">${flecha(i.varDia)} ${porcentaje(i.varDia * 100)} hoy</small> <small>· ${porcentaje(i.varSemana * 100)} semana</small>`
-    + `<small style="display:block">${esc(AYUDA[i.nombre.toUpperCase()] || "")}</small></div>`).join("");
-  const serie = (dia.historialIndices?.ECUINDEX || []);
-  const linea = graficoLineas([{ nombre: "ECUINDEX", color: "var(--cel)", puntos: serie }], v => Math.round(v).toLocaleString("en-US"));
+    + `<small style="display:block">${esc(AYUDA[i.nombre.toUpperCase()] || "")}</small></${tag}>`;
+  }).join("");
   const resumen = (dia.resumen || []).map(f => `<tr><td>${f.nombre.toUpperCase() === "TOTAL" ? "<b>Total</b>" : esc(f.nombre)}</td><td class="num">${millones(f.bvq)}</td><td class="num">${millones(f.total)}</td></tr>`).join("");
   const acciones = (dia.acciones || []).map(a => `<tr><td>${a.codigo ? `<a class="acc" ${enlaceAccion(a.codigo)}><b>${esc(a.codigo)}</b><span class="co">${esc(a.emisor)}</span></a>` : esc(a.emisor)}</td>`
     + `<td class="num">${dinero(a.monto)}</td><td class="num">${a.cantidad == null ? "—" : Number(a.cantidad).toLocaleString("en-US")}</td><td class="num">${a.precio == null ? "—" : usd(a.precio)}</td></tr>`).join("");
@@ -840,14 +848,15 @@ function jornadaQuito() {
   return `<section class="blk"><div class="blkh"><h2>La jornada en la Bolsa de Quito</h2><span class="by">${esc(fechaLarga(dia.fecha))}</span></div>
     <div class="kpis" style="margin-top:0">${kpis}</div>
     <div class="two" style="margin-top:18px">
-      <div><h3 style="font-size:20px">Evolución del ECUINDEX</h3>${linea || '<div class="espera">La línea se irá alargando con cada reporte diario que cargues.</div>'}
-        <p class="note" style="margin-top:6px">El ECUINDEX resume cómo se mueven las principales acciones de la Bolsa de Quito: si sube, en promedio subieron.</p></div>
+      <div><div id="panel-indices"></div>
+        <p class="note" style="margin-top:6px">El ECUINDEX resume cómo se mueven las principales acciones de la Bolsa de Quito: si sube, en promedio subieron. Pulsa las tarjetas de arriba o los botones para comparar índices.</p></div>
       <div><h3 style="font-size:20px">Monto negociado</h3>${tablaSimple(["", "Bolsa de Quito", "Total nacional"], resumen)}</div>
     </div>
     <div class="two" style="margin-top:22px">
       <div><h3 style="font-size:20px">Acciones negociadas hoy en Quito</h3>${acciones ? tablaSimple(["Emisor", "Monto", "# acciones", "Precio"], acciones) : '<div class="empty">No hubo acciones negociadas.</div>'}</div>
       <div><h3 style="font-size:20px">Monto por tipo de valor</h3>${tablaSimple(["Valor", "Monto"], tipos)}</div>
     </div>
+    <div id="panel-acciones" style="margin-top:22px"></div>
     <div class="two" style="margin-top:22px">
       <div><h3 style="font-size:20px">Mayor rendimiento</h3>${tablaSimple(["Emisor y valor", "Rendimiento (TEA)", "Plazo"], rend)}</div>
       <div><h3 style="font-size:20px">Mayor monto negociado</h3>${tablaSimple(["Emisor y valor", "Monto", "Rendimiento"], mayor)}</div>
@@ -855,6 +864,65 @@ function jornadaQuito() {
     <p class="note" style="margin-top:10px">Fuente: reporte diario de la Bolsa de Valores de Quito. TEA = tasa efectiva anual. Información referencial; no es recomendación de inversión.</p>
   </section>`;
 }
+
+/* ---------- 5.10b Paneles interactivos de Mercados (usan graficos.js) ----------
+   1) Índices: ECUINDEX, Financiero, Industrial y Servicios (mercado-dia.json,
+      historialIndices). IVQ e IRRF no van: miden otra cosa y en otra escala.
+   2) Acciones destacadas: precio de cierre de cada día (historico.json).
+   Los dos crecen solos con cada Excel que cargas en /actualizar.            */
+const INDICES_GRAFICO = ["ECUINDEX", "Financiero", "Industrial", "Servicios"];
+
+function panelIndices() {
+  const h = dia?.historialIndices || {};
+  const nombres = INDICES_GRAFICO.filter(n => (h[n] || []).length);
+  if (!nombres.length) return null;
+  const fechas = [...new Set(nombres.flatMap(n => h[n].map(p => p[0])))].sort();
+  return {
+    tipo: "lineas", titulo: "Índices de la Bolsa de Quito", subtitulo: "Puntos al cierre de cada jornada",
+    fuente: "Reporte diario de la Bolsa de Valores de Quito", formato: "numero", decimales: 2, unidad: "",
+    periodo: true, selector: "varios", kpis: true, inicio: [0],
+    etiquetas: fechas.map(fechaEje),
+    series: nombres.map(n => { const m = new Map(h[n]); return { nombre: n, color: "", datos: fechas.map(f => m.has(f) ? m.get(f) : null) }; })
+  };
+}
+function panelAcciones(hist) {
+  const dias = hist?.dias || [];
+  if (!dias.length || !mercado?.q?.length) return null;
+  const series = mercado.q
+    .map(q => ({ nombre: q.n, color: "#1478b8", datos: dias.map(d => d.p?.[q.c]?.[0] ?? null) }))
+    .filter(s => s.datos.some(v => v != null));
+  if (!series.length) return null;
+  return {
+    tipo: "lineas", titulo: "Precio de las acciones destacadas", subtitulo: "Elige una acción. Precio de cierre nacional de cada jornada, en US$",
+    fuente: "Vector de precios de las bolsas de valores de Quito y Guayaquil", formato: "moneda", decimales: 2, unidad: "",
+    periodo: true, selector: "uno", kpis: true,
+    etiquetas: dias.map(d => fechaEje(d.fecha)), series
+  };
+}
+// Pone los dos paneles en sus huecos (después de dibujar la sección Mercados)
+function montarPanelesMercados() {
+  const hi = document.getElementById("panel-indices"), gi = panelIndices();
+  if (hi && gi) { hi.innerHTML = G593.htmlGrafico(gi, 0); G593.montar(hi, [gi]); }
+  else if (hi) hi.innerHTML = '<div class="espera">El gráfico de índices aparecerá con el próximo reporte diario que cargues.</div>';
+  pedirHistorico().then(hist => {
+    const ha = document.getElementById("panel-acciones"), ga = panelAcciones(hist);
+    if (ha && ga) { ha.innerHTML = G593.htmlGrafico(ga, 0); G593.montar(ha, [ga]); }
+  });
+}
+// Pulsar una tarjeta de índice = pulsar su botón en el gráfico
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-indice]"); if (!t) return;
+  const k = INDICES_GRAFICO.filter(n => (dia?.historialIndices?.[n] || []).length).indexOf(t.dataset.indice);
+  document.querySelector(`#panel-indices [data-gsel="${k}"]`)?.click();
+});
+// Y al revés: los botones del gráfico marcan las tarjetas
+document.addEventListener("click", e => {
+  if (!e.target.closest("#panel-indices [data-gsel]")) return;
+  document.querySelectorAll("#panel-indices [data-gsel]").forEach(b => {
+    const n = b.textContent.trim();
+    document.querySelector(`[data-indice="${CSS.escape(n)}"]`)?.setAttribute("aria-pressed", b.getAttribute("aria-pressed"));
+  });
+});
 
 // Las dos tablas grandes, con su título y la nota de la fuente
 function tablasVector() {
@@ -996,6 +1064,7 @@ function paginar(lista) {
 
 function dibujarPortada() {
   dibujarCinta();
+  G593.destruir(vista);                                  // quita gráficos de la vista anterior
 
   // Sección "Mercados": tabla completa, barras de variación y sus noticias
   if (seccionActual === "Mercados") {
@@ -1009,6 +1078,7 @@ function dibujarPortada() {
       <section class="blk"><div class="blkh"><h2>Notas de mercados</h2></div>
         ${lista.length ? `<div class="grid">${pag.notas.map(a => tarjeta(a)).join("")}</div>${pag.botones}` : `<div class="empty">Todavía no hay notas en esta sección.</div>`}
       </section>`;
+    montarPanelesMercados();                              // índices y acciones interactivos (5.10b)
     return;
   }
 

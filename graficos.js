@@ -270,8 +270,10 @@ function configGrafico(g, animar, ancho) {
 /* ---------- G-D · HTML de fotos, gráficos y paneles ---------- */
 
 // Lo que el lector eligió en el panel: qué series ve y cuántos periodos
+// g.inicio (opcional) = posiciones de las series que se ven al abrir, ej. [0]
 function estadoInicial(g) {
-  return { sel: g.series.map((_, i) => g.selector === "uno" ? i === 0 : true), n: 0, tab: "graf" };
+  const ini = Array.isArray(g.inicio) && g.inicio.length ? g.inicio : null;
+  return { sel: g.series.map((_, i) => ini ? ini.includes(i) : g.selector === "uno" ? i === 0 : true), n: 0, tab: "graf" };
 }
 // El gráfico recortado según el panel. Cada serie conserva su color.
 function vistaDe(g, est) {
