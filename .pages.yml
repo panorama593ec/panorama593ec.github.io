@@ -54,6 +54,88 @@ content:
         label: 'Texto · línea en blanco = párrafo · ### = subtítulo · - = viñeta · 1. = lista numerada · **palabra** = negrita'
         type: text
         required: true
+      # Fotos y gráficos ENTRE PÁRRAFOS. Se crean mejor en panorama593.com/redactar
+      # (allí se arrastran y se ve cómo quedan). Están aquí para que el panel
+      # no los borre al guardar una noticia que los tiene.
+      # En el texto, una línea [[imagen 1]] o [[grafico 1]] los pone en ese lugar.
+      - name: imagenes
+        label: "Fotos entre párrafos (en el texto: [[imagen 1]], [[imagen 2]]...)"
+        type: object
+        list: true
+        fields:
+          - name: src
+            label: Foto
+            type: image
+          - name: alt
+            label: Texto alternativo (qué se ve en la foto)
+            type: string
+          - name: pie
+            label: Pie de foto (opcional)
+            type: string
+      - name: graficos
+        label: "Gráficos (se editan en panorama593.com/redactar)"
+        type: object
+        list: true
+        fields:
+          - name: tipo
+            label: Tipo
+            type: select
+            options:
+              values: [barras, barrasH, apiladas, lineas, area, combinado, cascada, pastel, dona]
+          - name: titulo
+            label: Título
+            type: string
+          - name: subtitulo
+            label: Subtítulo
+            type: string
+          - name: fuente
+            label: Fuente
+            type: string
+          - name: formato
+            label: Formato
+            type: select
+            options:
+              values: [moneda, porcentaje, numero]
+          - name: decimales
+            label: Decimales
+            type: number
+          - name: unidad
+            label: Unidad
+            type: string
+          - name: total
+            label: Nombre de la barra final (solo cascada)
+            type: string
+          - name: periodo
+            label: Botones de periodo
+            type: boolean
+          - name: selector
+            label: "Selector de series (vacío, varios o uno)"
+            type: string
+          - name: kpis
+            label: Cifras clave
+            type: boolean
+          - name: etiquetas
+            label: Etiquetas (filas)
+            type: string
+            list: true
+          - name: series
+            label: Series
+            type: object
+            list: true
+            fields:
+              - name: nombre
+                label: Nombre
+                type: string
+              - name: color
+                label: Color
+                type: string
+              - name: tipo
+                label: "Dibujar como (barra o linea; solo en combinado)"
+                type: string
+              - name: datos
+                label: Valores
+                type: number
+                list: true
 
   # Cotizaciones destacadas: la cinta de arriba, la tabla de la portada y la
   # primera tabla de Mercados. Agrega o quita acciones con los botones del panel.
