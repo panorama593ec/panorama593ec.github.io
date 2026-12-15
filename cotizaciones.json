@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-14",
   "acciones": [
     {
       "codigo": "SLU",
@@ -18,21 +18,21 @@
     {
       "codigo": "PCD",
       "empresa": "Banco Pichincha",
-      "cierre": 195,
-      "anterior": 190,
+      "cierre": 192,
+      "anterior": 195,
       "monto": 14500
     },
     {
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
-      "cierre": 2.65,
-      "anterior": 2.64,
+      "cierre": 2.64,
+      "anterior": 2.65,
       "monto": 109375.84
     },
     {
       "codigo": "PRE",
       "empresa": "Produbanco",
-      "cierre": 2,
+      "cierre": 2.15,
       "anterior": 2,
       "monto": 13508.87
     },
@@ -46,7 +46,7 @@
     {
       "codigo": "BLD",
       "empresa": "Banco Bolivariano",
-      "cierre": 2.36,
+      "cierre": 2.34,
       "anterior": 2.36,
       "monto": 140376.51
     },
@@ -61,7 +61,7 @@
       "codigo": "AST",
       "empresa": "Banco del Austro",
       "cierre": 0.67,
-      "anterior": 0.66,
+      "anterior": 0.67,
       "monto": 0
     },
     {
