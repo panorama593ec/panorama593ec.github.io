@@ -14,6 +14,7 @@
    REDACCIÓN DE PANORAMA 593 · editor de noticias (página privada)
    PARTE R1 colores · R2 base · R3 lista de noticias · R4 editor por bloques
    R5 vista previa (igual que la web) · R6 ventana del gráfico · R7 celular
+   R6b ventana de la tabla · R6c deshacer/rehacer, exportar y contador
    ===================================================================== */
 
 /* ---------- R1 · Colores (los mismos de la web) ---------- */
@@ -181,6 +182,48 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:14.5px;box-shadow:0 6px 20px rgb(0 0 0/.25)}
 .toast button{min-height:38px;padding:0 12px;border:0;border-radius:3px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
 
+/* ---------- R6b · Ventana para editar una tabla ---------- */
+.dt td.ctl{white-space:nowrap;padding:3px 2px}
+.dt td.ctl .mini{min-width:30px;min-height:32px;padding:0 4px;font-size:14px}
+.dt .mini[aria-pressed=true]{color:var(--warn);border-color:var(--warn)}
+.dt tr.cab input{font-weight:700;background:var(--panel)}
+.dt tr.res input{background:var(--celbg)}
+.dt th.colctl{padding:4px 3px;text-align:left}
+.dt th.colctl select{min-height:32px;padding:2px 4px;font-size:13px;width:auto;min-width:86px}
+.dt th.colctl .mini{min-width:30px;min-height:32px;padding:0 4px}
+.dt input.celda{min-width:120px}
+.dt input.celda.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.bq-tab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.bq-tab b{display:block;font-size:16px}
+.bq-tab span{font-size:14px;color:var(--soft)}
+.bq-tab .mini-t{width:100%;max-height:150px;overflow:hidden;font-size:12.5px;border:1px solid var(--line);border-radius:3px;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.bq-tab .mini-t table{border-collapse:collapse;width:100%}
+.bq-tab .mini-t td{padding:2px 6px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis}
+.bq-tab .mini-t tr:first-child td{font-weight:700}
+.sh label.chk{grid-column:1/-1;min-height:28px;font-size:13px;font-weight:500;gap:6px}
+.sh label.chk input{width:16px;height:16px}
+
+.swatches{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:400}
+.swatches button{width:34px;height:34px;min-width:0;border-radius:50%;border:2px solid var(--bg);outline:1px solid var(--line);background:var(--c);cursor:pointer}
+.swatches button[aria-pressed=true]{outline:3px solid var(--ink)}
+.swatches button.def{background:conic-gradient(var(--cel) 0 50%,var(--bg) 0);font-size:0}
+.swatches input[type=color]{width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer}
+#t-estilos{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+#t-estilos svg{width:56px;height:36px}
+
+/* ---------- R6c · Deshacer/rehacer, exportar y contador ---------- */
+.hist{display:inline-flex;gap:2px}
+.hist .mini{font-size:18px;border-color:var(--line)}
+details.menu{position:relative}
+details.menu summary{list-style:none}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:grid;min-width:260px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
+details.menu>div button{min-height:42px;padding:6px 10px;border:0;border-radius:3px;background:none;text-align:left;font-size:14.5px;cursor:pointer}
+details.menu>div button:hover{background:var(--panel)}
+details.menu>div small{display:block;color:var(--soft);font-size:12.5px}
+.contador{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.contador b{color:var(--ink);font-weight:600}
+
 /* ---------- R7 · Celular y tableta ---------- */
 .solo-movil{display:none}
 @media(max-width:900px){
@@ -208,7 +251,10 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
 <main id="v-lista" class="wrap">
   <div class="lista-cab">
     <h1>Noticias</h1>
-    <button type="button" class="btn" id="b-nueva">+ Nueva noticia</button>
+    <span style="display:flex;flex-wrap:wrap;gap:8px">
+      <label class="btn2" title="Abre un borrador guardado como .json (no publica nada)">Importar borrador<input type="file" accept=".json,application/json" id="b-importar" hidden></label>
+      <button type="button" class="btn" id="b-nueva">+ Nueva noticia</button>
+    </span>
   </div>
   <div class="filtros">
     <input type="search" id="buscar" placeholder="Buscar por titular" aria-label="Buscar por titular">
@@ -224,6 +270,13 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
     <a class="btn2" href="#lista">← Todas las noticias</a>
     <div class="acc">
       <span class="guardado" id="guardado" role="status"></span>
+      <span class="hist"><button type="button" class="mini" id="b-deshacer" aria-label="Deshacer (Ctrl+Z)" title="Deshacer (Ctrl+Z)" disabled>↶</button><button type="button" class="mini" id="b-rehacer" aria-label="Rehacer (Ctrl+Y)" title="Rehacer (Ctrl+Y)" disabled>↷</button></span>
+      <details class="menu" id="m-exportar"><summary class="btn2">Exportar ▾</summary><div>
+        <button type="button" data-exportar="html">HTML limpio (.html)<small>Texto, fotos, tablas y gráficos como imagen</small></button>
+        <button type="button" data-exportar="txt">Texto plano (.txt)<small>Para revisar o pegar en otro lado</small></button>
+        <button type="button" data-exportar="png">Gráficos en PNG<small>Un archivo por gráfico</small></button>
+        <button type="button" data-exportar="json">Copia del borrador (.json)<small>Se vuelve a abrir con "Importar borrador"</small></button>
+      </div></details>
       <button type="button" class="btn2" id="b-descartar">Descartar cambios</button>
       <a class="btn2" id="b-ver" href="../index.html" target="_blank" rel="noopener">Ver en la web</a>
       <button type="button" class="btn" id="b-publicar">Publicar</button>
@@ -254,8 +307,10 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
         <span>Insertar donde está el cursor:</span>
         <button type="button" class="btn2" data-cursor="imagen">+ Imagen</button>
         <button type="button" class="btn2" data-cursor="grafico">+ Gráfico</button>
+        <button type="button" class="btn2" data-cursor="tabla">+ Tabla</button>
       </div>
       <ol class="bloques" id="bloques" aria-label="Bloques de la noticia"></ol>
+      <p class="contador" id="contador" aria-live="polite"></p>
       <p class="nota-c">Arrastra cada bloque por el asa ⋮⋮ para moverlo, o usa ↑ ↓. También puedes soltar fotos desde tu computadora sobre la lista. Formato del texto: línea en blanco = párrafo · ### = subtítulo · - = viñeta · **negrita**.</p>
     </section>
 
@@ -329,12 +384,64 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
         <label class="c">Botones para elegir series
           <select id="g-selector"><option value="">No: se ven todas (la leyenda permite ocultar)</option><option value="varios">Sí: el lector elige cuáles comparar</option><option value="uno">Sí: el lector ve una a la vez</option></select></label>
         <label class="chk"><input type="checkbox" id="g-kpis"> Cifras clave arriba del gráfico (último valor, variación, máximo y mínimo)</label>
+        <label class="c">Escenario o proyección <small>Desde esa fila, las líneas van punteadas sobre una franja de otro color</small>
+          <select id="g-proy"></select></label>
+        <div class="dos">
+          <label class="c">Spread: serie <select id="g-spa"></select></label>
+          <label class="c">menos la serie <select id="g-spb"></select></label>
+        </div>
+        <label class="c">Nombre del spread <small>Opcional. Ej.: "Serie C frente a la TPR"</small><input id="g-spn" type="text"></label>
       </div>
       <p class="nota-c" id="g-inter-no" hidden>Pastel, dona y cascada no usan panel interactivo.</p>
     </div>
     <div class="ge-prev"><h3>Así se verá</h3><div id="g-prev"></div></div>
   </div>
-  <div class="dl-pie"><button type="button" class="btn2" data-cerrar>Cancelar</button><button type="button" class="btn" id="g-guardar">Guardar gráfico</button></div>
+  <div class="dl-pie"><button type="button" class="btn2" id="g-png" style="margin-right:auto">Descargar PNG</button><button type="button" class="btn2" data-cerrar>Cancelar</button><button type="button" class="btn" id="g-guardar">Guardar gráfico</button></div>
+</dialog>
+
+<!-- Ventana: editar una tabla -->
+<dialog class="dl" id="dl-tabla" aria-labelledby="dtb-t">
+  <div class="dl-cab"><h2 id="dtb-t">Editar tabla</h2><button type="button" class="mini" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div class="ge">
+    <div>
+      <h3>Textos</h3>
+      <div class="campos">
+        <label class="c">Título <small>Mejor si dice la conclusión: "PDN es la tercera de su grupo de comparación"</small><input id="t-titulo" type="text"></label>
+        <label class="c">Subtítulo <small>Opcional: unidad o periodo</small><input id="t-subtitulo" type="text"></label>
+        <div class="dos">
+          <label class="c">Fuente <input id="t-fuente" type="text"></label>
+          <label class="c">Nota al pie <small>Opcional</small><input id="t-nota" type="text"></label>
+        </div>
+      </div>
+      <h3>Diseño</h3>
+      <div class="tipos" id="t-estilos" role="radiogroup" aria-label="Estilo de la tabla"></div>
+      <div class="campos" style="margin-top:12px">
+        <div class="c" role="group" aria-labelledby="t-color-l"><span id="t-color-l">Color de acento</span>
+          <div class="swatches" id="t-colores"></div></div>
+        <div class="dos">
+          <label class="c">Tamaño de letra
+            <select id="t-tamano"><option value="compacta">Compacta</option><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
+          <label class="c">Columna destacada <select id="t-columna"></select></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="t-total"> La última fila es un total (negrita y línea arriba)</label>
+        <label class="chk"><input type="checkbox" id="t-signos"> Negativos en rojo y cifras con + en verde</label>
+      </div>
+      <h3>Celdas</h3>
+      <label class="chk"><input type="checkbox" id="t-encabezado"> La primera fila son los títulos de las columnas</label>
+      <label class="chk"><input type="checkbox" id="t-nombres"> La primera columna son nombres de fila (queda fija al deslizar en el celular)</label>
+      <div class="dt-wrap"><table class="dt" id="t-tabla"></table></div>
+      <div class="bar" style="margin-top:8px">
+        <button type="button" class="btn2" id="t-mas-fila">+ Fila</button>
+        <button type="button" class="btn2" id="t-mas-col">+ Columna</button>
+      </div>
+      <p class="nota-c">★ destaca una fila · Enter baja a la casilla de abajo · **texto** pone negrita dentro de una casilla · Puedes pegar celdas de Excel directamente en cualquier casilla.</p>
+      <label class="c" style="margin-top:12px">Pegar desde Excel o escribir con | <small>Una fila por línea. Reemplaza toda la tabla.</small>
+        <textarea id="t-pegar" rows="4" placeholder="Empresa | Ingresos | ROE&#10;Bimbo Ecuador | 94.771.587 | 1,7%"></textarea></label>
+      <div class="bar" style="margin-top:8px"><button type="button" class="btn2" id="t-usar">Usar estos datos</button><span id="t-msg"></span></div>
+    </div>
+    <div class="ge-prev"><h3>Así se verá</h3><div id="t-prev"></div><p class="nota-c">En el celular la tabla se desliza de lado y la primera columna queda fija. Los números se alinean solos a la derecha.</p></div>
+  </div>
+  <div class="dl-pie"><button type="button" class="btn2" data-cerrar>Cancelar</button><button type="button" class="btn" id="t-guardar">Guardar tabla</button></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-b">Deshacer</button></div>
@@ -345,7 +452,7 @@ dialog.dl::backdrop{background:rgb(0 0 0/.55)}
 /* =====================================================================
    PARTE R8 · DATOS: noticias.json (en GitHub) + borradores en este navegador
    ===================================================================== */
-const { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, leerNum, MARCA } = G593;
+const { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, leerNum, MARCA, leerFilas, escribirFilas, alineaciones } = G593;
 const SECCIONES = ["Mercados", "Economía", "Empresas", "Banca", "Finanzas personales", "Internacional", "Opinión"];
 const CLAVE = "p593-borradores";         // borradores sin publicar (solo en este navegador)
 const CLAVE_LLAVE = "p593-github";        // la llave de GitHub (solo en este navegador)
@@ -502,11 +609,11 @@ function dibujarLista() {
   const lista = todas().filter(x => (!q || sinTildes(x.nota.titulo).includes(q)) && (!sec || x.nota.seccion === sec));
   $("conteo").textContent = `${lista.length} ${lista.length === 1 ? "noticia" : "noticias"}`;
   $("notas").innerHTML = lista.map(({ clave, nota, cambiada, nueva }) => {
-    const nf = (nota.imagenes || []).length + (nota.imagen ? 1 : 0), ng = (nota.graficos || []).length;
+    const nf = (nota.imagenes || []).length + (nota.imagen ? 1 : 0), ng = (nota.graficos || []).length, nt = (nota.tablas || []).length;
     return `<li><a href="#editar-${clave}">
       <span class="meta">${esc(nota.fecha || "")}</span>
       <span><span class="sec">${esc(nota.seccion)}</span><h3>${esc(nota.titulo || "Sin titular")}${nueva ? `<span class="tag cambio">Nueva</span>` : cambiada ? `<span class="tag cambio">Con cambios</span>` : ""}</h3></span>
-      <span class="meta">${nf ? `${nf} ${nf === 1 ? "foto" : "fotos"}` : ""}${nf && ng ? " · " : ""}${ng ? `${ng} ${ng === 1 ? "gráfico" : "gráficos"}` : ""}</span>
+      <span class="meta">${[nf && `${nf} ${nf === 1 ? "foto" : "fotos"}`, ng && `${ng} ${ng === 1 ? "gráfico" : "gráficos"}`, nt && `${nt} ${nt === 1 ? "tabla" : "tablas"}`].filter(Boolean).join(" · ")}</span>
     </a></li>`;
   }).join("") || `<li class="nota-c" style="padding:14px 4px">No hay noticias con ese filtro.</li>`;
 }
@@ -535,6 +642,7 @@ function aBloques(nota) {
     soltar();
     const n = +m[2] - 1;
     if (/^imagen$/i.test(m[1])) { if (nota.imagenes?.[n]) bloques.push({ id: nuevoId(), tipo: "imagen", ...structuredClone(nota.imagenes[n]) }); }
+    else if (/^tabla$/i.test(m[1])) { if (nota.tablas?.[n]) bloques.push({ id: nuevoId(), tipo: "tabla", t: structuredClone(nota.tablas[n]) }); }
     else if (nota.graficos?.[n]) bloques.push({ id: nuevoId(), tipo: "grafico", g: structuredClone(nota.graficos[n]) });
   }
   soltar();
@@ -543,16 +651,18 @@ function aBloques(nota) {
 }
 // Bloques → noticia (lo que va a noticias.json)
 function aNota(e) {
-  const imagenes = [], graficos = [], partes = [];
+  const imagenes = [], graficos = [], tablas = [], partes = [];
   for (const b of e.bloques) {
     if (b.tipo === "texto") { if (b.texto.trim()) partes.push(b.texto.trim()); }
     else if (b.tipo === "imagen") { if (b.src) { imagenes.push({ src: b.src, alt: b.alt || "", pie: b.pie || "" }); partes.push(`[[imagen ${imagenes.length}]]`); } }
+    else if (b.tipo === "tabla") { if (b.t.filas?.trim()) { tablas.push(b.t); partes.push(`[[tabla ${tablas.length}]]`); } }
     else { graficos.push(b.g); partes.push(`[[grafico ${graficos.length}]]`); }
   }
   const { bloques, ...campos } = e;
   const nota = { ...campos, texto: partes.join("\n\n") };
   if (imagenes.length) nota.imagenes = imagenes; else delete nota.imagenes;
   if (graficos.length) nota.graficos = graficos; else delete nota.graficos;
+  if (tablas.length) nota.tablas = tablas; else delete nota.tablas;
   return nota;
 }
 
@@ -560,7 +670,7 @@ function abrirNoticia(clave) {
   const item = todas().find(x => x.clave === clave);
   if (!item) { location.hash = "lista"; return; }
   claveActual = clave;
-  const { texto, imagenes, graficos, ...campos } = structuredClone(item.nota);
+  const { texto, imagenes, graficos, tablas, ...campos } = structuredClone(item.nota);
   est = { ...campos, bloques: aBloques(item.nota) };
   $("f-seccion").value = est.seccion || "Economía"; $("f-autor").value = est.autor || ""; $("f-fecha").value = est.fecha || hoy();
   $("f-titulo").value = est.titulo || ""; $("f-entradilla").value = est.entradilla || ""; $("f-principal").checked = !!est.principal;
@@ -569,8 +679,10 @@ function abrirNoticia(clave) {
   $("b-ver").hidden = !!item.nueva;
   $("b-descartar").hidden = !item.nueva && !item.cambiada;
   dibujarPortada(); dibujarBloques();
+  iniciarHistorial();
 }
 function cambio() {
+  if (!restaurando) anotarHistorial();
   const nota = aNota(est);
   if (claveActual.startsWith("x")) R.nuevas[claveActual] = nota; else R.cambios[claveActual] = nota;   // borrador
   $("b-descartar").hidden = false;
@@ -580,7 +692,7 @@ function cambio() {
 // Campos de arriba
 $("f-seccion").innerHTML = SECCIONES.map(s => `<option>${esc(s)}</option>`).join("");
 const CAMPOS = { seccion: "f-seccion", autor: "f-autor", fecha: "f-fecha", titulo: "f-titulo", entradilla: "f-entradilla" };
-for (const [k, id] of Object.entries(CAMPOS)) $(id).addEventListener("input", e => { est[k] = e.target.value; cambio(); });
+for (const [k, id] of Object.entries(CAMPOS)) $(id).addEventListener("input", e => { est[k] = e.target.value; escribiendo = true; cambio(); });
 $("f-principal").addEventListener("change", e => { est.principal = e.target.checked; cambio(); });
 
 // Foto de portada (campo "imagen" de siempre)
@@ -601,9 +713,9 @@ $("portada-cuerpo").addEventListener("click", e => { if (e.target.id === "p-quit
 const lista = $("bloques");
 const etiquetaBloque = (b, i) => {
   const n = est.bloques.slice(0, i + 1).filter(x => x.tipo === b.tipo).length;
-  return b.tipo === "texto" ? "Texto" : b.tipo === "imagen" ? `Imagen ${n}` : `Gráfico ${n} · ${TIPOS[b.g.tipo].nombre}`;
+  return b.tipo === "texto" ? "Texto" : b.tipo === "imagen" ? `Imagen ${n}` : b.tipo === "tabla" ? `Tabla ${n}` : `Gráfico ${n} · ${TIPOS[b.g.tipo].nombre}`;
 };
-const insertador = pos => `<li class="ins" data-pos="${pos}"><button type="button" data-ins="texto">+ Texto</button><button type="button" data-ins="imagen">+ Imagen</button><button type="button" data-ins="grafico">+ Gráfico</button></li>`;
+const insertador = pos => `<li class="ins" data-pos="${pos}"><button type="button" data-ins="texto">+ Texto</button><button type="button" data-ins="imagen">+ Imagen</button><button type="button" data-ins="grafico">+ Gráfico</button><button type="button" data-ins="tabla">+ Tabla</button></li>`;
 function cuerpoBloque(b) {
   if (b.tipo === "texto") return `<textarea data-campo="texto" aria-label="Texto" rows="4" placeholder="Escribe aquí…">${esc(b.texto)}</textarea>`;
   if (b.tipo === "imagen") {
@@ -616,9 +728,15 @@ function cuerpoBloque(b) {
         <div class="bar" style="margin:0;padding:6px 8px"><label class="btn2">Reemplazar<input type="file" accept="image/*" data-archivo hidden></label>${b.kb ? `<span class="peso">${b.kb} KB</span>` : ""}</div>
       </div></div>`;
   }
-  const g = b.g, extras = [g.periodo && "periodo", g.selector && "selector", g.kpis && "cifras"].filter(Boolean);
+  if (b.tipo === "tabla") {
+    const c = leerFilas(b.t.filas);
+    return `<div class="bq-tab"><div><b>${esc(b.t.titulo || "Tabla sin título")}</b><span>${c.length} ${c.length === 1 ? "fila" : "filas"} × ${c[0]?.length || 0} columnas</span>${b.t.fuente ? "" : ` <span class="falta">sin fuente</span>`}</div>
+      <span><button type="button" class="btn2" data-editar>Editar tabla</button> <button type="button" class="mini" data-duplicar title="Duplicar" aria-label="Duplicar tabla">⧉</button></span>
+      <div class="mini-t" aria-hidden="true"><table>${c.slice(0, 6).map(f => `<tr>${f.slice(0, 6).map(x => `<td>${esc(x.replace(/\*\*/g, ""))}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
+  }
+  const g = b.g, extras = [g.periodo && "periodo", g.selector && "selector", g.kpis && "cifras", g.proyeccion && "escenario", Array.isArray(g.spread) && "spread"].filter(Boolean);
   return `<div class="bq-graf"><div><b>${esc(g.titulo || "Sin título")}</b><span>${g.etiquetas.length} filas · ${g.series.length} ${g.series.length === 1 ? "serie" : "series"}${extras.length && admitePanel(g) ? " · panel: " + extras.join(", ") : ""}</span>${g.fuente ? "" : ` <span class="falta">sin fuente</span>`}</div>
-    <span><button type="button" class="btn2" data-editar>Editar gráfico</button> <button type="button" class="mini" data-duplicar title="Duplicar" aria-label="Duplicar gráfico">⧉</button></span></div>`;
+    <span><button type="button" class="btn2" data-editar>Editar gráfico</button> <button type="button" class="mini" data-png title="Descargar PNG" aria-label="Descargar el gráfico como PNG">PNG</button> <button type="button" class="mini" data-duplicar title="Duplicar" aria-label="Duplicar gráfico">⧉</button></span></div>`;
 }
 function dibujarBloques() {
   lista.innerHTML = insertador(0) + est.bloques.map((b, i) => `<li class="bq" data-id="${b.id}">
@@ -630,6 +748,7 @@ function dibujarBloques() {
       <div class="bq-cuerpo">${cuerpoBloque(b)}</div></li>` + insertador(i + 1)).join("");
   lista.querySelectorAll("textarea").forEach(autoAlto);
   actualizarVista();
+  botonesHistorial();
 }
 function autoAlto(ta) { ta.style.height = "auto"; ta.style.height = Math.max(100, ta.scrollHeight + 4) + "px"; }
 
@@ -660,21 +779,31 @@ function actualizarVista() {
     ${n.entradilla ? `<p class="nd">${esc(n.entradilla)}</p>` : ""}
     <p class="by">Por ${esc(n.autor || "Redacción")} · ${esc(fechaLarga(n.fecha))}</p>
     ${n.imagen ? `<figure class="fig-nota"><img src="${esc(rutaImg(n.imagen))}" alt="${esc(n.pie || n.titulo)}">${n.pie ? `<figcaption>${esc(n.pie)}</figcaption>` : ""}</figure>` : ""}
-    <div class="nb">${G593.cuerpoHtml(n.texto, (n.imagenes || []).map(im => ({ ...im, src: rutaImg(im.src) })), n.graficos, textoAHtml)}</div>`;
+    <div class="nb">${G593.cuerpoHtml(n.texto, (n.imagenes || []).map(im => ({ ...im, src: rutaImg(im.src) })), n.graficos, textoAHtml, n.tablas)}</div>`;
   G593.montar(v, n.graficos || []);
   $("b-ver").href = "../#nota-" + slug(n.titulo || "");
   // Revisión antes de publicar
-  const r = [], fotos = est.bloques.filter(b => b.tipo === "imagen"), grafs = est.bloques.filter(b => b.tipo === "grafico");
+  const r = [], fotos = est.bloques.filter(b => b.tipo === "imagen"), grafs = est.bloques.filter(b => b.tipo === "grafico"), tabs = est.bloques.filter(b => b.tipo === "tabla");
+  const cont = contar();
+  $("contador").innerHTML = `<span><b>${cont.palabras.toLocaleString("es-EC")}</b> palabras</span><span><b>${cont.minutos}</b> min de lectura</span><span>${cont.parrafos} párrafos · ${cont.subtitulos} subtítulos</span><span>Titular: ${(est.titulo || "").length} caracteres</span>`;
   r.push(est.titulo?.trim() ? ["ok", "Tiene titular"] : ["aviso", "Falta el titular"]);
   r.push(est.entradilla?.trim() ? ["ok", "Tiene entradilla"] : ["aviso", "Falta la entradilla"]);
-  r.push(["ok", `${fotos.filter(b => b.src).length} ${fotos.length === 1 ? "foto" : "fotos"} y ${grafs.length} ${grafs.length === 1 ? "gráfico" : "gráficos"} entre párrafos (son opcionales)`]);
+  r.push(["ok", `${fotos.filter(b => b.src).length} ${fotos.length === 1 ? "foto" : "fotos"}, ${grafs.length} ${grafs.length === 1 ? "gráfico" : "gráficos"} y ${tabs.length} ${tabs.length === 1 ? "tabla" : "tablas"} entre párrafos (son opcionales)`]);
+  r.push(["ok", `${cont.palabras.toLocaleString("es-EC")} palabras · ${cont.minutos} min de lectura`]);
+  if ((est.titulo || "").length > 100) r.push(["aviso", `El titular es largo (${est.titulo.length} caracteres); en la portada se ve mejor con menos de 100`]);
+  if (est.bloques.some(b => b.tipo === "texto" && /\[(FOTO|TABLA|GR[ÁA]FICO|IMAGEN)\b/i.test(b.texto))) r.push(["aviso", "Quedan notas entre corchetes ([FOTO…], [TABLA…], [GRÁFICO…]) en el texto: bórralas antes de publicar"]);
+  tabs.forEach((b, i) => {
+    if (!b.t.fuente?.trim()) r.push(["aviso", `La tabla ${i + 1} no indica la fuente`]);
+    if (!b.t.titulo?.trim()) r.push(["aviso", `La tabla ${i + 1} no tiene título`]);
+    if (!b.t.filas?.trim()) r.push(["aviso", `La tabla ${i + 1} está vacía (no se publicará)`]);
+  });
   fotos.forEach((b, i) => {
     if (!b.src) r.push(["aviso", `La imagen ${i + 1} está vacía (no se publicará)`]);
     else if (!b.alt?.trim()) r.push(["aviso", `La imagen ${i + 1} no tiene texto alternativo`]);
   });
   grafs.forEach((b, i) => {
     if (!b.g.fuente?.trim()) r.push(["aviso", `El gráfico ${i + 1} no indica la fuente`]);
-    if (b.g.series.some(s => s.datos.slice(0, b.g.etiquetas.length).some(v => v == null))) r.push(["aviso", `El gráfico ${i + 1} tiene casillas vacías`]);
+    if (b.g.series.some(s => s.datos.slice(0, b.g.etiquetas.length).some(v => v == null))) r.push(["aviso", `El gráfico ${i + 1} tiene casillas vacías (se verán como huecos; revisa que sea a propósito)`]);
   });
   $("revision").innerHTML = `<h3>Revisión antes de publicar</h3><ul>${r.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("")}</ul>`;
 }
@@ -685,7 +814,8 @@ function nuevoGrafico() {
     periodo: false, selector: "", kpis: false, etiquetas: ["Ene", "Feb", "Mar", "Abr"], series: [{ nombre: "2026", color: "#1478b8", datos: [905.2, 860.7, 1011.4, 978.5] }] };
 }
 function insertar(tipo, pos) {
-  const b = tipo === "texto" ? { id: nuevoId(), tipo, texto: "" } : tipo === "imagen" ? { id: nuevoId(), tipo, src: "", alt: "", pie: "" } : { id: nuevoId(), tipo, g: nuevoGrafico() };
+  const b = tipo === "texto" ? { id: nuevoId(), tipo, texto: "" } : tipo === "imagen" ? { id: nuevoId(), tipo, src: "", alt: "", pie: "" }
+    : tipo === "tabla" ? { id: nuevoId(), tipo, t: nuevaTabla() } : { id: nuevoId(), tipo, g: nuevoGrafico() };
   est.bloques.splice(pos, 0, b);
   dibujarBloques(); cambio();
   const li = lista.querySelector(`[data-id="${b.id}"]`);
@@ -693,6 +823,11 @@ function insertar(tipo, pos) {
   if (tipo === "texto") li?.querySelector("textarea")?.focus();
   if (tipo === "imagen") li?.querySelector("[data-archivo]")?.click();
   if (tipo === "grafico") abrirEditorGrafico(b.id);
+  if (tipo === "tabla") abrirEditorTabla(b.id);
+}
+function nuevaTabla() {
+  return { titulo: "", subtitulo: "", fuente: "", nota: "", encabezado: true, nombres: true, alinear: "", resaltar: "",
+    filas: "Concepto | 2024 | 2025\nFila 1 |  | \nFila 2 |  | " };
 }
 // "Insertar donde está el cursor": parte el texto en dos y pone el elemento en medio
 let ultimoCursor = null;
@@ -735,14 +870,15 @@ lista.addEventListener("click", e => {
     est.bloques.splice(i, 1);
     dibujarBloques(); cambio();
     deshacer = () => { est.bloques.splice(i, 0, b); dibujarBloques(); cambio(); };
-    avisar(`${b.tipo === "texto" ? "Texto eliminado" : b.tipo === "imagen" ? "Imagen eliminada" : "Gráfico eliminado"}.`, true);
-  } else if (e.target.closest("[data-editar]")) abrirEditorGrafico(b.id);
-  else if (e.target.closest("[data-duplicar]")) { est.bloques.splice(i + 1, 0, { id: nuevoId(), tipo: "grafico", g: structuredClone(b.g) }); dibujarBloques(); cambio(); }
+    avisar(`${b.tipo === "texto" ? "Texto eliminado" : b.tipo === "imagen" ? "Imagen eliminada" : b.tipo === "tabla" ? "Tabla eliminada" : "Gráfico eliminado"}.`, true);
+  } else if (e.target.closest("[data-editar]")) { if (b.tipo === "tabla") abrirEditorTabla(b.id); else abrirEditorGrafico(b.id); }
+  else if (e.target.closest("[data-png]")) descargarPng(b.g);
+  else if (e.target.closest("[data-duplicar]")) { est.bloques.splice(i + 1, 0, { ...structuredClone(b), id: nuevoId() }); dibujarBloques(); cambio(); }
 });
 lista.addEventListener("input", e => {
   const campo = e.target.dataset.campo; if (!campo) return;
   const b = est.bloques.find(x => x.id === e.target.closest(".bq").dataset.id);
-  b[campo] = e.target.value;
+  b[campo] = e.target.value; escribiendo = true;
   if (e.target.matches("textarea")) autoAlto(e.target);
   if (campo === "alt") e.target.closest(".campos").querySelector(".falta").hidden = !!e.target.value.trim();
   cambio();
@@ -841,8 +977,20 @@ function abrirEditorGrafico(id) {
   $("g-formato").value = edG.formato || "numero"; $("g-decimales").value = String(edG.decimales ?? 1); $("g-unidad").value = edG.unidad || "";
   $("g-periodo").checked = !!edG.periodo; $("g-selector").value = edG.selector || ""; $("g-kpis").checked = !!edG.kpis;
   document.querySelector(`input[name=g-tipo][value=${edG.tipo}]`).checked = true;
-  $("g-pegar").value = ""; $("g-pegado-msg").textContent = "";
+  $("g-pegar").value = ""; $("g-pegado-msg").textContent = ""; $("g-spn").value = edG.spreadNombre || "";
   dibujarTabla(); $("dl-graf").showModal(); prevGrafico();
+}
+// Escenario y spread: las listas dependen de las filas y series actuales
+function dibujarExtras() {
+  const opc = (v, t, sel) => `<option value="${esc(v)}"${sel ? " selected" : ""}>${esc(t)}</option>`;
+  $("g-proy").innerHTML = opc("", "Sin escenario", !edG.proyeccion) + edG.etiquetas.map(e => opc(e, `Desde ${e}`, e === edG.proyeccion)).join("");
+  const sp = Array.isArray(edG.spread) ? edG.spread : [];
+  $("g-spa").innerHTML = opc("", "Sin spread", sp[0] == null) + edG.series.map((s, j) => opc(j, s.nombre, +sp[0] === j && sp[0] != null)).join("");
+  $("g-spb").innerHTML = opc("", "—", sp[1] == null) + edG.series.map((s, j) => opc(j, s.nombre, +sp[1] === j && sp[1] != null)).join("");
+}
+function leerSpread() {
+  const a = $("g-spa").value, b = $("g-spb").value;
+  if (a !== "" && b !== "" && a !== b) edG.spread = [+a, +b]; else delete edG.spread;
 }
 function dibujarTabla() {
   const una = TIPOS[edG.tipo].una, series = una ? edG.series.slice(0, 1) : edG.series;
@@ -851,11 +999,13 @@ function dibujarTabla() {
       <input value="${esc(s.nombre)}" data-sn="${j}" aria-label="Nombre de la serie ${j + 1}" type="text">
       ${!una && series.length > 1 ? `<button type="button" class="mini" data-quitar-serie="${j}" aria-label="Quitar serie">✕</button>` : "<span></span>"}
       ${edG.tipo === "combinado" ? `<select data-st="${j}" aria-label="Dibujar como"><option value="barra"${s.tipo !== "linea" ? " selected" : ""}>Barras</option><option value="linea"${s.tipo === "linea" ? " selected" : ""}>Línea</option></select>` : ""}
+      ${!una ? `<label class="chk"><input type="checkbox" data-sd="${j}"${s.discontinua ? " checked" : ""}> Punteada</label>` : ""}
     </div></th>`).join("")}<th></th></tr></thead><tbody>`
     + edG.etiquetas.map((e, i) => `<tr><td><input value="${esc(e)}" data-et="${i}" aria-label="Etiqueta fila ${i + 1}" type="text"></td>${series.map((s, j) =>
       `<td><input class="v" value="${esc(enCasilla(s.datos[i]))}" data-v="${i},${j}" inputmode="decimal" aria-label="${esc(e)}, ${esc(s.nombre)}" type="text"></td>`).join("")}
       <td><button type="button" class="mini" data-quitar-fila="${i}" aria-label="Quitar fila" ${edG.etiquetas.length < 2 ? "disabled" : ""}>✕</button></td></tr>`).join("") + `</tbody>`;
   $("g-mas-serie").hidden = una || edG.series.length >= MAX_SERIES;
+  dibujarExtras();
   $("g-inter").hidden = una; $("g-inter-no").hidden = !una;
   $("g-ayuda").textContent = una
     ? (edG.tipo === "cascada" ? "Cascada: la primera fila es el valor inicial; las demás, lo que sube (positivo) o baja (negativo). El total se calcula solo." : "Pastel y dona usan una sola serie: cada fila es una porción.")
@@ -867,6 +1017,11 @@ function cambioG() { clearTimeout(prevT); prevT = setTimeout(prevGrafico, 200); 
 const CAMPOS_G = { "g-titulo": "titulo", "g-subtitulo": "subtitulo", "g-fuente": "fuente", "g-formato": "formato", "g-decimales": "decimales", "g-unidad": "unidad", "g-selector": "selector" };
 for (const [id, k] of Object.entries(CAMPOS_G)) $(id).addEventListener("input", e => { edG[k] = k === "decimales" ? +e.target.value : e.target.value; cambioG(); });
 $("g-periodo").addEventListener("change", e => { edG.periodo = e.target.checked; cambioG(); });
+$("g-proy").addEventListener("change", e => { if (e.target.value) edG.proyeccion = e.target.value; else delete edG.proyeccion; cambioG(); });
+$("g-spa").addEventListener("change", () => { leerSpread(); cambioG(); });
+$("g-spb").addEventListener("change", () => { leerSpread(); cambioG(); });
+$("g-spn").addEventListener("input", e => { if (e.target.value.trim()) edG.spreadNombre = e.target.value; else delete edG.spreadNombre; cambioG(); });
+$("g-png").addEventListener("click", () => descargarPng(edG));
 $("g-kpis").addEventListener("change", e => { edG.kpis = e.target.checked; cambioG(); });
 $("g-tipos").addEventListener("change", e => {
   edG.tipo = e.target.value;
@@ -875,10 +1030,11 @@ $("g-tipos").addEventListener("change", e => {
 });
 $("g-tabla").addEventListener("input", e => {
   const d = e.target.dataset;
-  if (d.et != null) edG.etiquetas[+d.et] = e.target.value;
+  if (d.et != null) { if (edG.proyeccion === edG.etiquetas[+d.et]) edG.proyeccion = e.target.value; edG.etiquetas[+d.et] = e.target.value; }
   else if (d.sn != null) edG.series[+d.sn].nombre = e.target.value;
   else if (d.sc != null) edG.series[+d.sc].color = e.target.value;
   else if (d.st != null) edG.series[+d.st].tipo = e.target.value;
+  else if (d.sd != null) { if (e.target.checked) edG.series[+d.sd].discontinua = true; else delete edG.series[+d.sd].discontinua; }
   else if (d.v != null) {
     const [i, j] = d.v.split(",").map(Number), n = leerNum(e.target.value);
     e.target.classList.toggle("mal", e.target.value.trim() !== "" && n == null);
@@ -889,7 +1045,10 @@ $("g-tabla").addEventListener("input", e => {
 $("g-tabla").addEventListener("click", e => {
   const qf = e.target.closest("[data-quitar-fila]"), qs = e.target.closest("[data-quitar-serie]");
   if (qf) { const i = +qf.dataset.quitarFila; edG.etiquetas.splice(i, 1); edG.series.forEach(s => s.datos.splice(i, 1)); }
-  else if (qs) edG.series.splice(+qs.dataset.quitarSerie, 1);
+  else if (qs) {
+    const j = +qs.dataset.quitarSerie; edG.series.splice(j, 1);
+    if (Array.isArray(edG.spread)) { if (edG.spread.includes(j)) delete edG.spread; else edG.spread = edG.spread.map(x => x > j ? x - 1 : x); }
+  }
   else return;
   dibujarTabla(); cambioG();
 });
@@ -922,6 +1081,7 @@ function usarTabla(texto) {
   const t = leerTabla(texto);
   if (!t) { $("g-pegado-msg").textContent = "No encontré datos. Copia al menos dos columnas."; return; }
   edG.etiquetas = t.etiquetas; edG.series = t.series;
+  if (Array.isArray(edG.spread) && edG.spread.some(x => x >= t.series.length)) delete edG.spread;
   $("g-pegado-msg").textContent = `Listo: ${t.etiquetas.length} filas y ${t.series.length} ${t.series.length === 1 ? "serie" : "series"}` + (t.malas ? ` · ${t.malas} casillas no se entendieron` : "");
   dibujarTabla(); prevGrafico();
 }
@@ -930,6 +1090,350 @@ $("g-tabla").addEventListener("paste", e => { const t = e.clipboardData?.getData
 $("g-guardar").addEventListener("click", () => { est.bloques.find(x => x.id === edId).g = edG; $("dl-graf").close(); dibujarBloques(); cambio(); });
 document.querySelectorAll("[data-cerrar]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 $("dl-graf").addEventListener("close", () => G593.destruir($("g-prev")));
+
+/* =====================================================================
+   PARTE R13 · VENTANA PARA EDITAR UNA TABLA
+   La tabla se guarda como texto: una fila por línea, columnas separadas con |
+   (así también se puede corregir desde el panel de Pages CMS).
+   ===================================================================== */
+let edT = null, edTId = null, prevTT;
+function abrirEditorTabla(id) {
+  edTId = id;
+  const t = structuredClone(est.bloques.find(b => b.id === id).t);
+  const celdas = leerFilas(t.filas), res = new Set(String(t.resaltar || "").split(",").map(x => parseInt(x, 10)));
+  const desfase = t.encabezado === false ? 1 : 0;      // "resaltar" cuenta solo filas del cuerpo, desde 1
+  edT = { ...t, al: String(t.alinear || "").split(",").map(x => x.trim()),
+    filas: (celdas.length ? celdas : [["", ""]]).map((c, i) => ({ c, res: res.has(i + desfase) && (i > 0 || desfase === 1) })) };
+  $("t-titulo").value = t.titulo || ""; $("t-subtitulo").value = t.subtitulo || ""; $("t-fuente").value = t.fuente || ""; $("t-nota").value = t.nota || "";
+  $("t-encabezado").checked = t.encabezado !== false; $("t-nombres").checked = t.nombres !== false;
+  edT.estilo ||= "clasica"; edT.tamano ||= "normal";
+  document.querySelector(`input[name=t-estilo][value=${edT.estilo}]`).checked = true;
+  $("t-tamano").value = edT.tamano; $("t-total").checked = !!edT.total; $("t-signos").checked = !!edT.signos;
+  dibujarColores();
+  $("t-pegar").value = ""; $("t-msg").textContent = "";
+  dibujarCeldas(); $("dl-tabla").showModal(); prevTabla();
+}
+// Del editor a lo que se guarda en la noticia
+function tablaFinal() {
+  const cab = edT.encabezado !== false, nCol = edT.filas[0]?.c.length || 0;
+  const al = Array.from({ length: nCol }, (_, j) => edT.al[j] || "");
+  const res = edT.filas.map((f, i) => f.res && (!cab || i > 0) ? (cab ? i : i + 1) : 0).filter(Boolean);
+  const t = { titulo: edT.titulo || "", subtitulo: edT.subtitulo || "", fuente: edT.fuente || "", nota: edT.nota || "",
+    filas: escribirFilas(edT.filas.map(f => f.c)), alinear: al.some(Boolean) ? al.join(",") : "", resaltar: res.join(",") };
+  if (!cab) t.encabezado = false;
+  if (edT.nombres === false) t.nombres = false;
+  if (edT.estilo && edT.estilo !== "clasica") t.estilo = edT.estilo;
+  if (edT.color) t.color = edT.color;
+  if (edT.tamano && edT.tamano !== "normal") t.tamano = edT.tamano;
+  if (edT.total) t.total = true;
+  if (edT.signos) t.signos = true;
+  if (+edT.columna > 0 && +edT.columna <= nCol) t.columna = +edT.columna;
+  return t;
+}
+function dibujarCeldas() {
+  const cab = edT.encabezado !== false, nCol = edT.filas[0]?.c.length || 0;
+  $("t-columna").innerHTML = `<option value="">Ninguna</option>` + Array.from({ length: nCol }, (_, j) =>
+    `<option value="${j + 1}"${+edT.columna === j + 1 ? " selected" : ""}>${esc((cab && edT.filas[0].c[j]) || `Columna ${j + 1}`)}</option>`).join("");
+  const auto = alineaciones(tablaFinal(), edT.filas.map(f => f.c));
+  const opc = (j, v, t) => `<option value="${v}"${(edT.al[j] || "") === v ? " selected" : ""}>${t}</option>`;
+  $("t-tabla").innerHTML = `<thead><tr><th></th>${Array.from({ length: nCol }, (_, j) => `<th class="colctl"><select data-al="${j}" aria-label="Alineación de la columna ${j + 1}">
+      ${opc(j, "", "Auto")}${opc(j, "izq", "Izquierda")}${opc(j, "centro", "Centro")}${opc(j, "der", "Derecha")}</select>
+      <button type="button" class="mini" data-qcol="${j}" aria-label="Quitar columna ${j + 1}" ${nCol < 2 ? "disabled" : ""}>✕</button></th>`).join("")}</tr></thead><tbody>`
+    + edT.filas.map((f, i) => {
+      const esCab = cab && i === 0;
+      return `<tr class="${esCab ? "cab" : ""}${f.res ? " res" : ""}"><td class="ctl">
+        <button type="button" class="mini" data-res="${i}" aria-pressed="${!!f.res}" aria-label="Destacar fila ${i + 1}" ${esCab ? "disabled" : ""}>★</button>
+        <button type="button" class="mini" data-mfila="${i},-1" aria-label="Subir fila" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" class="mini" data-mfila="${i},1" aria-label="Bajar fila" ${i === edT.filas.length - 1 ? "disabled" : ""}>↓</button>
+        <button type="button" class="mini" data-qfila="${i}" aria-label="Quitar fila" ${edT.filas.length < 2 ? "disabled" : ""}>✕</button></td>`
+        + f.c.map((c, j) => `<td><input type="text" class="celda${!esCab && auto[j] === "der" ? " num" : ""}" value="${esc(c)}" data-c="${i},${j}" aria-label="Fila ${i + 1}, columna ${j + 1}"></td>`).join("") + `</tr>`;
+    }).join("") + `</tbody>`;
+}
+function prevTabla() { $("t-prev").innerHTML = G593.htmlTabla(tablaFinal(), 0); G593.montar($("t-prev"), []); }
+function cambioT() { clearTimeout(prevTT); prevTT = setTimeout(prevTabla, 150); }
+// Texto pegado (Excel = tabuladores; si no, | o ;) → filas de celdas
+function partirPegado(txt) {
+  const lineas = String(txt).replace(/\r/g, "").split("\n");
+  while (lineas.length && !lineas.at(-1).trim()) lineas.pop();
+  const sep = txt.includes("\t") ? "\t" : txt.includes("|") ? "|" : txt.includes(";") ? ";" : null;
+  return lineas.map(l => (sep ? l.split(sep) : [l]).map(c => c.trim().replace(/^"|"$/g, "")));
+}
+function igualarAncho() {
+  const n = Math.max(1, ...edT.filas.map(f => f.c.length));
+  edT.filas.forEach(f => { while (f.c.length < n) f.c.push(""); });
+}
+const CAMPOS_T = { "t-titulo": "titulo", "t-subtitulo": "subtitulo", "t-fuente": "fuente", "t-nota": "nota" };
+for (const [id, k] of Object.entries(CAMPOS_T)) $(id).addEventListener("input", e => { edT[k] = e.target.value; cambioT(); });
+$("t-encabezado").addEventListener("change", e => { edT.encabezado = e.target.checked; if (edT.encabezado) edT.filas[0].res = false; dibujarCeldas(); cambioT(); });
+$("t-nombres").addEventListener("change", e => { edT.nombres = e.target.checked; cambioT(); });
+// --- Diseño de la tabla ---
+const ICONOS_TABLA = {
+  clasica: '<rect x="2" y="3" width="52" height="2"/><rect x="2" y="10" width="52" height="1" opacity=".5"/><rect x="2" y="18" width="52" height="1" opacity=".3"/><rect x="2" y="26" width="52" height="1" opacity=".3"/><rect x="2" y="33" width="52" height="1" opacity=".3"/>',
+  rayas: '<rect x="2" y="9" width="52" height="2"/><rect x="2" y="13" width="52" height="7" opacity=".18"/><rect x="2" y="27" width="52" height="7" opacity=".18"/>',
+  bordes: '<rect x="2.5" y="2.5" width="51" height="31" fill="none" stroke="currentColor"/><path d="M2 11H54M2 19H54M2 27H54M19 2V34M37 2V34" stroke="currentColor" fill="none" opacity=".6"/><rect x="3" y="3" width="50" height="8" opacity=".2"/>',
+  color: '<rect x="2" y="2" width="52" height="9" rx="1"/><rect x="2" y="19" width="52" height="7" opacity=".14"/>',
+  minimal: '<rect x="2" y="5" width="14" height="2" opacity=".6"/><rect x="21" y="5" width="14" height="2" opacity=".6"/><rect x="40" y="5" width="14" height="2" opacity=".6"/><rect x="2" y="10" width="52" height="1" opacity=".4"/><rect x="2" y="16" width="20" height="2" opacity=".3"/><rect x="2" y="24" width="20" height="2" opacity=".3"/><rect x="2" y="32" width="20" height="2" opacity=".3"/>'
+};
+const NOMBRES_TABLA = { clasica: "Clásica", rayas: "Rayas", bordes: "Cuadrícula", color: "Encabezado de color", minimal: "Minimalista" };
+$("t-estilos").innerHTML = G593.ESTILOS_TABLA.map(k => `<label><input type="radio" name="t-estilo" value="${k}"><svg viewBox="0 0 56 36" fill="currentColor" aria-hidden="true">${ICONOS_TABLA[k]}</svg>${NOMBRES_TABLA[k]}</label>`).join("");
+$("t-estilos").addEventListener("change", e => { edT.estilo = e.target.value; cambioT(); });
+function dibujarColores() {
+  const actual = (edT.color || "").toLowerCase();
+  $("t-colores").innerHTML = `<button type="button" class="def" data-color="" aria-pressed="${!actual}" aria-label="Color de la marca (predeterminado)" title="Predeterminado"></button>`
+    + PALETA_CLARO.map(c => `<button type="button" data-color="${c}" style="--c:${c}" aria-pressed="${actual === c}" aria-label="Color ${c}" title="${c}"></button>`).join("")
+    + `<input type="color" id="t-color-libre" value="${esc(actual || "#1478b8")}" aria-label="Otro color" title="Otro color">`;
+}
+$("t-colores").addEventListener("click", e => { const b = e.target.closest("[data-color]"); if (!b) return; edT.color = b.dataset.color; dibujarColores(); cambioT(); });
+$("t-colores").addEventListener("input", e => { if (e.target.id === "t-color-libre") { edT.color = e.target.value; cambioT(); } });
+$("t-colores").addEventListener("change", e => { if (e.target.id === "t-color-libre") dibujarColores(); });
+$("t-tamano").addEventListener("change", e => { edT.tamano = e.target.value; cambioT(); });
+$("t-columna").addEventListener("change", e => { edT.columna = e.target.value; cambioT(); });
+$("t-total").addEventListener("change", e => { edT.total = e.target.checked; cambioT(); });
+$("t-signos").addEventListener("change", e => { edT.signos = e.target.checked; cambioT(); });
+$("t-tabla").addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d.c != null) { const [i, j] = d.c.split(",").map(Number); edT.filas[i].c[j] = e.target.value; }
+  else if (d.al != null) { edT.al[+d.al] = e.target.value; dibujarCeldas(); }
+  cambioT();
+});
+$("t-tabla").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.res != null) edT.filas[+d.res].res = !edT.filas[+d.res].res;
+  else if (d.qfila != null) edT.filas.splice(+d.qfila, 1);
+  else if (d.qcol != null) {
+    const j = +d.qcol; edT.filas.forEach(f => f.c.splice(j, 1)); edT.al.splice(j, 1);
+    if (+edT.columna === j + 1) edT.columna = ""; else if (+edT.columna > j + 1) edT.columna = +edT.columna - 1;
+  }
+  else if (d.mfila != null) { const [i, m] = d.mfila.split(",").map(Number); edT.filas.splice(i + m, 0, edT.filas.splice(i, 1)[0]); }
+  else return;
+  dibujarCeldas(); cambioT();
+});
+// Enter = casilla de abajo (crea una fila si es la última)
+$("t-tabla").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !e.target.dataset.c) return;
+  e.preventDefault();
+  const [i, j] = e.target.dataset.c.split(",").map(Number);
+  if (i === edT.filas.length - 1) { edT.filas.push({ c: edT.filas[0].c.map(() => "") }); dibujarCeldas(); cambioT(); }
+  $("t-tabla").querySelector(`[data-c="${i + 1},${j}"]`)?.focus();
+});
+// Pegar varias celdas de Excel dentro de la cuadrícula: se llenan desde esa casilla
+$("t-tabla").addEventListener("paste", e => {
+  if (!e.target.dataset.c) return;
+  const txt = e.clipboardData?.getData("text") || "";
+  if (!/[\t\n]/.test(txt.trim())) return;
+  e.preventDefault();
+  const [i0, j0] = e.target.dataset.c.split(",").map(Number), filas = partirPegado(txt);
+  filas.forEach((f, di) => {
+    while (edT.filas.length <= i0 + di) edT.filas.push({ c: [] });
+    f.forEach((c, dj) => { edT.filas[i0 + di].c[j0 + dj] = c; });
+  });
+  edT.filas.forEach(f => { for (let k = 0; k < f.c.length; k++) if (f.c[k] == null) f.c[k] = ""; });
+  igualarAncho(); dibujarCeldas(); cambioT();
+  $("t-msg").textContent = `Pegadas ${filas.length} filas × ${Math.max(...filas.map(f => f.length))} columnas.`;
+});
+$("t-usar").addEventListener("click", () => {
+  const filas = partirPegado($("t-pegar").value).filter(f => f.some(c => c));
+  if (!filas.length) { $("t-msg").textContent = "No encontré datos. Copia las celdas de Excel o escribe filas con |."; return; }
+  edT.filas = filas.map(c => ({ c })); edT.al = []; igualarAncho(); dibujarCeldas(); cambioT();
+  $("t-msg").textContent = `Listo: ${filas.length} filas × ${edT.filas[0].c.length} columnas.`;
+});
+$("t-mas-fila").addEventListener("click", () => {
+  edT.filas.push({ c: edT.filas[0].c.map(() => "") }); dibujarCeldas(); cambioT();
+  $("t-tabla").querySelector(`[data-c="${edT.filas.length - 1},0"]`)?.focus();
+});
+$("t-mas-col").addEventListener("click", () => {
+  edT.filas.forEach((f, i) => f.c.push(i === 0 && edT.encabezado !== false ? `Columna ${f.c.length + 1}` : ""));
+  dibujarCeldas(); cambioT();
+});
+$("t-guardar").addEventListener("click", () => {
+  est.bloques.find(x => x.id === edTId).t = tablaFinal();
+  $("dl-tabla").close(); dibujarBloques(); cambio();
+});
+$("dl-tabla").addEventListener("close", () => G593.destruir($("t-prev")));
+
+/* =====================================================================
+   PARTE R14 · DESHACER Y REHACER (↶ ↷, Ctrl+Z y Ctrl+Y)
+   Guarda una copia de la noticia después de cada cambio (al escribir, cuando
+   haces una pausa). Dentro de una casilla de texto, Ctrl+Z es el del navegador.
+   ===================================================================== */
+let historial = [], futuro = [], histT = null, restaurando = false, escribiendo = false;
+const MAX_HIST = 60;
+function iniciarHistorial() { clearTimeout(histT); historial = [JSON.stringify(est)]; futuro = []; botonesHistorial(); }
+function registrarAhora() {
+  clearTimeout(histT); histT = null;
+  if (!est) return;
+  const f = JSON.stringify(est);
+  if (f === historial.at(-1)) return;
+  historial.push(f); if (historial.length > MAX_HIST) historial.shift();
+  futuro = []; botonesHistorial();
+}
+function anotarHistorial() {
+  clearTimeout(histT);
+  if (escribiendo) { escribiendo = false; histT = setTimeout(registrarAhora, 600); }   // agrupa lo que escribes de corrido
+  else registrarAhora();
+}
+function botonesHistorial() {
+  $("b-deshacer").disabled = historial.length < 2 && !histT;
+  $("b-rehacer").disabled = !futuro.length;
+}
+function restaurar(f) {
+  restaurando = true;
+  est = JSON.parse(f);
+  $("f-seccion").value = est.seccion || "Economía"; $("f-autor").value = est.autor || ""; $("f-fecha").value = est.fecha || hoy();
+  $("f-titulo").value = est.titulo || ""; $("f-entradilla").value = est.entradilla || ""; $("f-principal").checked = !!est.principal;
+  dibujarPortada(); dibujarBloques(); cambio();
+  restaurando = false; botonesHistorial();
+}
+function deshacerHist() {
+  if (histT) registrarAhora();
+  if (historial.length < 2) return;
+  futuro.push(historial.pop()); restaurar(historial.at(-1)); avisar("Deshecho.", false);
+}
+function rehacerHist() {
+  if (!futuro.length) return;
+  const f = futuro.pop(); historial.push(f); restaurar(f); avisar("Rehecho.", false);
+}
+$("b-deshacer").addEventListener("click", deshacerHist);
+$("b-rehacer").addEventListener("click", rehacerHist);
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || $("v-editar").hidden || document.querySelector("dialog[open]")) return;
+  if (e.target.matches("input[type=text], textarea")) return;          // ahí manda el deshacer del navegador
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey) { e.preventDefault(); deshacerHist(); }
+  else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); rehacerHist(); }
+});
+
+/* =====================================================================
+   PARTE R15 · CONTADOR, EXPORTAR E IMPORTAR
+   Nada de esto publica: solo descarga archivos a tu computadora.
+   ===================================================================== */
+const limpiarMarcas = t => String(t).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^###\s+/gm, "").replace(/^\s*[-•]\s*/gm, "");
+function contar() {
+  const textos = est.bloques.filter(b => b.tipo === "texto").map(b => b.texto);
+  const todo = limpiarMarcas(textos.join("\n\n"));
+  const palabras = (todo.match(/\S+/g) || []).length;
+  return { palabras, minutos: Math.max(1, Math.round(palabras / 200)),
+    parrafos: textos.join("\n\n").split(/\n\s*\n/).filter(p => p.trim() && !p.trim().startsWith("### ")).length,
+    subtitulos: (textos.join("\n").match(/^###\s/gm) || []).length };
+}
+function descargar(nombre, contenido, tipo) {
+  const url = typeof contenido === "string" && contenido.startsWith("data:") ? contenido : URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const a = document.createElement("a"); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  if (!url.startsWith("data:")) setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const nombreBase = () => slug(est.titulo || "noticia").slice(0, 50) || "noticia";
+async function descargarPng(g) {
+  try { descargar(`${slug(g.titulo || "grafico").slice(0, 50) || "grafico"}.png`, await G593.aImagen(g), "image/png"); }
+  catch { avisar("No se pudo crear la imagen (revisa tu conexión a internet).", false); }
+}
+// Ruta de foto que funcione fuera de la web (las relativas pasan a la dirección completa)
+const fotoAbsoluta = src => /^(data:|https?:)/.test(src) ? src : "https://panorama593.com/" + String(src).replace(/^\//, "");
+async function exportarHtml() {
+  const n = aNota(est), pngs = [];
+  $("guardado").textContent = "Preparando el HTML…";
+  for (const g of n.graficos || []) { try { pngs.push(await G593.aImagen(g)); } catch { pngs.push(""); } }
+  let cuerpo = "", trozo = [];
+  const soltar = () => { if (trozo.length) { cuerpo += textoAHtml(trozo.join("\n")); trozo = []; } };
+  for (const linea of String(n.texto || "").split("\n")) {
+    const m = linea.trim().match(MARCA);
+    if (!m) { trozo.push(linea); continue; }
+    soltar();
+    const k = +m[2] - 1;
+    if (/^imagen$/i.test(m[1])) { const im = n.imagenes?.[k]; if (im) cuerpo += `<figure><img src="${esc(fotoAbsoluta(im.src))}" alt="${esc(im.alt || "")}">${im.pie ? `<figcaption>${esc(im.pie)}</figcaption>` : ""}</figure>\n`; }
+    else if (/^tabla$/i.test(m[1])) { const t = n.tablas?.[k]; if (t) cuerpo += G593.htmlTabla(t, k).replace(/<p class="t-desliza"[^>]*>.*?<\/p>/, "") + "\n"; }
+    else { const g = n.graficos?.[k]; if (g) cuerpo += `<figure class="grafico">${pngs[k] ? `<img src="${pngs[k]}" alt="${esc(`Gráfico: ${g.titulo}. ${g.subtitulo || ""}`)}">` : `<p><strong>${esc(g.titulo)}</strong></p>`}${g.fuente ? `<figcaption>Fuente: ${esc(g.fuente)}</figcaption>` : ""}</figure>\n`; }
+  }
+  soltar();
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(n.titulo || "Noticia")}</title>
+<style>
+body{margin:0;background:#fff;color:#111418;font:18px/1.6 Georgia,serif}
+article{max-width:760px;margin:0 auto;padding:32px 18px 60px}
+.sk{font:600 14px system-ui,sans-serif;text-transform:uppercase;color:#545c66;margin:0 0 8px}
+h1{font-size:2.1em;line-height:1.12;margin:0 0 12px}
+.nd{font-size:1.15em;line-height:1.4;margin:0 0 12px}
+.by{font:14px system-ui,sans-serif;color:#545c66;margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid #d9dee3}
+h3{font-size:1.35em;margin:1.5em 0 .5em}
+figure{margin:28px 0}
+figure img{display:block;max-width:100%;height:auto}
+figcaption,.g-pie{font:13.5px system-ui,sans-serif;color:#545c66;margin-top:6px}
+.tabla h4{font:700 17px system-ui,sans-serif;margin:0 0 4px}
+.g-sub{font:14px system-ui,sans-serif;color:#545c66;margin:0 0 8px}
+.t-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif}
+th,td{padding:7px 9px;border-bottom:1px solid #d9dee3;text-align:left;vertical-align:top}
+thead th{color:#545c66;border-bottom:1px solid #111418}
+.a-der{text-align:right}.a-centro{text-align:center}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.res>*{background:#eaf4fb;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<article>
+<p class="sk">${esc(n.seccion || "")}</p>
+<h1>${esc(n.titulo || "")}</h1>
+${n.entradilla ? `<p class="nd">${esc(n.entradilla)}</p>` : ""}
+<p class="by">Por ${esc(n.autor || "Redacción")} · ${esc(fechaLarga(n.fecha))}</p>
+${n.imagen ? `<figure><img src="${esc(fotoAbsoluta(n.imagen))}" alt="${esc(n.pie || n.titulo)}">${n.pie ? `<figcaption>${esc(n.pie)}</figcaption>` : ""}</figure>` : ""}
+${cuerpo}
+</article>
+</body>
+</html>
+`;
+  descargar(`${nombreBase()}.html`, html, "text/html;charset=utf-8");
+  $("guardado").textContent = "HTML descargado (no se publicó nada).";
+}
+function exportarTxt() {
+  const n = aNota(est), out = [n.titulo || "", "", n.entradilla || "", "", `Por ${n.autor || "Redacción"} · ${fechaLarga(n.fecha)}`, ""];
+  let ni = 0, ng = 0, nt = 0;
+  for (const b of est.bloques) {
+    if (b.tipo === "texto") out.push(String(b.texto).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^###\s+(.*)$/gm, (_, t) => "\n" + t.toUpperCase()).replace(/^\s*-\s*/gm, "• "), "");
+    else if (b.tipo === "imagen" && b.src) out.push(`[Foto ${++ni}: ${b.pie || b.alt || "sin pie"}]`, "");
+    else if (b.tipo === "grafico") out.push(`[Gráfico ${++ng}: ${b.g.titulo}${b.g.fuente ? ` · Fuente: ${b.g.fuente}` : ""}]`, "");
+    else if (b.tipo === "tabla" && b.t.filas?.trim()) out.push(`[Tabla ${++nt}: ${b.t.titulo || ""}]`, ...leerFilas(b.t.filas).map(f => f.map(c => c.replace(/\*\*/g, "")).join("\t")), b.t.fuente ? `Fuente: ${b.t.fuente}` : "", "");
+  }
+  descargar(`${nombreBase()}.txt`, out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n", "text/plain;charset=utf-8");
+}
+async function exportarPngs() {
+  const gs = est.bloques.filter(b => b.tipo === "grafico");
+  if (!gs.length) { avisar("Esta noticia no tiene gráficos.", false); return; }
+  for (const b of gs) { await descargarPng(b.g); await new Promise(r => setTimeout(r, 400)); }
+}
+$("m-exportar").addEventListener("click", async e => {
+  const b = e.target.closest("[data-exportar]"); if (!b) return;
+  $("m-exportar").open = false;
+  const que = b.dataset.exportar;
+  if (que === "html") await exportarHtml();
+  else if (que === "txt") exportarTxt();
+  else if (que === "png") await exportarPngs();
+  else descargar(`${nombreBase()}.json`, JSON.stringify(aNota(est), null, 2) + "\n", "application/json");
+});
+document.addEventListener("click", e => { if (!e.target.closest("#m-exportar")) $("m-exportar").open = false; });
+// Importar: crea una noticia NUEVA (borrador) con el archivo. No publica nada.
+$("b-importar").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    let d = JSON.parse(await f.text());
+    const lista = (Array.isArray(d) ? d : [d]).filter(n => n && typeof n === "object" && (n.titulo || n.texto));
+    if (!lista.length) throw new Error("vacío");
+    let primera = null;
+    for (const n of lista) {
+      const k = "x" + nuevoId();
+      R.nuevas[k] = { seccion: "Economía", titulo: "", entradilla: "", autor: "Redacción", fecha: hoy(), principal: false, texto: "", ...n };
+      primera ||= k;
+    }
+    guardar();
+    avisar(lista.length === 1 ? "Borrador importado. Revísalo y publícalo cuando quieras." : `${lista.length} borradores importados.`, false);
+    location.hash = "editar-" + primera;
+  } catch { avisar("Ese archivo no es un borrador válido (.json).", false); }
+});
 
 /* =====================================================================
    PARTE R12 · BOTONES GENERALES Y NAVEGACIÓN (#lista, #editar-...)
