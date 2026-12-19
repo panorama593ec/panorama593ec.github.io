@@ -1,11 +1,11 @@
 {
-  "fecha": "2026-12-17",
+  "fecha": "2026-12-18",
   "acciones": [
     {
       "codigo": "SLU",
       "empresa": "Corporación Favorita",
       "cierre": 2.12,
-      "anterior": 2.11,
+      "anterior": 2.12,
       "monto": 38130.24
     },
     {
@@ -18,15 +18,15 @@
     {
       "codigo": "PCD",
       "empresa": "Banco Pichincha",
-      "cierre": 190,
-      "anterior": 192,
+      "cierre": 193.5,
+      "anterior": 190,
       "monto": 91010
     },
     {
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
       "cierre": 2.75,
-      "anterior": 2.64,
+      "anterior": 2.75,
       "monto": 21423.95
     },
     {
@@ -47,14 +47,14 @@
       "codigo": "BLD",
       "empresa": "Banco Bolivariano",
       "cierre": 2.35,
-      "anterior": 2.34,
+      "anterior": 2.35,
       "monto": 23403.65
     },
     {
       "codigo": "ISC",
       "empresa": "Inversancarlos",
       "cierre": 2.3,
-      "anterior": 2.29,
+      "anterior": 2.3,
       "monto": 0
     },
     {

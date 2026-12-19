@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-17",
+  "fecha": "2026-12-18",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -46,13 +46,13 @@
       "emisor": "BANCO BOLIVARIANO",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 26,
+      "ruedasUIO": 25,
       "precioUIO": 2.35,
       "ruedasGYE": 17,
       "precioGYE": 2.34,
       "cierre": 2.35,
       "vpp": 1.3675,
-      "anterior": 2.34
+      "anterior": 2.35
     },
     {
       "codigo": "SGC",
@@ -78,7 +78,7 @@
       "precioGYE": 2.79,
       "cierre": 2.75,
       "vpp": 1.4252,
-      "anterior": 2.64
+      "anterior": 2.75
     },
     {
       "codigo": "MCH",
@@ -98,13 +98,13 @@
       "emisor": "BANCO PICHINCHA",
       "tipo": "Ordinaria",
       "nominal": 100,
-      "ruedasUIO": 46,
-      "precioUIO": 190,
+      "ruedasUIO": 47,
+      "precioUIO": 193.5,
       "ruedasGYE": 8,
       "precioGYE": 195,
-      "cierre": 190,
+      "cierre": 193.5,
       "vpp": 151.7566,
-      "anterior": 192
+      "anterior": 190
     },
     {
       "codigo": "PRE",
@@ -113,7 +113,7 @@
       "nominal": 1,
       "ruedasUIO": 59,
       "precioUIO": 2.1,
-      "ruedasGYE": 33,
+      "ruedasGYE": 32,
       "precioGYE": 2,
       "cierre": 2.1,
       "vpp": 1.3233,
@@ -156,20 +156,20 @@
       "precioGYE": 2.65,
       "cierre": 2.72,
       "vpp": 1.4065,
-      "anterior": 2.75
+      "anterior": 2.72
     },
     {
       "codigo": "BVQ",
       "emisor": "BOLSA DE VALORES DE QUITO BVQ SOCIEDAD ANÓNIMA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 19,
-      "precioUIO": 4.21,
-      "ruedasGYE": 2,
+      "ruedasUIO": 20,
+      "precioUIO": 4.23,
+      "ruedasGYE": 1,
       "precioGYE": 4.05,
-      "cierre": 4.21,
+      "cierre": 4.23,
       "vpp": 1.7386,
-      "anterior": 4.19
+      "anterior": 4.21
     },
     {
       "codigo": "BRI",
@@ -241,7 +241,7 @@
       "emisor": "CERVECERIA NACIONAL CN S.A. - PREFERIDAS",
       "tipo": "Preferida",
       "nominal": 1,
-      "ruedasUIO": 0,
+      "ruedasUIO": 1,
       "precioUIO": null,
       "ruedasGYE": 0,
       "precioGYE": null,
@@ -338,7 +338,7 @@
       "precioGYE": 2.12,
       "cierre": 2.12,
       "vpp": 2.2458,
-      "anterior": 2.11
+      "anterior": 2.12
     },
     {
       "codigo": "AFR",
@@ -425,9 +425,9 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 0,
-      "precioGYE": null,
-      "cierre": null,
+      "ruedasGYE": 1,
+      "precioGYE": 15,
+      "cierre": 15,
       "vpp": 15.2605,
       "anterior": null
     },
@@ -475,7 +475,7 @@
       "emisor": "HOLCIM ECUADOR VN 3.00",
       "tipo": "Ordinaria",
       "nominal": 3,
-      "ruedasUIO": 22,
+      "ruedasUIO": 21,
       "precioUIO": 45,
       "ruedasGYE": 9,
       "precioGYE": 45,
@@ -527,7 +527,7 @@
       "emisor": "HOTEL COLON",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 4,
+      "ruedasUIO": 5,
       "precioUIO": 0.55,
       "ruedasGYE": 0,
       "precioGYE": null,
@@ -559,7 +559,7 @@
       "precioGYE": null,
       "cierre": 0.44,
       "vpp": 1.3691,
-      "anterior": null
+      "anterior": 0.44
     },
     {
       "codigo": "ICM",
@@ -581,11 +581,11 @@
       "nominal": 1,
       "ruedasUIO": 12,
       "precioUIO": 2.3,
-      "ruedasGYE": 6,
+      "ruedasGYE": 7,
       "precioGYE": 2.29,
       "cierre": 2.3,
       "vpp": 2.9013,
-      "anterior": 2.29
+      "anterior": 2.3
     },
     {
       "codigo": "STS",
@@ -594,9 +594,9 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 0,
-      "precioGYE": null,
-      "cierre": null,
+      "ruedasGYE": 1,
+      "precioGYE": 20,
+      "cierre": 20,
       "vpp": 21.617,
       "anterior": null
     },
@@ -709,11 +709,11 @@
       "emisor": "MUTUALISTA PICHINCHA - CERT. DE APORTACION",
       "tipo": "Certificado de aportación",
       "nominal": 100,
-      "ruedasUIO": 23,
-      "precioUIO": 94,
+      "ruedasUIO": 24,
+      "precioUIO": 94.49,
       "ruedasGYE": 3,
       "precioGYE": null,
-      "cierre": 94,
+      "cierre": 94.49,
       "vpp": 608.1829,
       "anterior": 94
     },
@@ -724,7 +724,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 27,
+      "ruedasGYE": 28,
       "precioGYE": 7.7,
       "cierre": 7.7,
       "vpp": 3.7603,
@@ -780,7 +780,7 @@
       "precioGYE": 5.37,
       "cierre": 5.37,
       "vpp": 1.0276,
-      "anterior": 5.35
+      "anterior": 5.37
     },
     {
       "codigo": "SCD",
@@ -845,7 +845,7 @@
       "precioGYE": 4.54,
       "cierre": 4.54,
       "vpp": 1.8752,
-      "anterior": 4.53
+      "anterior": 4.54
     },
     {
       "codigo": "TCK",
@@ -925,7 +925,7 @@
       "precioGYE": 3850,
       "cierre": 3850,
       "vpp": 4191.7612,
-      "anterior": 3744
+      "anterior": 3850
     },
     {
       "codigo": "FPM",
@@ -946,12 +946,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 36,
-      "precioUIO": 1.074375,
-      "ruedasGYE": 3,
-      "precioGYE": 1.062212,
-      "cierre": 1.074375,
+      "precioUIO": 1.074376,
+      "ruedasGYE": 4,
+      "precioGYE": 1.074793,
+      "cierre": 1.074376,
       "vpp": 1.0779,
-      "anterior": 1.073333
+      "anterior": 1.074375
     },
     {
       "codigo": "FCV",
@@ -1076,12 +1076,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 100,
       "ruedasUIO": 38,
-      "precioUIO": 109.86,
+      "precioUIO": 109.9,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 109.86,
+      "cierre": 109.9,
       "vpp": null,
-      "anterior": 109.73
+      "anterior": 109.86
     },
     {
       "codigo": "FPE",
@@ -1116,7 +1116,7 @@
       "nominal": 200,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 12,
+      "ruedasGYE": 11,
       "precioGYE": 203,
       "cierre": 203,
       "vpp": null,
@@ -1129,11 +1129,11 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 14,
+      "ruedasGYE": 15,
       "precioGYE": 102.08,
       "cierre": 102.08,
       "vpp": null,
-      "anterior": 101.89
+      "anterior": 102.08
     },
     {
       "codigo": "FMO",
