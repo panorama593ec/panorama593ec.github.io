@@ -8,15 +8,39 @@
      "texto": "Primer párrafo...\n\n[[imagen 1]]\n\nOtro párrafo...\n\n[[grafico 1]]"
      "imagenes": [ { "src": "/img/foto.jpg", "alt": "Qué se ve", "pie": "Pie de foto" } ]
      "graficos": [ { "tipo": "barras", "titulo": "...", "etiquetas": [...], "series": [...] } ]
-   Cada marca [[imagen N]] o [[grafico N]], sola en su línea, pone ese
-   elemento justo ahí. Las noticias sin marcas se ven igual que siempre.
+     "tablas":   [ { "titulo": "...", "fuente": "...", "filas": "Empresa | Ventas\nPDN | 18.575.517" } ]
+   Cada marca [[imagen N]], [[grafico N]] o [[tabla N]], sola en su línea, pone
+   ese elemento justo ahí. Las noticias sin marcas se ven igual que siempre.
+
+   TABLAS: "filas" es texto. Cada línea es una fila y las columnas se separan
+   con | (la primera fila son los títulos). Otros campos opcionales:
+     "subtitulo", "nota" (va junto a la fuente), "alinear": "izq,der,der"
+     (auto si se deja vacío: los números van a la derecha), "resaltar": "3"
+     (números de fila a destacar, separados por coma), "encabezado": false
+     (la primera fila NO son títulos), "nombres": false (la primera columna
+     NO son nombres de fila).
+     Diseño (opcional): "estilo": clasica | rayas | bordes | color | minimal,
+     "color": "#1478b8" (color de acento), "tamano": compacta | normal | grande,
+     "total": true (la última fila es un total), "columna": 3 (columna destacada,
+     desde 1), "signos": true (negativos en rojo y cifras con + en verde).
+
+   GRÁFICOS, campos opcionales nuevos:
+     "proyeccion": "Ene 2027"  desde esa etiqueta, las líneas van punteadas
+                               sobre una franja de otro color ("Escenario").
+     "spread": [2, 3]          muestra la diferencia entre dos series (posición
+                               desde 0) en cifras, en el tooltip, en la pestaña
+                               Datos y como franja sombreada entre las líneas.
+     "spreadNombre": "..."     nombre del spread (si no, "Serie A − Serie B").
+     series[].discontinua: true  esa serie siempre se dibuja punteada.
 
    PARTES
      G-A  Colores y formato de números (estilo Ecuador: 1.234,5 · US$)
      G-B  Tipos de gráfico
      G-C  Configuración de Chart.js (la librería que dibuja)
      G-D  HTML de fotos, gráficos y paneles
+     G-D2 Tablas dentro de las noticias
      G-E  Montar, actualizar y redibujar
+     G-F  Gráfico como imagen PNG (para exportar desde el editor)
    ===================================================================== */
 (function () {
 "use strict";
@@ -39,7 +63,8 @@ const TEMA = {
 const raiz = document.documentElement;
 const mqOscuro = matchMedia("(prefers-color-scheme: dark)");
 const mqQuieto = matchMedia("(prefers-reduced-motion: reduce)");
-const esOscuro = () => raiz.dataset.theme === "dark" || (raiz.dataset.theme !== "light" && mqOscuro.matches);
+let forzarClaro = false;            // true mientras se exporta un PNG (siempre en modo claro)
+const esOscuro = () => !forzarClaro && (raiz.dataset.theme === "dark" || (raiz.dataset.theme !== "light" && mqOscuro.matches));
 const tema = () => esOscuro() ? TEMA.oscuro : TEMA.claro;
 
 // Color de una serie: si es de la paleta, en modo oscuro usa su pareja oscura
@@ -162,11 +187,36 @@ function partirEtiqueta(l) {
   return out.length > 1 ? out : l;
 }
 
+// Franja de "Escenario": desde la etiqueta de proyección hasta el final, en otro color
+const pluginProy = i0 => ({
+  id: "proy",
+  beforeDatasetsDraw(ch) {
+    const x = ch.scales.x, area = ch.chartArea; if (!x || ch.options.indexAxis === "y") return;
+    const paso = ch.data.labels.length > 1 ? x.getPixelForValue(1) - x.getPixelForValue(0) : 0;
+    const x0 = Math.max(area.left, x.getPixelForValue(i0) - paso / 2), ctx = ch.ctx;
+    ctx.save(); ctx.fillStyle = esOscuro() ? "rgba(242,166,0,.10)" : "rgba(242,166,0,.13)";
+    ctx.fillRect(x0, area.top, area.right - x0, area.bottom - area.top);
+    ctx.fillStyle = esOscuro() ? "#f2c14e" : "#8a5a00"; ctx.font = '600 12px "Public Sans", sans-serif'; ctx.textBaseline = "top";
+    ctx.fillText("Escenario", x0 + 6, area.top + 4); ctx.restore();
+  }
+});
+// Posición (entre las series visibles) de las dos series del spread
+function posSpread(g) {
+  if (!Array.isArray(g.spread) || g.spread.length < 2) return null;
+  const a = g.series.findIndex(s => s._i === +g.spread[0]), b = g.series.findIndex(s => s._i === +g.spread[1]);
+  return a >= 0 && b >= 0 && a !== b ? [a, b] : null;
+}
+// Spread en puntos porcentuales si el gráfico es de porcentajes
+const fmtSpread = (d, g) => g.formato === "porcentaje"
+  ? (d > 0 ? "+" : d < 0 ? "-" : "") + numEC(Math.abs(d), 2) + " pp"
+  : fmt(d, g, { signo: true });
+
 // Arma la configuración de Chart.js para un gráfico (g) ya filtrado por el panel
 function configGrafico(g, animar, ancho) {
   const t = tema(), circ = esCircular(g), horiz = g.tipo === "barrasH", apil = g.tipo === "apiladas";
   const series = g.series.slice(0, TIPOS[g.tipo].una ? 1 : MAX_SERIES);
   const etiquetas = g.etiquetas.slice();
+  const iProy = !circ && g.tipo !== "cascada" && g.proyeccion ? etiquetas.indexOf(g.proyeccion) : -1;
   let datasets;
 
   if (circ) {
@@ -192,12 +242,22 @@ function configGrafico(g, animar, ancho) {
       return linea
         ? { type: "line", label: s.nombre, data: s.datos, borderColor: c, backgroundColor: g.tipo === "area" ? c + "33" : c,
             fill: g.tipo === "area" ? "origin" : false, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHitRadius: 12,
-            pointBackgroundColor: c, pointHoverBorderColor: t.bg, pointHoverBorderWidth: 2, tension: .25, spanGaps: true, order: 0 }
+            pointBackgroundColor: c, pointHoverBorderColor: t.bg, pointHoverBorderWidth: 2, tension: g.spread ? 0 : .25, spanGaps: true, order: 0,
+            borderDash: s.discontinua ? [6, 4] : undefined,
+            // Desde la etiqueta de proyección: tramo punteado y más claro
+            segment: iProy >= 0 ? { borderDash: ctx => ctx.p1DataIndex >= iProy ? [6, 4] : (s.discontinua ? [6, 4] : undefined),
+              borderColor: ctx => ctx.p1DataIndex >= iProy ? c + "b3" : c } : undefined }
         : { type: "bar", label: s.nombre, data: s.datos, maxBarThickness: 48, order: 1,
             // s.colores (opcional) = un color por barra, por ejemplo para pintar distinto las negativas
-            backgroundColor: Array.isArray(s.colores) ? s.colores.map(x => colorSerie(x, i)) : c,
+            backgroundColor: Array.isArray(s.colores) ? s.colores.map(x => colorSerie(x, i))
+              : iProy >= 0 || s.discontinua ? s.datos.map((_, k) => s.discontinua || k >= iProy ? c + "80" : c) : c,
             borderRadius: apil ? 0 : 4, borderSkipped: "start", borderColor: t.bg, borderWidth: apil ? { top: 2 } : 0 };
     });
+    // Spread: franja sombreada entre las dos series (si ambas están a la vista)
+    const sp = posSpread(g);
+    if (sp && datasets[sp[0]]?.type === "line" && datasets[sp[1]]?.type === "line") {
+      Object.assign(datasets[sp[0]], { fill: { target: sp[1], above: colorSerie(g.series[sp[0]].color, sp[0]) + "22", below: t.dn + "22" } });
+    }
   }
 
   const ejeValor = horiz ? "x" : "y", ejeCat = horiz ? "y" : "x";
@@ -255,7 +315,11 @@ function configGrafico(g, animar, ancho) {
               }
               return ` ${ctx.dataset.label}: ${fmt(ctx.parsed[ejeValor], g)}`;
             },
-            footer: items => apil && items.length > 1 ? `Total: ${fmt(items.reduce((s, it) => s + (Number(valorDe(it)) || 0), 0), g)}` : ""
+            footer: items => {
+              if (apil && items.length > 1) return `Total: ${fmt(items.reduce((s, it) => s + (Number(valorDe(it)) || 0), 0), g)}`;
+              const d = g.spreadDatos?.[items[0]?.dataIndex];
+              return d == null ? "" : `${g.spreadNombre}: ${fmtSpread(d, g)}`;
+            }
           }
         }
       },
@@ -265,7 +329,7 @@ function configGrafico(g, animar, ancho) {
         if (ch.options.plugins.legend.position !== pos) { ch.options.plugins.legend.position = pos; ch.update("none"); }
       } : undefined
     },
-    plugins: g.tipo === "lineas" || g.tipo === "area" ? [pluginGuia] : g.tipo === "dona" ? [pluginCentro] : []
+    plugins: (g.tipo === "lineas" || g.tipo === "area" ? [pluginGuia] : g.tipo === "dona" ? [pluginCentro] : []).concat(iProy >= 0 ? [pluginProy(iProy)] : [])
   };
 }
 
@@ -282,9 +346,15 @@ function vistaDe(g, est) {
   const total = g.etiquetas.length;
   const n = g.periodo && est.n && est.n < total ? est.n : total, desde = total - n;
   const series = g.series
-    .map((s, i) => ({ ...s, color: s.color || PALETA_CLARO[i], datos: s.datos.slice(desde, total), colores: Array.isArray(s.colores) ? s.colores.slice(desde, total) : undefined }))
+    .map((s, i) => ({ ...s, _i: i, color: s.color || PALETA_CLARO[i], datos: s.datos.slice(desde, total), colores: Array.isArray(s.colores) ? s.colores.slice(desde, total) : undefined }))
     .filter((_, i) => !g.selector || est.sel[i]);
-  return { ...g, etiquetas: g.etiquetas.slice(desde), series };
+  const v = { ...g, etiquetas: g.etiquetas.slice(desde), series };
+  const sa = Array.isArray(g.spread) && g.series[+g.spread[0]], sb = Array.isArray(g.spread) && g.series[+g.spread[1]];
+  if (sa && sb && sa !== sb && admitePanel(g)) {
+    v.spreadNombre = g.spreadNombre || `${sa.nombre} − ${sb.nombre}`;
+    v.spreadDatos = v.etiquetas.map((_, k) => { const x = sa.datos[desde + k], y = sb.datos[desde + k]; return x == null || y == null ? null : +(x - y).toFixed(6); });
+  } else { delete v.spread; }
+  return v;
 }
 // Opciones de periodo según cuántos datos hay: 3, 6, 12... y "Todo"
 const opcionesPeriodo = g => [3, 6, 12, 24].filter(n => n < g.etiquetas.length);
@@ -306,11 +376,24 @@ function cifrasHtml(v) {
     </div>`;
   }).join("");
 }
+// Indicador del spread: el primer dato, el último real y el último del escenario
+function spreadHtml(v) {
+  const d = v.spreadDatos; if (!d) return "";
+  const iProy = v.proyeccion ? v.etiquetas.indexOf(v.proyeccion) : -1;
+  const ok = (desde, hasta) => { for (let k = hasta; k >= desde; k--) if (d[k] != null) return k; return -1; };
+  const pri = d.findIndex(x => x != null), real = ok(0, iProy > 0 ? iProy - 1 : d.length - 1), fut = iProy > 0 ? ok(iProy, d.length - 1) : -1;
+  if (pri < 0) return "";
+  const caja = (k, txt, cls = "") => k < 0 ? "" : `<div class="g-sp-c${cls}"><span class="g-km">${esc(txt)} · ${esc(v.etiquetas[k])}</span><span class="g-kv">${fmtSpread(d[k], v)}</span></div>`;
+  const cambio = real > pri ? d[real] - d[pri] : null;
+  return `<div class="g-spread" aria-live="polite"><span class="g-sp-n">Spread: ${esc(v.spreadNombre)}</span>
+    <div class="g-sp-f">${caja(pri, "Inicio")}${real !== pri ? caja(real, "Último dato") : ""}${caja(fut, "Escenario", " esc")}</div>
+    ${cambio == null ? "" : `<span class="g-km">${cambio >= 0 ? "Se amplió" : "Se redujo"} ${fmtSpread(Math.abs(cambio), v).replace(/^\+/, "")} desde ${esc(v.etiquetas[pri])}</span>`}</div>`;
+}
 // Tabla con los mismos datos que muestra el gráfico
 function tablaHtml(v) {
-  const series = v.series.slice(0, TIPOS[v.tipo].una ? 1 : MAX_SERIES);
-  return `<table><thead><tr><th scope="col"></th>${series.map(s => `<th scope="col">${esc(s.nombre)}</th>`).join("")}</tr></thead><tbody>`
-    + v.etiquetas.map((e, i) => `<tr><th scope="row">${esc(e)}</th>${series.map(s => `<td>${fmt(s.datos[i], v)}</td>`).join("")}</tr>`).join("")
+  const series = v.series.slice(0, TIPOS[v.tipo].una ? 1 : MAX_SERIES), sp = v.spreadDatos;
+  return `<table><thead><tr><th scope="col"></th>${series.map(s => `<th scope="col">${esc(s.nombre)}</th>`).join("")}${sp ? `<th scope="col">Spread</th>` : ""}</tr></thead><tbody>`
+    + v.etiquetas.map((e, i) => `<tr><th scope="row">${esc(e)}${v.proyeccion && i >= v.etiquetas.indexOf(v.proyeccion) && v.etiquetas.indexOf(v.proyeccion) >= 0 ? " (esc.)" : ""}</th>${series.map(s => `<td>${fmt(s.datos[i], v)}</td>`).join("")}${sp ? `<td>${sp[i] == null ? "–" : fmtSpread(sp[i], v)}</td>` : ""}</tr>`).join("")
     + `</tbody></table>`;
 }
 // Caja completa de un gráfico. El dibujo se hace cuando entra en pantalla.
@@ -330,6 +413,7 @@ function htmlGrafico(g, i) {
       <div class="g-tabs" role="tablist" aria-label="Cómo ver"><button type="button" role="tab" data-gtab="graf" aria-selected="true">Gráfico</button><button type="button" role="tab" data-gtab="datos" aria-selected="false">Datos</button></div></div>
     ${chips !== "<span></span>" || periodos ? `<div class="g-ctl">${chips}${periodos}</div>` : ""}
     ${panel && g.kpis ? `<div class="g-kpis" aria-live="polite">${cifrasHtml(v)}</div>` : ""}
+    ${panel && v.spreadDatos ? `<div class="g-sp-hueco">${spreadHtml(v)}</div>` : ""}
     <div class="g-lienzo${circ ? " circ" : ""}"${alto}><canvas role="img" aria-label="${esc(desc)}"></canvas></div>
     <div class="g-tabla" hidden>${tablaHtml(v)}</div>
     ${g.fuente ? `<figcaption class="g-pie">Fuente: ${esc(g.fuente)}</figcaption>` : ""}
@@ -340,9 +424,9 @@ function htmlFoto(im, i) {
 }
 
 // Recorre el texto: los párrafos pasan por textoAHtml (de la página);
-// cada marca [[imagen N]] / [[grafico N]] se cambia por su foto o gráfico.
-const MARCA = /^\[\[\s*(imagen|grafico|gráfico)\s+(\d+)\s*\]\]$/i;
-function cuerpoHtml(texto, imagenes, graficos, textoAHtml) {
+// cada marca [[imagen N]] / [[grafico N]] / [[tabla N]] se cambia por su elemento.
+const MARCA = /^\[\[\s*(imagen|grafico|gráfico|tabla)\s+(\d+)\s*\]\]$/i;
+function cuerpoHtml(texto, imagenes, graficos, textoAHtml, tablas) {
   let html = "", trozo = [];
   const soltar = () => { if (trozo.length) { html += textoAHtml(trozo.join("\n")); trozo = []; } };
   for (const linea of String(texto || "").split("\n")) {
@@ -351,11 +435,81 @@ function cuerpoHtml(texto, imagenes, graficos, textoAHtml) {
     soltar();
     const n = +m[2] - 1;
     if (/^imagen$/i.test(m[1])) { const im = imagenes?.[n]; if (im?.src) html += htmlFoto(im, n); }
+    else if (/^tabla$/i.test(m[1])) { const tb = tablas?.[n]; if (tb?.filas) html += htmlTabla(tb, n); }
     else { const g = graficos?.[n]; if (g?.series?.length) html += htmlGrafico(g, n); }
   }
   soltar();
   return html;
 }
+
+/* ---------- G-D2 · Tablas dentro de las noticias ---------- */
+
+// "a | b\nc | d" → [["a","b"],["c","d"]]. Todas las filas quedan del mismo ancho.
+function leerFilas(txt) {
+  const filas = String(txt || "").replace(/\r/g, "").split("\n").filter(l => l.trim()).map(l => l.split("|").map(c => c.trim()));
+  const n = Math.max(0, ...filas.map(f => f.length));
+  return filas.map(f => f.concat(Array(n - f.length).fill("")));
+}
+const escribirFilas = celdas => celdas.map(f => f.map(c => String(c ?? "").replace(/\|/g, "/").replace(/\n/g, " ").trim()).join(" | ")).join("\n");
+// ¿La celda es una cifra? (1.234,5 · 12,5% · (3) · 0,53x · 29 días · US$ 10 · -1,9 · –)
+const RE_CIFRA = /^[(+\-−]?\s*(US\$|USD|\$)?\s*[\d.,]+\s*(%|x|veces|días|dias|pp|pb|p\.p\.|millones|mill\.|M|mil)?\)?$/i;
+const esCifra = c => RE_CIFRA.test(String(c).replace(/\*\*/g, "").trim());
+// Alineación de cada columna: la indicada o, en "auto", a la derecha si casi todo son cifras
+function alineaciones(t, celdas) {
+  const pedidas = String(t.alinear || "").split(",").map(x => x.trim().toLowerCase());
+  const cuerpo = t.encabezado === false ? celdas : celdas.slice(1);
+  return (celdas[0] || []).map((_, j) => {
+    const p = pedidas[j];
+    if (p === "izq" || p === "der" || p === "centro") return p;
+    if (j === 0 && t.nombres !== false) return "izq";
+    const llenas = cuerpo.map(f => f[j]).filter(c => c && c !== "–" && c !== "-");
+    return llenas.length && llenas.filter(esCifra).length / llenas.length >= .6 ? "der" : "izq";
+  });
+}
+const enLineaT = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+let nTabla = 0;
+const ESTILOS_TABLA = ["clasica", "rayas", "bordes", "color", "minimal"];
+// Texto blanco o negro sobre el color de acento, el que se lea mejor
+function tintaSobre(hex) {
+  const m = String(hex || "").match(/^#?([0-9a-f]{6})$/i); if (!m) return "#ffffff";
+  const n = parseInt(m[1], 16), lin = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+  const L = .2126 * lin(n >> 16 & 255) + .7152 * lin(n >> 8 & 255) + .0722 * lin(n & 255);
+  return (1.05) / (L + .05) >= (L + .05) / .05 ? "#ffffff" : "#111418";
+}
+// ¿Negativa? -3 · (3) · −3% ; ¿positiva marcada? +3
+const esNegativa = c => /^\s*(\(|-|−)\s*(US\$|USD|\$)?\s*\d/.test(String(c).replace(/\*\*/g, ""));
+const esPositivaMarcada = c => /^\s*\+\s*\d/.test(String(c).replace(/\*\*/g, ""));
+function htmlTabla(t, i) {
+  const celdas = leerFilas(t.filas); if (!celdas.length) return "";
+  const al = alineaciones(t, celdas), conCab = t.encabezado !== false, conNombres = t.nombres !== false;
+  const resaltar = new Set(String(t.resaltar || "").split(",").map(x => parseInt(x, 10)).filter(n => n > 0));
+  const cab = conCab ? celdas[0] : null, cuerpo = conCab ? celdas.slice(1) : celdas;
+  const id = "tb-" + (++nTabla);
+  const colD = parseInt(t.columna, 10) - 1;
+  const clase = (j, c) => ` class="a-${al[j]}${al[j] === "der" ? " num" : ""}${j === colD ? " col-d" : ""}${c != null && t.signos ? (esNegativa(c) ? " neg" : esPositivaMarcada(c) ? " pos" : "") : ""}"`;
+  const titulo = t.titulo ? `<h4 id="${id}">${esc(t.titulo)}</h4>` : "";
+  const estilo = ESTILOS_TABLA.includes(t.estilo) ? t.estilo : "clasica";
+  const tam = t.tamano === "compacta" || t.tamano === "grande" ? t.tamano : "normal";
+  const color = /^#[0-9a-f]{6}$/i.test(t.color || "") ? t.color : "";
+  const vars = color ? ` style="--tc:${color};--tc-ink:${tintaSobre(color)}"` : "";
+  return `<figure class="tabla t-${estilo} t-${tam}${t.total ? " t-total" : ""}" data-t="${i}"${vars}>
+    ${titulo || t.subtitulo ? `<div class="t-cab">${titulo}${t.subtitulo ? `<p class="g-sub">${esc(t.subtitulo)}</p>` : ""}</div>` : ""}
+    <div class="t-scroll" role="region" tabindex="0" ${t.titulo ? `aria-labelledby="${id}"` : `aria-label="Tabla"`}>
+      <table${conNombres ? ' class="t-nombres"' : ""}>${t.titulo ? `<caption class="vh">${esc(t.titulo)}</caption>` : ""}
+        ${cab ? `<thead><tr>${cab.map((c, j) => `<th scope="col"${clase(j)}>${enLineaT(c)}</th>`).join("")}</tr></thead>` : ""}
+        <tbody>${cuerpo.map((f, k) => `<tr${resaltar.has(k + 1) ? ' class="res"' : ""}>${f.map((c, j) => j === 0 && conNombres
+          ? `<th scope="row"${clase(j)}>${enLineaT(c)}</th>` : `<td${clase(j, c)}>${enLineaT(c) || "–"}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table>
+    </div>
+    <p class="t-desliza" aria-hidden="true">Desliza para ver todas las columnas →</p>
+    ${t.fuente || t.nota ? `<figcaption class="g-pie">${t.fuente ? `Fuente: ${esc(t.fuente)}` : ""}${t.fuente && t.nota ? " · " : ""}${t.nota ? esc(t.nota) : ""}</figcaption>` : ""}
+  </figure>`;
+}
+// Marca las tablas más anchas que la pantalla (muestra el aviso "Desliza")
+const vigiaTablas = typeof ResizeObserver === "function" ? new ResizeObserver(ents => ents.forEach(e => {
+  const sc = e.target; sc.closest(".tabla")?.classList.toggle("desborda", sc.scrollWidth > sc.clientWidth + 2);
+})) : null;
+function montarTablas(cont) { cont.querySelectorAll(".tabla .t-scroll").forEach(sc => vigiaTablas?.observe(sc)); }
 
 /* ---------- G-E · Montar, actualizar y redibujar ---------- */
 
@@ -366,6 +520,7 @@ const alVer = new IntersectionObserver(ents => ents.forEach(e => {
 
 // Prepara los gráficos de un contenedor (después de poner su HTML)
 function montar(cont, graficos) {
+  montarTablas(cont);
   const figs = cont.querySelectorAll(".graf");
   figs.forEach(f => { f._g = graficos[+f.dataset.g]; f._est = estadoInicial(f._g); alVer.observe(f); });
   if (figs.length) cargarChart().catch(() => figs.forEach(f => {
@@ -375,6 +530,7 @@ function montar(cont, graficos) {
 // Quita los gráficos de un contenedor antes de cambiar su HTML
 function destruir(cont) {
   cont.querySelectorAll(".graf").forEach(f => { alVer.unobserve(f); f._chart?.destroy(); f._chart = null; });
+  cont.querySelectorAll(".tabla .t-scroll").forEach(sc => vigiaTablas?.unobserve(sc));
 }
 async function crear(fig, sinAnimar) {
   if (fig._chart || !fig._g) return;
@@ -389,6 +545,7 @@ async function crear(fig, sinAnimar) {
 function actualizar(fig) {
   const v = vistaDe(fig._g, fig._est);
   const kp = fig.querySelector(".g-kpis"); if (kp) kp.innerHTML = cifrasHtml(v);
+  const sp = fig.querySelector(".g-sp-hueco"); if (sp) sp.innerHTML = spreadHtml(v);
   fig.querySelector(".g-tabla").innerHTML = tablaHtml(v);
   const ch = fig._chart; if (!ch) return;
   const cfg = configGrafico(v, true, fig.clientWidth);
@@ -442,6 +599,45 @@ document.addEventListener("click", e => {
   }
 });
 
+/* ---------- G-F · Gráfico como imagen PNG ----------
+   Dibuja el gráfico fuera de la pantalla, en modo claro y sin animación, con
+   título, subtítulo y fuente, y devuelve una imagen PNG (data:image/png...).
+   Solo la usa el editor para exportar; la web no muestra botones de descarga. */
+async function aImagen(g, ancho = 1000, alto = 560) {
+  await cargarChart();
+  forzarClaro = true;
+  try {
+  const caja = document.createElement("div");
+  caja.style.cssText = `position:fixed;left:-20000px;top:0;width:${ancho}px;height:${alto}px`;
+  const cv = document.createElement("canvas"); caja.appendChild(cv); document.body.appendChild(caja);
+  const v = vistaDe(g, estadoInicial(g)), cfg = configGrafico(v, false, ancho);
+  const cab = 30 + (g.subtitulo ? 24 : 0) + (v.spreadDatos ? 22 : 0), pie = g.fuente ? 28 : 8;
+  cfg.options.responsive = false; cfg.options.devicePixelRatio = 2;
+  if (!esCircular(v) && v.tipo !== "cascada" && v.series.length > 1) cfg.options.plugins.legend.display = true;   // en la imagen no hay botones: va la leyenda
+  cfg.options.layout = { padding: { top: cab + 6, right: 16, bottom: pie, left: 10 } };
+  cfg.plugins = (cfg.plugins || []).concat([{ id: "marco",
+    beforeDraw(ch) { const c = ch.ctx; c.save(); c.fillStyle = "#ffffff"; c.fillRect(0, 0, ch.width, ch.height); c.restore(); },
+    afterDraw(ch) {
+      const c = ch.ctx; c.save(); c.textBaseline = "top"; c.fillStyle = "#111418";
+      c.font = '700 20px "Public Sans", sans-serif'; c.fillText(g.titulo || "", 10, 6);
+      let y = 32;
+      if (g.subtitulo) { c.fillStyle = "#545c66"; c.font = '400 15px "Public Sans", sans-serif'; c.fillText(g.subtitulo, 10, y); y += 24; }
+      if (v.spreadDatos) {
+        const k = v.spreadDatos.map((x, i) => [x, i]).filter(([x, i]) => x != null && (!v.proyeccion || i < v.etiquetas.indexOf(v.proyeccion) || v.etiquetas.indexOf(v.proyeccion) < 0)).at(-1);
+        if (k) { c.fillStyle = "#1478b8"; c.font = '600 14px "Public Sans", sans-serif'; c.fillText(`Spread ${v.spreadNombre}: ${fmtSpread(k[0], v)} (${v.etiquetas[k[1]]})`, 10, y); }
+      }
+      if (g.fuente) { c.fillStyle = "#545c66"; c.font = '400 13px "Public Sans", sans-serif'; c.fillText("Fuente: " + g.fuente, 10, ch.height - 22); }
+      c.restore();
+    } }]);
+  cv.width = ancho; cv.height = alto; cv.style.width = ancho + "px"; cv.style.height = alto + "px";
+  const ch = new Chart(cv, cfg); ch.$g = v;
+  const url = ch.toBase64Image("image/png");
+  ch.destroy(); caja.remove();
+  return url;
+  } finally { forzarClaro = false; }
+}
+
 window.G593 = { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, numEC, fmt, leerNum, MARCA,
-  cuerpoHtml, htmlGrafico, montar, destruir, cargarChart };
+  cuerpoHtml, htmlGrafico, montar, destruir, cargarChart,
+  leerFilas, escribirFilas, alineaciones, htmlTabla, aImagen, ESTILOS_TABLA };
 })();

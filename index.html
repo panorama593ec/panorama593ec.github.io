@@ -130,6 +130,8 @@ window.DIARIO = {
                    una línea [[imagen 1]] pone la primera foto en ese lugar.
        graficos    (opcional) Gráficos entre párrafos. En el texto, una línea
                    [[grafico 1]] pone el primero. Se crean en /redactar.
+       tablas      (opcional) Tablas entre párrafos. En el texto, una línea
+                   [[tabla 1]] pone la primera. Se crean en /redactar.
      ===================================================================== -->
 <script>
 window.NOTAS = [
@@ -682,7 +684,7 @@ const seccionDe = x => {
 // más nueva a la más antigua:
 //   id = enlace, s = sección, t = titular, d = entradilla, a = autor,
 //   f = fecha, h = principal (1 sí, 0 no), b = texto, i = imagen, p = pie de foto,
-//   im = fotos entre párrafos, gr = gráficos entre párrafos (ver graficos.js)
+//   im = fotos entre párrafos, gr = gráficos entre párrafos, tb = tablas (ver graficos.js)
 // Empieza vacía: se llena en la 5.16, cuando llega el archivo noticias.json.
 let NOTICIAS = [];
 const prepararNoticias = lista => lista
@@ -699,7 +701,8 @@ const prepararNoticias = lista => lista
     i: String(n.imagen || "").trim(),          // i = imagen (puede estar vacía)
     p: String(n.pie || "").trim(),             // p = pie de foto
     im: Array.isArray(n.imagenes) ? n.imagenes : [],   // im = fotos entre párrafos ([[imagen N]])
-    gr: Array.isArray(n.graficos) ? n.graficos : []    // gr = gráficos entre párrafos ([[grafico N]])
+    gr: Array.isArray(n.graficos) ? n.graficos : [],   // gr = gráficos entre párrafos ([[grafico N]])
+    tb: Array.isArray(n.tablas) ? n.tablas : []        // tb = tablas entre párrafos ([[tabla N]])
   }))
   .sort((x, y) => x.f < y.f ? 1 : x.f > y.f ? -1 : 0);
 
@@ -1280,7 +1283,7 @@ function dibujarNoticia(id) {
         <p class="by">Por ${esc(nota.a)} · ${esc(fechaLarga(nota.f))} · ${minutos} min de lectura</p>
         ${nota.i ? `<figure class="fig-nota"><img src="${esc(nota.i)}" alt="${esc(nota.p || nota.t)}">${nota.p ? `<figcaption>${esc(nota.p)}</figcaption>` : ""}</figure>` : ""}
         ${relacionadas.length ? `<div class="rel"><h4>Notas relacionadas</h4><ul>${relacionadas.map(r => `<li><a ${enlace(r, true)}>${esc(r.t)}</a></li>`).join("")}</ul></div>` : ""}
-        <div class="nb">${G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml)}</div>
+        <div class="nb">${G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml, nota.tb)}</div>
         <div class="tools">
           <button class="btn ghost" type="button" id="cp">Copiar enlace</button>
           <a class="btn ghost" href="#portada">Ir a la portada</a>

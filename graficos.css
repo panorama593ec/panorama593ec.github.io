@@ -2,6 +2,7 @@
    graficos.css · FOTOS Y GRÁFICOS DENTRO DE LAS NOTICIAS (PANORAMA 593)
    Lo usan la web (index.html) y el editor (redactar/index.html).
    Usa los colores de la web: --ink, --soft, --line, --cel, --up, --dn...
+   También da estilo a las TABLAS dentro de las noticias (G4c).
    ===================================================================== */
 
 /* ---------- G1 · Fotos entre párrafos ---------- */
@@ -53,6 +54,77 @@
 .g-tabla td{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
 .g-pie{margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
 .g-falla{padding:16px;background:var(--panel);color:var(--soft);font-size:14px}
+
+/* ---------- G4b · Spread entre dos series ---------- */
+.g-spread{display:grid;gap:4px;margin:10px 0 4px;padding:10px 12px;border-left:3px solid var(--cel);background:var(--celbg)}
+.g-sp-n{font-size:13px;font-weight:600;color:var(--soft)}
+.g-sp-f{display:flex;flex-wrap:wrap;gap:4px 24px}
+.g-sp-c{display:grid}
+.g-sp-c .g-kv{font-size:20px}
+.g-sp-c.esc .g-kv{color:light-dark(#8a5a00,#f2c14e)}
+
+/* ---------- G4c · Tablas dentro de las noticias ---------- */
+.tabla{margin:32px 0 34px;border-top:2px solid var(--ink);padding-top:12px}
+.t-cab{margin-bottom:10px}
+.tabla h4{font-family:"Public Sans",sans-serif;font-size:19px;line-height:1.3;letter-spacing:0;margin:0}
+.t-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:1px solid var(--line)}
+.t-scroll:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
+.tabla table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.35}
+.tabla th,.tabla td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla thead th{font-size:13px;font-weight:600;color:var(--soft);border-bottom:1px solid var(--ink);vertical-align:bottom}
+.tabla tbody th{font-weight:600;text-align:left}
+.tabla tbody tr:last-child>*{border-bottom:0}
+.tabla .a-izq{text-align:left} .tabla .a-der{text-align:right} .tabla .a-centro{text-align:center}
+.tabla .num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.tabla thead .num{font-family:inherit;font-size:13px;white-space:normal}
+.tabla tr.res>*{background:var(--celbg);font-weight:700}
+/* La primera columna queda fija al deslizar en el celular */
+.tabla .t-nombres tbody th,.tabla .t-nombres thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);min-width:9em}
+.tabla .t-nombres tr.res th{background:var(--celbg)}
+.tabla.desborda .t-nombres tbody th,.tabla.desborda .t-nombres thead th:first-child{box-shadow:6px 0 6px -6px rgb(0 0 0/.25)}
+.tabla p.t-desliza{display:none;margin:6px 0 0;max-width:none;font-family:"Public Sans",system-ui,sans-serif;font-size:12.5px;line-height:1.4;color:var(--soft)}
+.tabla.desborda p.t-desliza{display:block}
+.tabla .g-pie{border-bottom:0}
+/* ---------- G4d · Diseños de tabla (estilo, color, tamaño, total, columna) ----------
+   --tc = color de acento (por defecto el celeste de la marca) */
+.tabla{--tc:var(--cel);--tc-ink:#fff}
+.tabla .t-cab h4{display:flex;align-items:center;gap:10px}
+.tabla:not(.t-clasica):not(.t-minimal) .t-cab h4::before{content:"";width:4px;align-self:stretch;min-height:1.1em;border-radius:2px;background:var(--tc)}
+.tabla tr.res>*{background:color-mix(in srgb,var(--tc) 14%,var(--bg))}
+.tabla .t-nombres tr.res th{background:color-mix(in srgb,var(--tc) 14%,var(--bg))}
+.tabla .col-d{background:color-mix(in srgb,var(--tc) 8%,var(--bg));font-weight:700}
+.tabla thead .col-d{color:var(--tc)}
+.tabla td.neg{color:var(--dn)} .tabla td.pos{color:var(--up)}
+/* Tamaños */
+.tabla.t-compacta table{font-size:13px} .tabla.t-compacta th,.tabla.t-compacta td{padding:5px 8px}
+.tabla.t-compacta .num{font-size:12.5px}
+.tabla.t-grande table{font-size:16px} .tabla.t-grande th,.tabla.t-grande td{padding:11px 12px}
+.tabla.t-grande .num{font-size:15.5px}
+/* Fila de total */
+.tabla.t-total tbody tr:last-child>*{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+/* Rayas */
+.tabla.t-rayas thead th{border-bottom:2px solid var(--tc);color:var(--ink)}
+.tabla.t-rayas tbody tr:nth-child(even)>*{background:color-mix(in srgb,var(--tc) 6%,var(--bg))}
+.tabla.t-rayas tbody th,.tabla.t-rayas td{border-bottom:0}
+.tabla.t-rayas tbody tr.res>*{background:color-mix(in srgb,var(--tc) 16%,var(--bg))}
+/* Bordes (cuadrícula) */
+.tabla.t-bordes table{border:1px solid var(--line)}
+.tabla.t-bordes th,.tabla.t-bordes td{border:1px solid var(--line)}
+.tabla.t-bordes thead th{background:color-mix(in srgb,var(--tc) 10%,var(--bg));color:var(--ink);border-bottom:2px solid var(--tc)}
+/* Encabezado de color */
+.tabla.t-color thead th{background:var(--tc);color:var(--tc-ink);border-bottom:0}
+.tabla.t-color .t-nombres thead th:first-child{background:var(--tc)}
+.tabla.t-color tbody tr:nth-child(even)>*{background:color-mix(in srgb,var(--tc) 5%,var(--bg))}
+.tabla.t-color tbody tr.res>*{background:color-mix(in srgb,var(--tc) 18%,var(--bg))}
+.tabla.t-color .t-scroll{border-radius:4px 4px 0 0}
+/* Minimalista */
+.tabla.t-minimal{border-top:0}
+.tabla.t-minimal thead th{border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}
+.tabla.t-minimal tbody th,.tabla.t-minimal td{border-bottom:0}
+.tabla.t-minimal .t-scroll{border-bottom:1px solid var(--line)}
+
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:560px){.tabla table{font-size:13.5px}.tabla th,.tabla td{padding:7px 8px}}
 
 /* ---------- G5 · Foto ampliada ---------- */
 .g-zoom{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:min(1200px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:4px}
