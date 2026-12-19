@@ -114,6 +114,20 @@ content:
           - name: kpis
             label: Cifras clave
             type: boolean
+          - name: inicio
+            label: "Series que se ven al abrir (posición desde 0; vacío = todas)"
+            type: number
+            list: true
+          - name: proyeccion
+            label: "Etiqueta desde la que empieza el escenario (ej. Ene 2027)"
+            type: string
+          - name: spread
+            label: "Spread: posiciones de las dos series a restar (desde 0)"
+            type: number
+            list: true
+          - name: spreadNombre
+            label: Nombre del spread
+            type: string
           - name: etiquetas
             label: Etiquetas (filas)
             type: string
@@ -132,10 +146,68 @@ content:
               - name: tipo
                 label: "Dibujar como (barra o linea; solo en combinado)"
                 type: string
+              - name: discontinua
+                label: Línea punteada
+                type: boolean
               - name: datos
                 label: Valores
                 type: number
                 list: true
+      # Tablas ENTRE PÁRRAFOS (en el texto: [[tabla 1]]). Se crean mejor en
+      # panorama593.com/redactar. Cada línea de "Filas" es una fila y las
+      # columnas se separan con | (la primera fila son los títulos).
+      - name: tablas
+        label: "Tablas entre párrafos (en el texto: [[tabla 1]], [[tabla 2]]...)"
+        type: object
+        list: true
+        fields:
+          - name: titulo
+            label: Título
+            type: string
+          - name: subtitulo
+            label: Subtítulo (opcional)
+            type: string
+          - name: fuente
+            label: Fuente
+            type: string
+          - name: nota
+            label: Nota al pie (opcional)
+            type: string
+          - name: filas
+            label: "Filas (una por línea; columnas separadas con |)"
+            type: text
+          - name: alinear
+            label: "Alineación por columna (izq, der, centro; vacío = automática)"
+            type: string
+          - name: resaltar
+            label: "Filas a destacar (números separados por coma, ej. 3)"
+            type: string
+          - name: encabezado
+            label: La primera fila son títulos
+            type: boolean
+            default: true
+          - name: nombres
+            label: La primera columna son nombres de fila
+            type: boolean
+            default: true
+          - name: estilo
+            label: "Estilo (clasica, rayas, bordes, color, minimal)"
+            type: string
+          - name: color
+            label: "Color de acento (ej. #1478b8)"
+            type: string
+          - name: tamano
+            label: "Tamaño de letra (compacta, normal, grande)"
+            type: string
+          - name: total
+            label: La última fila es un total
+            type: boolean
+          - name: columna
+            label: Columna destacada (número, desde 1)
+            type: number
+          - name: signos
+            label: Negativos en rojo y cifras con + en verde
+            type: boolean
 
   # Cotizaciones destacadas: la cinta de arriba, la tabla de la portada y la
   # primera tabla de Mercados. Agrega o quita acciones con los botones del panel.
