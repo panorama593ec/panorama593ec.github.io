@@ -6,7 +6,7 @@
       "empresa": "Corporación Favorita",
       "cierre": 2.12,
       "anterior": 2.12,
-      "monto": 38130.24
+      "monto": 134140.18
     },
     {
       "codigo": "HLE",
@@ -20,35 +20,35 @@
       "empresa": "Banco Pichincha",
       "cierre": 190,
       "anterior": 193.5,
-      "monto": 91010
+      "monto": 17328.5
     },
     {
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
       "cierre": 2.75,
       "anterior": 2.75,
-      "monto": 21423.95
+      "monto": 31150.3
     },
     {
       "codigo": "PRE",
       "empresa": "Produbanco",
       "cierre": 2.1,
       "anterior": 2.1,
-      "monto": 37014.13
+      "monto": 1890
     },
     {
       "codigo": "CNC",
       "empresa": "Cervecería Nacional",
       "cierre": 52,
       "anterior": 52,
-      "monto": 896
+      "monto": 0
     },
     {
       "codigo": "BLD",
       "empresa": "Banco Bolivariano",
       "cierre": 2.35,
       "anterior": 2.35,
-      "monto": 23403.65
+      "monto": 0
     },
     {
       "codigo": "ISC",
@@ -69,7 +69,7 @@
       "empresa": "Conclina",
       "cierre": 4.75,
       "anterior": 4.5,
-      "monto": 4750
+      "monto": 14571.35
     }
   ]
 }
