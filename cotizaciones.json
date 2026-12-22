@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-18",
+  "fecha": "2026-12-21",
   "acciones": [
     {
       "codigo": "SLU",
@@ -18,8 +18,8 @@
     {
       "codigo": "PCD",
       "empresa": "Banco Pichincha",
-      "cierre": 193.5,
-      "anterior": 190,
+      "cierre": 190,
+      "anterior": 193.5,
       "monto": 91010
     },
     {
@@ -67,7 +67,7 @@
     {
       "codigo": "CNA",
       "empresa": "Conclina",
-      "cierre": 4.5,
+      "cierre": 4.75,
       "anterior": 4.5,
       "monto": 4750
     }

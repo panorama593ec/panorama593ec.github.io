@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-18",
+  "fecha": "2026-12-21",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -33,9 +33,9 @@
       "emisor": "BANCO DEL AUSTRO",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 18,
+      "ruedasUIO": 17,
       "precioUIO": 0.67,
-      "ruedasGYE": 16,
+      "ruedasGYE": 15,
       "precioGYE": 0.68,
       "cierre": 0.67,
       "vpp": 1.4349,
@@ -74,7 +74,7 @@
       "nominal": 1,
       "ruedasUIO": 57,
       "precioUIO": 2.75,
-      "ruedasGYE": 55,
+      "ruedasGYE": 54,
       "precioGYE": 2.79,
       "cierre": 2.75,
       "vpp": 1.4252,
@@ -98,13 +98,13 @@
       "emisor": "BANCO PICHINCHA",
       "tipo": "Ordinaria",
       "nominal": 100,
-      "ruedasUIO": 47,
-      "precioUIO": 193.5,
+      "ruedasUIO": 48,
+      "precioUIO": 190,
       "ruedasGYE": 8,
       "precioGYE": 195,
-      "cierre": 193.5,
+      "cierre": 190,
       "vpp": 151.7566,
-      "anterior": 190
+      "anterior": 193.5
     },
     {
       "codigo": "PRE",
@@ -113,7 +113,7 @@
       "nominal": 1,
       "ruedasUIO": 59,
       "precioUIO": 2.1,
-      "ruedasGYE": 32,
+      "ruedasGYE": 31,
       "precioGYE": 2,
       "cierre": 2.1,
       "vpp": 1.3233,
@@ -137,11 +137,11 @@
       "emisor": "BEVERAGE BRAND & PATENTS COMPANY BBPC S.A",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 4,
-      "precioUIO": 50,
+      "ruedasUIO": 5,
+      "precioUIO": 48,
       "ruedasGYE": 2,
       "precioGYE": 47.5,
-      "cierre": 50,
+      "cierre": 48,
       "vpp": 5.4794,
       "anterior": 50
     },
@@ -163,13 +163,13 @@
       "emisor": "BOLSA DE VALORES DE QUITO BVQ SOCIEDAD ANÓNIMA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 20,
-      "precioUIO": 4.23,
+      "ruedasUIO": 21,
+      "precioUIO": 4.24,
       "ruedasGYE": 1,
       "precioGYE": 4.05,
-      "cierre": 4.23,
+      "cierre": 4.24,
       "vpp": 1.7386,
-      "anterior": 4.21
+      "anterior": 4.23
     },
     {
       "codigo": "BRI",
@@ -178,7 +178,7 @@
       "nominal": 1000,
       "ruedasUIO": 4,
       "precioUIO": 500,
-      "ruedasGYE": 1,
+      "ruedasGYE": 0,
       "precioGYE": null,
       "cierre": 500,
       "vpp": 1091.3099,
@@ -281,10 +281,10 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 23,
-      "precioUIO": 4.5,
+      "precioUIO": 4.75,
       "ruedasGYE": 3,
       "precioGYE": 4.5,
-      "cierre": 4.5,
+      "cierre": 4.75,
       "vpp": 1.8951,
       "anterior": 4.5
     },
@@ -334,7 +334,7 @@
       "nominal": 1,
       "ruedasUIO": 61,
       "precioUIO": 2.12,
-      "ruedasGYE": 41,
+      "ruedasGYE": 40,
       "precioGYE": 2.12,
       "cierre": 2.12,
       "vpp": 2.2458,
@@ -399,9 +399,9 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 3,
-      "precioGYE": 2.57,
-      "cierre": 2.57,
+      "ruedasGYE": 4,
+      "precioGYE": 2.58,
+      "cierre": 2.58,
       "vpp": 1.0032,
       "anterior": 2.57
     },
@@ -429,7 +429,7 @@
       "precioGYE": 15,
       "cierre": 15,
       "vpp": 15.2605,
-      "anterior": null
+      "anterior": 15
     },
     {
       "codigo": "ETC",
@@ -598,7 +598,7 @@
       "precioGYE": 20,
       "cierre": 20,
       "vpp": 21.617,
-      "anterior": null
+      "anterior": 20
     },
     {
       "codigo": "HIL",
@@ -709,13 +709,13 @@
       "emisor": "MUTUALISTA PICHINCHA - CERT. DE APORTACION",
       "tipo": "Certificado de aportación",
       "nominal": 100,
-      "ruedasUIO": 24,
+      "ruedasUIO": 23,
       "precioUIO": 94.49,
-      "ruedasGYE": 3,
+      "ruedasGYE": 2,
       "precioGYE": null,
       "cierre": 94.49,
       "vpp": 608.1829,
-      "anterior": 94
+      "anterior": 94.49
     },
     {
       "codigo": "NTK",
@@ -737,9 +737,9 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 2,
-      "precioGYE": 4.45,
-      "cierre": 4.45,
+      "ruedasGYE": 3,
+      "precioGYE": 4.47,
+      "cierre": 4.47,
       "vpp": 1.8945,
       "anterior": 4.45
     },
@@ -880,7 +880,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 8,
+      "ruedasGYE": 9,
       "precioGYE": 3.73,
       "cierre": 3.73,
       "vpp": 1.1933,
@@ -934,7 +934,7 @@
       "nominal": 100,
       "ruedasUIO": 4,
       "precioUIO": 101.19,
-      "ruedasGYE": 22,
+      "ruedasGYE": 21,
       "precioGYE": 101.44,
       "cierre": 101.44,
       "vpp": 109.5678,
@@ -946,12 +946,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 36,
-      "precioUIO": 1.074376,
+      "precioUIO": 1.074793,
       "ruedasGYE": 4,
       "precioGYE": 1.074793,
-      "cierre": 1.074376,
+      "cierre": 1.074793,
       "vpp": 1.0779,
-      "anterior": 1.074375
+      "anterior": 1.074376
     },
     {
       "codigo": "FCV",
@@ -1075,13 +1075,13 @@
       "emisor": "FONDO DE INVERSIÓN COLECTIVO ATLAS",
       "tipo": "Fondo de inversión",
       "nominal": 100,
-      "ruedasUIO": 38,
+      "ruedasUIO": 39,
       "precioUIO": 109.9,
       "ruedasGYE": 0,
       "precioGYE": null,
       "cierre": 109.9,
       "vpp": null,
-      "anterior": 109.86
+      "anterior": 109.9
     },
     {
       "codigo": "FPE",
@@ -1117,8 +1117,8 @@
       "ruedasUIO": 0,
       "precioUIO": null,
       "ruedasGYE": 11,
-      "precioGYE": 203,
-      "cierre": 203,
+      "precioGYE": 204,
+      "cierre": 204,
       "vpp": null,
       "anterior": 203
     },
