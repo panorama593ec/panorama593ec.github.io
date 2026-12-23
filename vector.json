@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-21",
+  "fecha": "2026-12-22",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -34,10 +34,10 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 17,
-      "precioUIO": 0.67,
-      "ruedasGYE": 15,
+      "precioUIO": 0.7,
+      "ruedasGYE": 14,
       "precioGYE": 0.68,
-      "cierre": 0.67,
+      "cierre": 0.7,
       "vpp": 1.4349,
       "anterior": 0.67
     },
@@ -46,9 +46,9 @@
       "emisor": "BANCO BOLIVARIANO",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 25,
+      "ruedasUIO": 24,
       "precioUIO": 2.35,
-      "ruedasGYE": 17,
+      "ruedasGYE": 16,
       "precioGYE": 2.34,
       "cierre": 2.35,
       "vpp": 1.3675,
@@ -73,10 +73,10 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 57,
-      "precioUIO": 2.75,
-      "ruedasGYE": 54,
+      "precioUIO": 2.79,
+      "ruedasGYE": 53,
       "precioGYE": 2.79,
-      "cierre": 2.75,
+      "cierre": 2.79,
       "vpp": 1.4252,
       "anterior": 2.75
     },
@@ -99,12 +99,12 @@
       "tipo": "Ordinaria",
       "nominal": 100,
       "ruedasUIO": 48,
-      "precioUIO": 190,
+      "precioUIO": 192,
       "ruedasGYE": 8,
       "precioGYE": 195,
-      "cierre": 190,
+      "cierre": 192,
       "vpp": 151.7566,
-      "anterior": 193.5
+      "anterior": 190
     },
     {
       "codigo": "PRE",
@@ -143,14 +143,14 @@
       "precioGYE": 47.5,
       "cierre": 48,
       "vpp": 5.4794,
-      "anterior": 50
+      "anterior": 48
     },
     {
       "codigo": "BVG",
       "emisor": "BOLSA DE VALORES DE GUAYAQUIL S.A. BVG",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 18,
+      "ruedasUIO": 17,
       "precioUIO": 2.72,
       "ruedasGYE": 6,
       "precioGYE": 2.65,
@@ -169,7 +169,7 @@
       "precioGYE": 4.05,
       "cierre": 4.24,
       "vpp": 1.7386,
-      "anterior": 4.23
+      "anterior": 4.24
     },
     {
       "codigo": "BRI",
@@ -286,7 +286,7 @@
       "precioGYE": 4.5,
       "cierre": 4.75,
       "vpp": 1.8951,
-      "anterior": 4.5
+      "anterior": 4.75
     },
     {
       "codigo": "COC",
@@ -334,7 +334,7 @@
       "nominal": 1,
       "ruedasUIO": 61,
       "precioUIO": 2.12,
-      "ruedasGYE": 40,
+      "ruedasGYE": 41,
       "precioGYE": 2.12,
       "cierre": 2.12,
       "vpp": 2.2458,
@@ -403,7 +403,7 @@
       "precioGYE": 2.58,
       "cierre": 2.58,
       "vpp": 1.0032,
-      "anterior": 2.57
+      "anterior": 2.58
     },
     {
       "codigo": "HFT",
@@ -566,7 +566,7 @@
       "emisor": "INGENIO AZUCARERO DEL NORTE COMPAÑIA DE ECONOMIA MIXTA IANCEM",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 2,
+      "ruedasUIO": 1,
       "precioUIO": 1,
       "ruedasGYE": 0,
       "precioGYE": null,
@@ -579,11 +579,11 @@
       "emisor": "INVERSANCARLOS",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 12,
-      "precioUIO": 2.3,
+      "ruedasUIO": 13,
+      "precioUIO": 2.29,
       "ruedasGYE": 7,
       "precioGYE": 2.29,
-      "cierre": 2.3,
+      "cierre": 2.29,
       "vpp": 2.9013,
       "anterior": 2.3
     },
@@ -724,7 +724,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 28,
+      "ruedasGYE": 27,
       "precioGYE": 7.7,
       "cierre": 7.7,
       "vpp": 3.7603,
@@ -741,7 +741,7 @@
       "precioGYE": 4.47,
       "cierre": 4.47,
       "vpp": 1.8945,
-      "anterior": 4.45
+      "anterior": 4.47
     },
     {
       "codigo": "RCG",
@@ -787,7 +787,7 @@
       "emisor": "SOCIEDAD AGRICOLA E IND. SAN CARLOS",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 4,
+      "ruedasUIO": 5,
       "precioUIO": 0.45,
       "ruedasGYE": 1,
       "precioGYE": null,
@@ -921,7 +921,7 @@
       "nominal": 4400,
       "ruedasUIO": 2,
       "precioUIO": 3850,
-      "ruedasGYE": 4,
+      "ruedasGYE": 5,
       "precioGYE": 3850,
       "cierre": 3850,
       "vpp": 4191.7612,
@@ -946,12 +946,12 @@
       "tipo": "Fondo de inversión",
       "nominal": 1,
       "ruedasUIO": 36,
-      "precioUIO": 1.074793,
+      "precioUIO": 1.07509,
       "ruedasGYE": 4,
       "precioGYE": 1.074793,
-      "cierre": 1.074793,
+      "cierre": 1.07509,
       "vpp": 1.0779,
-      "anterior": 1.074376
+      "anterior": 1.074793
     },
     {
       "codigo": "FCV",
@@ -1120,7 +1120,7 @@
       "precioGYE": 204,
       "cierre": 204,
       "vpp": null,
-      "anterior": 203
+      "anterior": 204
     },
     {
       "codigo": "FOM",
