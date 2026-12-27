@@ -1,0 +1,33 @@
+# Publica panorama593.com cada vez que cambia algo en el repositorio.
+# Antes de publicar crea una página por noticia (generar-paginas.mjs).
+name: Publicar la web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Crear una página por noticia
+        run: node generar-paginas.mjs . _sitio
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _sitio
+      - id: publicacion
+        uses: actions/deploy-pages@v5
