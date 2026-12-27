@@ -256,8 +256,8 @@ footer .redes a:hover{color:#fff;background:rgb(255 255 255/.12)}
 /* ---------- 3.7 Menú de secciones (se queda pegado arriba al bajar) ---------- */
 .sec{position:sticky;top:0;z-index:5;background:var(--bg);border-block:3px double var(--ink)}
 .sec .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.sec button{flex:none;background:none;border:0;padding:12px 11px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;border-bottom:3px solid transparent}
-.sec button[aria-pressed=true]{color:var(--cel);border-bottom-color:var(--cel)}  /* sección abierta */
+.sec button,.sec a{flex:none;background:none;border:0;padding:12px 11px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;border-bottom:3px solid transparent}
+.sec button[aria-pressed=true],.sec a[aria-current]{color:var(--cel);border-bottom-color:var(--cel)}  /* sección abierta */
 .sec .pub{margin-left:auto;color:var(--cel)}  /* botón "Redacción", a la derecha */
 
 /* ---------- 3.8 Franja de aviso celeste ---------- */
@@ -337,8 +337,8 @@ td .co{display:block;font-size:12.5px;color:var(--soft);white-space:normal}  /* 
 .nh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 26px;border-bottom:1px solid var(--line);margin-bottom:26px}
 .nh h2{font-weight:500;font-size:clamp(28px,3vw,36px);text-transform:uppercase;letter-spacing:0;padding-bottom:10px}
 .nh nav{display:flex;flex-wrap:wrap;gap:0 4px}
-.nh nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 12px;min-height:44px;text-transform:uppercase;font-size:14.5px;cursor:pointer}
-.nh nav button[aria-pressed=true]{border-bottom-color:var(--ink)}
+.nh nav button,.nh nav a{background:none;border:0;border-bottom:3px solid transparent;padding:10px 10px 12px;min-height:44px;text-transform:uppercase;font-size:14.5px;cursor:pointer}
+.nh nav button[aria-pressed=true],.nh nav a[aria-current]{border-bottom-color:var(--ink)}
 /* Dos columnas: noticia (izquierda) y bolsa + más leído (derecha, 320 px) */
 .ng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(24px,4vw,56px)}
 .sk{text-transform:uppercase;color:var(--soft);font-size:15px;margin:0 0 8px}               /* sección en gris */
@@ -610,13 +610,10 @@ const SECS = C.secciones || ["Portada", "Mercados"];
 //   { tipo: "nota", id: "..." }   la página de una noticia
 //   { tipo: "archivo" }           panorama593.com/noticias/
 //   { tipo: "accion", codigo: "SLU", resumen: "..." }   la ficha de una acción
-//   { tipo: "acciones" }          panorama593.com/acciones/ (la sección Mercados)
+//   { tipo: "seccion", seccion: "Economía" }   una sección: panorama593.com/economia/
 // Si abres el archivo en tu computadora no existe (null) y los enlaces usan "#nota-" y "#accion-".
 const PAGINA = window.PAGINA || null;
 const enSubpagina = !!PAGINA && PAGINA.tipo !== "inicio";
-
-// Va a otra parte del diario. Desde la página de una noticia, regresa antes a la portada.
-const irA = destino => { if (enSubpagina) location.href = "/#" + destino; else location.hash = destino; };
 
 
 
@@ -1118,6 +1115,15 @@ function textoAHtml(texto) {
 /* ---------- 5.9 Menú de secciones ---------- */
 
 let seccionActual = "Portada";
+
+// Dirección de cada sección: "Finanzas personales" → /finanzas-personales/
+const rutaSeccion = s => s === "Portada" ? "/" : `/${slug(s)}/`;
+
+// Pieza del menú para una sección. En internet es un enlace a su página;
+// en tu computadora, un botón que la dibuja aquí mismo.
+const piezaSeccion = (s, abierta, texto = s) => PAGINA
+  ? `<a href="${rutaSeccion(s)}"${abierta ? ' aria-current="true"' : ""}>${esc(texto)}</a>`
+  : `<button type="button" data-s="${esc(s)}" aria-pressed="${abierta}">${esc(texto)}</button>`;
 const menu = document.getElementById("secs");
 const vista = document.getElementById("view");
 const redaccion = document.getElementById("redaccion");
@@ -1127,8 +1133,12 @@ const redaccion = document.getElementById("redaccion");
 // (El botón "Redacción" se quitó: la Redacción es solo para ti, en #redaccion.)
 function dibujarMenu() {
   const enArchivo = PAGINA?.tipo === "archivo" || (!enSubpagina && location.hash === "#archivo");
-  menu.innerHTML = SECS.map(s => `<button type="button" data-s="${esc(s)}" aria-pressed="${!enArchivo && s === seccionActual}">${esc(s)}</button>`).join("")
-    + `<button type="button" data-archivo aria-pressed="${enArchivo}">Archivo</button>`;
+  menu.innerHTML = SECS.map(s => piezaSeccion(s, !enArchivo && s === seccionActual)).join("")
+    + (PAGINA ? `<a href="/noticias/"${enArchivo ? ' aria-current="true"' : ""}>Archivo</a>`
+              : `<button type="button" data-archivo aria-pressed="${enArchivo}">Archivo</button>`);
+  // En el celular el menú es más ancho que la pantalla: lo corre hasta la sección abierta
+  const abierta = menu.querySelector("[aria-current]");
+  if (abierta && abierta.offsetLeft + abierta.offsetWidth > menu.clientWidth) menu.scrollLeft = abierta.offsetLeft - 60;
 }
 
 
@@ -1235,7 +1245,7 @@ function dibujarPortada() {
       </aside>
     </section>
     <section class="blk">
-      <div class="blkh"><h2>Últimas noticias</h2><a class="by" href="#archivo" style="color:var(--cel)">Ver todas en el Archivo →</a></div>
+      <div class="blkh"><h2>Últimas noticias</h2><a class="by" href="${PAGINA ? "/noticias/" : "#archivo"}" style="color:var(--cel)">Ver todas en el Archivo →</a></div>
       <div class="grid">${ultimas.map(a => tarjeta(a)).join("")}</div>
     </section>
     <div id="bloque-inflacion"></div>
@@ -1284,7 +1294,7 @@ function dibujarNoticia(id) {
   const nota = NOTICIAS.find(x => x.id === id);
   if (!nota) {
     if (enSubpagina && vista.querySelector("article")) return;   // sin conexión a los datos: queda el texto que ya trae la página
-    vista.innerHTML = `<div class="empty">No encontramos esta noticia. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
+    vista.innerHTML = `<div class="empty">No encontramos esta noticia. <a href="${PAGINA ? "/" : "#portada"}" style="color:var(--cel)">Volver a la portada</a></div>`;
     return;
   }
   seccionActual = nota.s;
@@ -1303,7 +1313,7 @@ function dibujarNoticia(id) {
   vista.innerHTML = `<article class="nota">
     <!-- Cabecera: sección en grande y otras secciones -->
     <div class="nh"><h2>${esc(nota.s)}</h2>
-      <nav aria-label="Secciones">${otrasSecciones.map(x => `<button type="button" data-s="${esc(x)}" aria-pressed="${x === nota.s}">${esc(x)}</button>`).join("")}</nav>
+      <nav aria-label="Secciones">${otrasSecciones.map(x => piezaSeccion(x, x === nota.s)).join("")}</nav>
     </div>
     <div class="ng">
       <!-- Columna izquierda: la noticia -->
@@ -1317,7 +1327,7 @@ function dibujarNoticia(id) {
         <div class="nb">${G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml, nota.tb)}</div>
         <div class="tools">
           <button class="btn ghost" type="button" id="cp">Copiar enlace</button>
-          <a class="btn ghost" href="#portada">Ir a la portada</a>
+          <a class="btn ghost" href="${PAGINA ? "/" : "#portada"}">Ir a la portada</a>
           <span class="by" id="cpm" role="status"></span>
         </div>
       </div>
@@ -1427,7 +1437,7 @@ function dibujarFicha(codigo) {
   const destacada = mercado.q.find(q => q.c === codigo);
   if (!titulo && !destacada) {
     if (enSubpagina && vista.querySelector("article")) return;   // sin conexión a los datos: queda lo que ya trae la página
-    vista.innerHTML = `<div class="empty">No encontramos el título ${esc(codigo)}. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
+    vista.innerHTML = `<div class="empty">No encontramos el título ${esc(codigo)}. <a href="${PAGINA ? "/" : "#portada"}" style="color:var(--cel)">Volver a la portada</a></div>`;
     return;
   }
   const nombre = destacada?.n || titulo.emisor;
@@ -1486,7 +1496,7 @@ function dibujarFicha(codigo) {
     const noticias = claves.length ? NOTICIAS.filter(n => { const t = palabras(n.t + " " + n.d + " " + n.b); return claves.some(w => t.has(w)); }).slice(0, 4) : [];
 
     vista.innerHTML = `<article class="nota">
-      <div class="nh"><h2>Mercados</h2><nav aria-label="Volver"><button type="button" data-s="Mercados" aria-pressed="false">← Volver a Mercados</button></nav></div>
+      <div class="nh"><h2>Mercados</h2><nav aria-label="Volver">${piezaSeccion("Mercados", false, "← Volver a Mercados")}</nav></div>
       <p class="sk">${esc(titulo ? titulo.tipo : "Acción")}${titulo ? " · código " + esc(codigo) : ""}</p>
       <h1 class="nt">${esc(nombre)}</h1>
       ${PAGINA?.resumen ? `<p class="nd">${esc(PAGINA.resumen)}</p>` : ""}
@@ -1508,7 +1518,7 @@ function dibujarFicha(codigo) {
 
 
 /* ---------- 5.11b Archivo: todas las noticias, de la más nueva a la más vieja ----------
-   Se abre con el botón "Archivo" del menú (enlace: panorama593.com/#archivo).
+   Se abre con el botón "Archivo" del menú (enlace: panorama593.com/noticias/).
    Tiene un buscador (busca en titular, entradilla y texto, sin importar
    tildes ni mayúsculas) y una lista para elegir la sección.
    Muestra las noticias de 30 en 30, agrupadas por mes; el botón
@@ -1526,7 +1536,8 @@ const mesDe = f => { const t = aFecha(f).toLocaleDateString("es-EC", { month: "l
 // Dibuja la página: título, casillas y un espacio vacío para la lista
 function dibujarArchivo() {
   redaccion.hidden = true;                                  // la Redacción no se muestra aquí
-  document.title = "Archivo · " + (C.nombre || "Diario");
+  dibujarCinta();
+  if (!enSubpagina) document.title = "Archivo · " + (C.nombre || "Diario");
   cuantasVer = POR_PAGINA;
   const opciones = SECS.filter(s => s !== "Portada").map(s => `<option>${esc(s)}</option>`).join("");
   vista.innerHTML = `
@@ -1583,18 +1594,14 @@ function mostrarPagina() {
   if (PAGINA?.tipo === "nota") { dibujarNoticia(PAGINA.id); return; }      // página propia de una noticia
   if (PAGINA?.tipo === "archivo") { dibujarMenu(); dibujarArchivo(); return; }
   if (PAGINA?.tipo === "accion") { dibujarFicha(PAGINA.codigo); return; }  // página propia de una acción
-  if (PAGINA?.tipo === "acciones") { seccionActual = "Mercados"; dibujarMenu(); dibujarPortada(); return; }
+  if (PAGINA?.tipo === "seccion") { seccionActual = PAGINA.seccion; dibujarMenu(); dibujarPortada(); return; }   // página de una sección
   let destino = location.hash.slice(1);
   // Enlace antiguo (#nota-...): va a la página propia de esa noticia
   if (PAGINA && destino.startsWith("nota-")) { location.replace("/noticias/" + destino.slice(5).replace(/[^a-z0-9-].*$/, "") + "/"); return; }
   if (PAGINA && destino.startsWith("accion-")) { location.replace("/acciones/" + slug(destino.slice(7)) + "/"); return; }
-  // Vienes de una noticia y elegiste una sección del menú (#seccion-economia)
-  if (destino.startsWith("seccion-")) {
-    seccionActual = SECS.find(s => slug(s) === destino.slice(8)) || "Portada";
-    paginaActual = 1;
-    history.replaceState(null, "", location.pathname);
-    destino = "";
-  }
+  if (PAGINA && destino === "archivo") { location.replace("/noticias/"); return; }
+  // Quita "#portada" de la barra de direcciones: queda solo panorama593.com
+  if (PAGINA && destino === "portada") { history.replaceState(null, "", location.pathname + location.search); destino = ""; }
   dibujarMenu();                                          // marca en el menú dónde estás
   if (destino.startsWith("nota-")) { dibujarNoticia(destino.slice(5)); return; }
   if (destino === "archivo") { dibujarArchivo(); return; }
@@ -1621,7 +1628,6 @@ document.addEventListener("click", e => {
   if (botonSeccion) {
     seccionActual = botonSeccion.dataset.s;
     paginaActual = 1;                                   // una sección nueva empieza en su página 1
-    if (enSubpagina) { irA("seccion-" + slug(seccionActual)); return; }   // desde la página de una noticia
     // Si estabas leyendo una noticia o en el Archivo, vuelve al diario
     if (location.hash.startsWith("#nota-") || location.hash.startsWith("#accion-") || location.hash === "#archivo") { location.hash = "portada"; return; }
     dibujarMenu();
@@ -1647,7 +1653,7 @@ document.addEventListener("click", e => {
     return;
   }
   // Botón "Archivo": abre la página con todas las noticias
-  if (e.target.closest("[data-archivo]")) { irA("archivo"); return; }
+  if (e.target.closest("[data-archivo]")) { location.hash = "archivo"; return; }
   // Botón "Redacción": baja hasta las herramientas
   const botonIr = e.target.closest("[data-go]");
   if (botonIr) { document.getElementById(botonIr.dataset.go).scrollIntoView({ behavior: "smooth" }); return; }

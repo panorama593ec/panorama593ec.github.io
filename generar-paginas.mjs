@@ -8,7 +8,7 @@
                                    resumen, foto y texto (lo que lee Google)
      noticias/index.html           la lista de todas las noticias
      acciones/slu/index.html       una página por acción, con precio y datos
-     acciones/index.html           la lista de todas las acciones
+     mercados/, economia/, ...     una página por sección del menú
      sitemap.xml y robots.txt      el mapa del sitio para los buscadores
      404.html                      aviso cuando un enlace no existe
    No cambia ningún archivo del repositorio.
@@ -144,7 +144,7 @@ const comoJson = o => JSON.stringify(o).replace(/</g, "\\u003c");
 function pagina({ info, titulo, descripcion, url, imagen, tipo = "website", indexar = true, extra = "", datos, contenido }) {
   const sub = info.tipo !== "inicio";
   // Los enlaces antiguos (#nota-...) saltan a la página nueva antes de dibujar nada
-  const salto = sub ? "" : `var m=location.hash.match(/^#nota-([a-z0-9-]+)/);if(m)location.replace("/noticias/"+m[1]+"/");m=location.hash.match(/^#accion-([A-Za-z0-9-]+)/);if(m)location.replace("/acciones/"+m[1].toLowerCase()+"/");`;
+  const salto = sub ? "" : `var m=location.hash.match(/^#nota-([a-z0-9-]+)/);if(m)location.replace("/noticias/"+m[1]+"/");m=location.hash.match(/^#accion-([A-Za-z0-9-]+)/);if(m)location.replace("/acciones/"+m[1].toLowerCase()+"/");if(location.hash==="#archivo")location.replace("/noticias/");`;
   const cabeza = `<base href="/">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(descripcion)}">
@@ -188,7 +188,7 @@ for (const n of NOTICIAS) {
       author: slug(n.a) === "redaccion" ? { "@type": "Organization", name: NOMBRE, url: SITIO + "/" } : { "@type": "Person", name: n.a },
       publisher: editor
     },
-    contenido: `<article class="nota"><div class="nh"><h2>${esc(n.s)}</h2></div><div class="ng"><div>
+    contenido: `<article class="nota"><div class="nh"><h2><a href="/${slug(n.s)}/">${esc(n.s)}</a></h2></div><div class="ng"><div>
 <p class="sk">${esc(n.s)}</p>
 <h1 class="nt">${esc(n.t)}</h1>
 <p class="nd">${esc(n.d)}</p>
@@ -247,8 +247,8 @@ for (const x of ACCIONES) {
     imagen: SITIO + "/img/compartir.png", indexar: x.conDatos,
     datos: { "@context": "https://schema.org", "@type": "WebPage", name: titulo.replace(` | ${NOMBRE}`, ""), description: x.resumen, url: urlAccion(x), dateModified: x.f, inLanguage: "es-EC", publisher: editor,
       breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Acciones", item: SITIO + "/acciones/" }, { "@type": "ListItem", position: 2, name: x.nombre, item: urlAccion(x) }] } },
-    contenido: `<article class="nota"><div class="nh"><h2>Mercados</h2></div>
+        { "@type": "ListItem", position: 1, name: "Mercados", item: SITIO + "/mercados/" }, { "@type": "ListItem", position: 2, name: x.nombre, item: urlAccion(x) }] } },
+    contenido: `<article class="nota"><div class="nh"><h2><a href="/mercados/">Mercados</a></h2></div>
 <p class="sk">${esc(x.t?.tipo || "Acción")} · código ${esc(x.codigo)}</p>
 <h1 class="nt">${esc(x.nombre)}</h1>
 <p class="nd">${esc(x.resumen)}</p>
@@ -257,21 +257,50 @@ for (const x of ACCIONES) {
   x.precios.length ? dato("Máximo", precio(Math.max(...x.precios)), "del historial") + dato("Mínimo", precio(Math.min(...x.precios)), "del historial") : ""}${
   x.t ? dato("VPP", precio(x.t.vpp), "valor en libros por título") + dato("Ruedas en el trimestre", String(x.ruedas), `Quito ${x.t.ruedasUIO || 0} · Guayaquil ${x.t.ruedasGYE || 0}`) + dato("Valor nominal", precio(x.t.nominal), x.t.tipo) : ""}</div>
 <p class="note">Información referencial con fines informativos. No es una recomendación de compra o venta.</p>
-<p><a href="/acciones/">Ver todas las acciones</a></p></article>`
-  }));
-}
-if (ACCIONES.length) {
-  const f = esFecha(vector?.fecha) ? vector.fecha : hoy;
-  const descripcion = `Precios de cierre de las acciones, fondos y fideicomisos de las bolsas de Quito y Guayaquil al ${fechaTexto(f)}: variación, historial y valor en libros.`;
-  escribir("acciones/index.html", pagina({
-    info: { tipo: "acciones" }, titulo: `Acciones de la bolsa de Ecuador: precios de Quito y Guayaquil | ${NOMBRE}`, descripcion,
-    url: SITIO + "/acciones/", imagen: SITIO + "/img/compartir.png",
-    datos: { "@context": "https://schema.org", "@type": "CollectionPage", name: "Acciones de la bolsa de Ecuador", description: descripcion, url: SITIO + "/acciones/", inLanguage: "es-EC", publisher: editor },
-    contenido: `<h1>Acciones de la bolsa de Ecuador</h1><p>${esc(descripcion)}</p><ul>${ACCIONES.map(x => `<li><a href="/acciones/${x.id}/">${esc(x.nombre)} (${esc(x.codigo)})</a>: ${esc(precio(x.cierre))}</li>`).join("")}</ul>`
+<p><a href="/mercados/">Ver todas las acciones</a></p></article>`
   }));
 }
 
-/* ---------- 6. Portada, lista de noticias, mapa del sitio y página 404 ---------- */
+/* ---------- 6. Una página por sección: /mercados/, /economia/, ... ---------- */
+// Texto con el que cada sección sale en Google. Si agregas una sección en la PARTE 1
+// de index.html y no está aquí, se usa un texto general.
+const TEXTOS = {
+  "mercados": ["Mercados: acciones y bolsa de valores de Ecuador", "Precios de las acciones en las bolsas de Quito y Guayaquil, ECUINDEX, montos negociados y hechos relevantes del mercado de valores de Ecuador."],
+  "economia": ["Economía de Ecuador: noticias y análisis", "Noticias de la economía de Ecuador: inflación, empleo, comercio exterior, combustibles y crecimiento."],
+  "empresas": ["Empresas de Ecuador: noticias y negocios", "Noticias de empresas en Ecuador: ventas, inversiones, adquisiciones y negocios."],
+  "banca": ["Banca de Ecuador: noticias y resultados", "Noticias de la banca en Ecuador: depósitos, créditos y resultados de los bancos."],
+  "finanzas-personales": ["Finanzas personales: ahorro e inversión en Ecuador", "Guías sencillas de finanzas personales para Ecuador: ahorro, inversión y cómo entender la bolsa."],
+  "internacional": ["Internacional: noticias económicas del mundo", "Noticias económicas internacionales y su efecto en Ecuador."],
+  "opinion": ["Opinión: análisis de economía y finanzas", "Columnas y análisis sobre economía, empresas y finanzas de Ecuador."]
+};
+const SECCIONES = SECS.filter(s => s !== "Portada" && slug(s)).map(s => {
+  const notas = NOTICIAS.filter(n => n.s === s), esMercados = slug(s) === "mercados";
+  return { s, id: slug(s), url: `${SITIO}/${slug(s)}/`, notas, esMercados, conDatos: notas.length > 0 || (esMercados && ACCIONES.length > 0) };
+});
+for (const x of SECCIONES) {
+  if (fs.existsSync(path.join(SALIDA, x.id))) {
+    console.log(`::error::La sección "${x.s}" necesita la dirección /${x.id}/, que ya usa una carpeta de la web. Cámbiale el nombre a la sección.`);
+    process.exit(1);
+  }
+  const [titulo, descripcion] = TEXTOS[x.id] || [`${x.s}: noticias de Ecuador`, `Noticias de ${x.s} en ${NOMBRE}, diario de economía y mercados del Ecuador.`];
+  const f = [x.notas[0]?.f, x.esMercados ? vector?.fecha : ""].filter(esFecha).sort().pop();
+  Object.assign(x, { f });
+  escribir(`${x.id}/index.html`, pagina({
+    info: { tipo: "seccion", seccion: x.s }, titulo: `${titulo} | ${NOMBRE}`, descripcion, url: x.url, imagen: SITIO + "/img/compartir.png", indexar: x.conDatos,
+    datos: { "@context": "https://schema.org", "@type": "CollectionPage", name: titulo, description: descripcion, url: x.url, inLanguage: "es-EC", publisher: editor },
+    contenido: `<div class="blkh"><h2>${esc(x.s)}</h2></div><div class="grid">${x.notas.map(n =>
+      `<a class="card" href="/noticias/${n.id}/"><div><span class="kick">${esc(n.s)}</span> <span class="by">· ${esc(n.a)} · ${esc(fechaCorta(n.f))}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p></a>`).join("")}</div>${
+      x.esMercados ? `<h2>Acciones, fondos y fideicomisos</h2><ul>${ACCIONES.map(a => `<li><a href="/acciones/${a.id}/">${esc(a.nombre)} (${esc(a.codigo)})</a>: ${esc(precio(a.cierre))}</li>`).join("")}</ul>` : ""}`
+  }));
+}
+// /acciones/ (sin código) lleva a la sección Mercados, que tiene la lista completa
+if (ACCIONES.length) escribir("acciones/index.html", `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Acciones de la bolsa de Ecuador | ${esc(NOMBRE)}</title>
+<link rel="canonical" href="${SITIO}/mercados/"><meta http-equiv="refresh" content="0; url=/mercados/"></head>
+<body><p><a href="/mercados/">Ver las acciones en Mercados</a></p></body></html>
+`);
+
+/* ---------- 7. Portada, lista de noticias, mapa del sitio y página 404 ---------- */
 const lema = plantilla.match(/<meta name="description" content="([^"]*)"/)?.[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&") || NOMBRE;
 const compartir = SITIO + "/img/compartir.png";
 escribir("index.html", pagina({
@@ -289,7 +318,7 @@ escribir("noticias/index.html", pagina({
 const direccion = (url, f) => `  <url><loc>${esc(url)}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`;
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...(ACCIONES.length ? [direccion(SITIO + "/acciones/")] : []),
+${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...SECCIONES.filter(x => x.conDatos).map(x => direccion(x.url, x.f)),
   ...NOTICIAS.map(n => direccion(urlDe(n), n.f)), ...ACCIONES.filter(x => x.conDatos).map(x => direccion(urlAccion(x), x.f))].join("\n")}
 </urlset>
 `);
@@ -304,7 +333,7 @@ if (!fs.existsSync(path.join(ORIGEN, "404.html"))) escribir("404.html", `<!DOCTY
 <h1>No encontramos esta página</h1>
 <p>Puede que el titular de la noticia haya cambiado.</p>
 <div id="s" hidden><p>¿Buscabas una de estas?</p><ul id="l"></ul></div>
-<p><a href="/noticias/">Ver todas las noticias</a> · <a href="/acciones/">Acciones</a> · <a href="/">Ir a la portada</a></p>
+<p><a href="/noticias/">Ver todas las noticias</a> · <a href="/mercados/">Mercados</a> · <a href="/">Ir a la portada</a></p>
 <script>
 // Sugiere las noticias cuyo enlace se parece más al que se escribió
 var N=${comoJson(NOTICIAS.map(n => [n.id, n.t]))};
@@ -315,4 +344,4 @@ N.map(function(n){var q=n[0].split("-");return [p.filter(function(w){return q.in
 </script></body></html>
 `);
 
-console.log(`Listo: ${NOTICIAS.length} noticias y ${ACCIONES.length} acciones con página propia, y el mapa del sitio.`);
+console.log(`Listo: ${NOTICIAS.length} noticias, ${ACCIONES.length} acciones con página propia, ${SECCIONES.length} secciones y el mapa del sitio.`);
