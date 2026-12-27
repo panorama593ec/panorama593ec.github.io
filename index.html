@@ -604,6 +604,20 @@ const C = window.DIARIO || {};
 // La lista de secciones del menú
 const SECS = C.secciones || ["Portada", "Mercados"];
 
+// ¿En qué página estamos? Al publicar, GitHub ejecuta generar-paginas.mjs, que crea
+// una página por noticia (panorama593.com/noticias/titular/) y escribe aquí cuál es:
+//   { tipo: "inicio" }            la portada
+//   { tipo: "nota", id: "..." }   la página de una noticia
+//   { tipo: "archivo" }           panorama593.com/noticias/
+//   { tipo: "accion", codigo: "SLU", resumen: "..." }   la ficha de una acción
+//   { tipo: "acciones" }          panorama593.com/acciones/ (la sección Mercados)
+// Si abres el archivo en tu computadora no existe (null) y los enlaces usan "#nota-" y "#accion-".
+const PAGINA = window.PAGINA || null;
+const enSubpagina = !!PAGINA && PAGINA.tipo !== "inicio";
+
+// Va a otra parte del diario. Desde la página de una noticia, regresa antes a la portada.
+const irA = destino => { if (enSubpagina) location.href = "/#" + destino; else location.hash = destino; };
+
 
 
 /* ---------- 5.2 Herramientas pequeñas ---------- */
@@ -687,7 +701,7 @@ const seccionDe = x => {
 //   im = fotos entre párrafos, gr = gráficos entre párrafos, tb = tablas (ver graficos.js)
 // Empieza vacía: se llena en la 5.16, cuando llega el archivo noticias.json.
 let NOTICIAS = [];
-const prepararNoticias = lista => lista
+const prepararNoticias = lista => sinRepetir(lista
   .filter(n => n && n.titulo)
   .map(n => ({
     id: slug(n.titulo),
@@ -704,7 +718,21 @@ const prepararNoticias = lista => lista
     gr: Array.isArray(n.graficos) ? n.graficos : [],   // gr = gráficos entre párrafos ([[grafico N]])
     tb: Array.isArray(n.tablas) ? n.tablas : []        // tb = tablas entre párrafos ([[tabla N]])
   }))
-  .sort((x, y) => x.f < y.f ? 1 : x.f > y.f ? -1 : 0);
+  .sort((x, y) => x.f < y.f ? 1 : x.f > y.f ? -1 : 0));
+
+// Si dos titulares empiezan igual, tendrían el mismo enlace. La más antigua conserva
+// el suyo y a las demás se les suma la fecha. (generar-paginas.mjs hace lo mismo.)
+function sinRepetir(notas) {
+  const usados = new Set();
+  for (const n of [...notas].reverse()) {
+    const base = n.id || "nota";
+    let id = base;
+    for (let i = 1; usados.has(id); i++) id = base + "-" + n.f + (i > 1 ? "-" + i : "");
+    usados.add(id);
+    n.id = id;
+  }
+  return notas;
+}
 
 
 /* ---------- 5.6 Marca: nombre, lema, colores y avisos ---------- */
@@ -753,9 +781,9 @@ const ICONOS_REDES = {
 
 /* ---------- 5.7 Cinta, tablas y gráficos de cotizaciones ---------- */
 
-// Enlace a la ficha de una acción: el archivo + "#accion-" + su código.
+// Enlace a la ficha de una acción: /acciones/slu/ en internet, #accion-SLU en tu computadora.
 // Desde las tablas se abre en pestaña nueva (como las noticias).
-const enlaceAccion = (codigo, mismaPestana) => `href="#accion-${encodeURIComponent(codigo)}"`
+const enlaceAccion = (codigo, mismaPestana) => `href="${PAGINA ? `/acciones/${slug(codigo)}/` : `#accion-${encodeURIComponent(codigo)}`}"`
   + (mismaPestana ? "" : ` target="_blank" rel="noopener"`);
 
 // Cinta en movimiento: código, precio y variación de cada acción
@@ -1042,9 +1070,10 @@ function dibujarGrafico() {
 // Línea "Sección · Autor · Fecha"
 const meta = a => `<span class="kick">${esc(a.s)}</span> <span class="by">· ${esc(a.a)} · ${esc(fechaCorta(a.f))}</span>`;
 
-// Enlace a una noticia. Desde la portada se abre en pestaña nueva;
+// Enlace a una noticia: /noticias/titular/ en internet, #nota-titular en tu computadora.
+// Desde la portada se abre en pestaña nueva;
 // dentro de una noticia (mismaPestana = true) se abre en la misma pestaña.
-const enlace = (a, mismaPestana) => `href="#nota-${esc(a.id)}"` + (mismaPestana ? "" : ` target="_blank" rel="noopener"`);
+const enlace = (a, mismaPestana) => `href="${PAGINA ? `/noticias/${esc(a.id)}/` : `#nota-${esc(a.id)}`}"` + (mismaPestana ? "" : ` target="_blank" rel="noopener"`);
 
 // Foto de una noticia (si tiene). loading="lazy" = se carga solo al llegar a ella
 const foto = a => a.i ? `<img class="foto" src="${esc(a.i)}" alt="${esc(a.p || a.t)}" loading="lazy">` : "";
@@ -1097,7 +1126,7 @@ const redaccion = document.getElementById("redaccion");
 // Si estás en el Archivo, se marca "Archivo" en vez de una sección.
 // (El botón "Redacción" se quitó: la Redacción es solo para ti, en #redaccion.)
 function dibujarMenu() {
-  const enArchivo = location.hash === "#archivo";
+  const enArchivo = PAGINA?.tipo === "archivo" || (!enSubpagina && location.hash === "#archivo");
   menu.innerHTML = SECS.map(s => `<button type="button" data-s="${esc(s)}" aria-pressed="${!enArchivo && s === seccionActual}">${esc(s)}</button>`).join("")
     + `<button type="button" data-archivo aria-pressed="${enArchivo}">Archivo</button>`;
 }
@@ -1226,8 +1255,9 @@ function dibujarPortada() {
 
 
 /* ---------- 5.11 Página de cada noticia ----------
-   Cada noticia tiene su propio enlace: el archivo + "#nota-" + su slug.
-   Por ejemplo:  diario.html#nota-fondo-de-emergencia-cuantos-meses-de-gastos-guardar */
+   Cada noticia tiene su propia página, que crea generar-paginas.mjs:
+   panorama593.com/noticias/fondo-de-emergencia-cuantos-meses-de-gastos-guardar/
+   Los enlaces antiguos (#nota-...) llevan solos a la dirección nueva. */
 
 // Palabras importantes de un texto (de más de 4 letras, sin tildes)
 const palabras = t => new Set(t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 4));
@@ -1253,6 +1283,7 @@ function similares(nota, cuantas) {
 function dibujarNoticia(id) {
   const nota = NOTICIAS.find(x => x.id === id);
   if (!nota) {
+    if (enSubpagina && vista.querySelector("article")) return;   // sin conexión a los datos: queda el texto que ya trae la página
     vista.innerHTML = `<div class="empty">No encontramos esta noticia. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
     return;
   }
@@ -1304,12 +1335,14 @@ function dibujarNoticia(id) {
     </section>
   </article>`;
   G593.montar(vista, nota.gr);                              // dibuja los gráficos (graficos.js)
-  window.scrollTo(0, 0);
+  if (!enSubpagina) window.scrollTo(0, 0);                  // en su propia página no se mueve a quien ya está leyendo
 }
 
 
 /* ---------- 5.11c Ficha de cada acción, fondo o fideicomiso ----------
-   Se abre al pulsar un código en cualquier tabla (enlace #accion-SLU).
+   Se abre al pulsar un código en cualquier tabla. Cada una tiene su propia
+   página, que crea generar-paginas.mjs: panorama593.com/acciones/slu/
+   (los enlaces antiguos #accion-SLU llevan solos a la dirección nueva).
    Usa historico.json: cada Excel que cargas en /actualizar le suma un
    día. Por eso los gráficos se van llenando con el tiempo: con 1 día
    solo hay datos; desde 2 días aparecen las líneas.
@@ -1393,16 +1426,19 @@ function dibujarFicha(codigo) {
   const titulo = [...(vector?.acciones || []), ...(vector?.fondos || [])].find(x => x.codigo === codigo);
   const destacada = mercado.q.find(q => q.c === codigo);
   if (!titulo && !destacada) {
+    if (enSubpagina && vista.querySelector("article")) return;   // sin conexión a los datos: queda lo que ya trae la página
     vista.innerHTML = `<div class="empty">No encontramos el título ${esc(codigo)}. <a href="#portada" style="color:var(--cel)">Volver a la portada</a></div>`;
     return;
   }
   const nombre = destacada?.n || titulo.emisor;
-  document.title = codigo + " · " + nombre + " | " + (C.nombre || "Diario");
-  vista.innerHTML = `<div class="espera">Cargando el historial de ${esc(codigo)}…</div>`;
-  window.scrollTo(0, 0);
+  if (!enSubpagina) {                                       // su propia página ya trae el título y los datos
+    document.title = codigo + " · " + nombre + " | " + (C.nombre || "Diario");
+    vista.innerHTML = `<div class="espera">Cargando el historial de ${esc(codigo)}…</div>`;
+    window.scrollTo(0, 0);
+  }
 
   pedirHistorico().then(hist => {
-    if (location.hash !== "#accion-" + encodeURIComponent(codigo)) return;   // ya te fuiste a otra página
+    if (!enSubpagina && location.hash !== "#accion-" + encodeURIComponent(codigo)) return;   // ya te fuiste a otra página
     // Serie de este código: un punto por día que tenga datos
     const dias = hist.dias.filter(d => d.p && d.p[codigo]).map(d => {
       const [c, u, g, ru, rg, vpp] = d.p[codigo];
@@ -1453,6 +1489,7 @@ function dibujarFicha(codigo) {
       <div class="nh"><h2>Mercados</h2><nav aria-label="Volver"><button type="button" data-s="Mercados" aria-pressed="false">← Volver a Mercados</button></nav></div>
       <p class="sk">${esc(titulo ? titulo.tipo : "Acción")}${titulo ? " · código " + esc(codigo) : ""}</p>
       <h1 class="nt">${esc(nombre)}</h1>
+      ${PAGINA?.resumen ? `<p class="nd">${esc(PAGINA.resumen)}</p>` : ""}
       <p class="by">Datos al ${esc(fechaLarga(fechaDatos))}. Fuente: vector de precios de las bolsas de valores de Quito y Guayaquil.</p>
       <div class="kpis">${kpis}</div>
       <div class="grafs">
@@ -1543,7 +1580,21 @@ function listarArchivo() {
    si es "#archivo", el Archivo; si empieza por "#accion-", la ficha de esa
    acción; si no, la portada (o la sección elegida).                       */
 function mostrarPagina() {
-  const destino = location.hash.slice(1);
+  if (PAGINA?.tipo === "nota") { dibujarNoticia(PAGINA.id); return; }      // página propia de una noticia
+  if (PAGINA?.tipo === "archivo") { dibujarMenu(); dibujarArchivo(); return; }
+  if (PAGINA?.tipo === "accion") { dibujarFicha(PAGINA.codigo); return; }  // página propia de una acción
+  if (PAGINA?.tipo === "acciones") { seccionActual = "Mercados"; dibujarMenu(); dibujarPortada(); return; }
+  let destino = location.hash.slice(1);
+  // Enlace antiguo (#nota-...): va a la página propia de esa noticia
+  if (PAGINA && destino.startsWith("nota-")) { location.replace("/noticias/" + destino.slice(5).replace(/[^a-z0-9-].*$/, "") + "/"); return; }
+  if (PAGINA && destino.startsWith("accion-")) { location.replace("/acciones/" + slug(destino.slice(7)) + "/"); return; }
+  // Vienes de una noticia y elegiste una sección del menú (#seccion-economia)
+  if (destino.startsWith("seccion-")) {
+    seccionActual = SECS.find(s => slug(s) === destino.slice(8)) || "Portada";
+    paginaActual = 1;
+    history.replaceState(null, "", location.pathname);
+    destino = "";
+  }
   dibujarMenu();                                          // marca en el menú dónde estás
   if (destino.startsWith("nota-")) { dibujarNoticia(destino.slice(5)); return; }
   if (destino === "archivo") { dibujarArchivo(); return; }
@@ -1570,6 +1621,7 @@ document.addEventListener("click", e => {
   if (botonSeccion) {
     seccionActual = botonSeccion.dataset.s;
     paginaActual = 1;                                   // una sección nueva empieza en su página 1
+    if (enSubpagina) { irA("seccion-" + slug(seccionActual)); return; }   // desde la página de una noticia
     // Si estabas leyendo una noticia o en el Archivo, vuelve al diario
     if (location.hash.startsWith("#nota-") || location.hash.startsWith("#accion-") || location.hash === "#archivo") { location.hash = "portada"; return; }
     dibujarMenu();
@@ -1595,7 +1647,7 @@ document.addEventListener("click", e => {
     return;
   }
   // Botón "Archivo": abre la página con todas las noticias
-  if (e.target.closest("[data-archivo]")) { location.hash = "archivo"; return; }
+  if (e.target.closest("[data-archivo]")) { irA("archivo"); return; }
   // Botón "Redacción": baja hasta las herramientas
   const botonIr = e.target.closest("[data-go]");
   if (botonIr) { document.getElementById(botonIr.dataset.go).scrollIntoView({ behavior: "smooth" }); return; }
