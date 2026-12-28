@@ -133,3 +133,16 @@
 .g-zoom p{margin:0;padding:10px 14px;font-size:14px;color:var(--soft)}
 .g-zoom button{position:absolute;top:8px;right:8px;min-width:44px;min-height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;font-size:18px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.g-chips button,.g-per button{transition:none}}
+
+/* ---------- Página "Quiénes somos": personas del equipo ---------- */
+.equipo{display:grid;gap:20px;margin:0 0 1.4em;max-width:760px}
+.persona{display:flex;gap:18px;align-items:flex-start}
+.persona img{width:104px;height:104px;flex:none;object-fit:cover;border-radius:50%}
+.persona h4{font-size:21px;line-height:1.2;margin:0 0 2px}
+.nb .persona p{margin:0 0 .5em}
+.nb .persona .cargo{font-family:"Public Sans",sans-serif;font-size:14.5px;color:var(--soft)}
+.persona .cargo a{color:var(--cel);text-decoration:underline}
+@media(max-width:520px){.persona img{width:72px;height:72px}}
+
+/* ---------- Enlaces dentro del texto de las noticias ---------- */
+.nb p a,.nb li a,.nb td a{color:var(--cel);text-decoration:underline;text-underline-offset:3px}

@@ -9,6 +9,7 @@
      noticias/index.html           la lista de todas las noticias
      acciones/slu/index.html       una página por acción, con precio y datos
      mercados/, economia/, ...     una página por sección del menú
+     quienes-somos/index.html      la página "Quiénes somos", si ya la publicaste
      sitemap.xml y robots.txt      el mapa del sitio para los buscadores
      404.html                      aviso cuando un enlace no existe
    No cambia ningún archivo del repositorio.
@@ -18,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 const SITIO = "https://panorama593.com";
 const ORIGEN = path.resolve(process.argv[2] || ".");
@@ -38,7 +40,15 @@ const escribir = (ruta, texto) => {
   fs.writeFileSync(destino, texto);
 };
 
-const plantilla = fs.readFileSync(path.join(ORIGEN, "index.html"), "utf8");
+// Agrega la versión a graficos.js y graficos.css (?v=...), para que el navegador de los
+// lectores no use una copia vieja guardada cuando esos archivos cambian.
+const conVersion = html => html.replace(/((?:src|href)="(?:\.\.\/)?)(graficos\.(?:js|css))"/g, (todo, antes, archivo) => {
+  const ruta = path.join(ORIGEN, archivo);
+  return fs.existsSync(ruta) ? `${antes}${archivo}?v=${createHash("sha1").update(fs.readFileSync(ruta)).digest("hex").slice(0, 8)}"` : todo;
+});
+const plantilla = conVersion(fs.readFileSync(path.join(ORIGEN, "index.html"), "utf8"));
+const redactar = path.join(SALIDA, "redactar", "index.html");
+if (fs.existsSync(redactar)) fs.writeFileSync(redactar, conVersion(fs.readFileSync(redactar, "utf8")));
 if (!plantilla.includes("window.PAGINA")) {
   // index.html antiguo: no sabe usar las páginas nuevas. La web sale como antes.
   console.log("::warning::index.html es una versión antigua: se publicó la web sin páginas por noticia.");
@@ -65,6 +75,8 @@ function leerDatos(nombre, obligatorio) {
 }
 let lista = leerDatos("noticias.json", true);
 const vector = leerDatos("vector.json"), cotizaciones = leerDatos("cotizaciones.json"), historico = leerDatos("historico.json");
+const quienes = leerDatos("quienes-somos.json"), hayQuienes = !!String(quienes?.presentacion || "").trim();
+const PERSONAS = hayQuienes ? (quienes.personas || []).filter(p => p?.nombre?.trim()) : [];
 lista = (Array.isArray(lista) ? lista : []).concat(ventana.NOTAS || []);
 
 // Las mismas reglas que index.html (5.2 y 5.5)
@@ -96,7 +108,7 @@ const fechaCorta = f => fecha(f, { day: "numeric", month: "long" });
 
 // Copia de textoAHtml (index.html, 5.8)
 function textoAHtml(texto) {
-  const enLinea = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const enLinea = G593?.enLinea || (t => esc(t).replace(/\[([^\[\]]+)\]\([^\s()]+\)/g, "$1").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"));
   let html = "";
   for (const bloque of texto.split(/\n\s*\n/)) {
     let abierta = null, parrafo = [];
@@ -142,6 +154,7 @@ const absoluta = src => /^https?:/.test(src) ? src : SITIO + "/" + src.replace(/
 const comoJson = o => JSON.stringify(o).replace(/</g, "\\u003c");
 
 function pagina({ info, titulo, descripcion, url, imagen, tipo = "website", indexar = true, extra = "", datos, contenido }) {
+  if (hayQuienes) info = { ...info, quienes: true };          // muestra el enlace del pie de página
   const sub = info.tipo !== "inicio";
   // Los enlaces antiguos (#nota-...) saltan a la página nueva antes de dibujar nada
   const salto = sub ? "" : `var m=location.hash.match(/^#nota-([a-z0-9-]+)/);if(m)location.replace("/noticias/"+m[1]+"/");m=location.hash.match(/^#accion-([A-Za-z0-9-]+)/);if(m)location.replace("/acciones/"+m[1].toLowerCase()+"/");if(location.hash==="#archivo")location.replace("/noticias/");`;
@@ -174,31 +187,6 @@ ${extra}<script type="application/ld+json">${comoJson(datos)}</script>
 const editor = { "@type": "Organization", name: NOMBRE, url: SITIO + "/", logo: { "@type": "ImageObject", url: SITIO + "/img/icono-512.png" } };
 const urlDe = n => `${SITIO}/noticias/${n.id}/`;
 const similares = n => NOTICIAS.filter(x => x !== n).sort((x, y) => (y.s === n.s) - (x.s === n.s)).slice(0, 6);
-
-for (const n of NOTICIAS) {
-  const imagen = n.i ? absoluta(n.i) : n.im[0]?.src ? absoluta(n.im[0].src) : SITIO + "/img/compartir.png";
-  const minutos = Math.max(1, Math.round(n.b.split(/\s+/).length / 200));
-  const descripcion = n.d || n.b.replace(/\[\[.*?\]\]|[#*]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
-  escribir(`noticias/${n.id}/index.html`, pagina({
-    info: { tipo: "nota", id: n.id }, titulo: `${n.t} | ${NOMBRE}`, descripcion, url: urlDe(n), imagen, tipo: "article",
-    extra: `<meta property="article:published_time" content="${n.f}">\n<meta property="article:section" content="${esc(n.s)}">\n`,
-    datos: {
-      "@context": "https://schema.org", "@type": "NewsArticle", headline: n.t, description: descripcion, image: [imagen],
-      datePublished: n.f, articleSection: n.s, inLanguage: "es-EC", mainEntityOfPage: urlDe(n),
-      author: slug(n.a) === "redaccion" ? { "@type": "Organization", name: NOMBRE, url: SITIO + "/" } : { "@type": "Person", name: n.a },
-      publisher: editor
-    },
-    contenido: `<article class="nota"><div class="nh"><h2><a href="/${slug(n.s)}/">${esc(n.s)}</a></h2></div><div class="ng"><div>
-<p class="sk">${esc(n.s)}</p>
-<h1 class="nt">${esc(n.t)}</h1>
-<p class="nd">${esc(n.d)}</p>
-<p class="by">Por ${esc(n.a)} · ${esc(fechaLarga(n.f))} · ${minutos} min de lectura</p>
-${n.i ? `<figure class="fig-nota"><img src="${esc(n.i)}" alt="${esc(n.p || n.t)}">${n.p ? `<figcaption>${esc(n.p)}</figcaption>` : ""}</figure>` : ""}
-<div class="nb">${cuerpo(n)}</div>
-<div class="rel"><h4>Más noticias</h4><ul>${similares(n).map(x => `<li><a href="/noticias/${x.id}/">${esc(x.t)}</a></li>`).join("")}</ul></div>
-</div></div></article>`
-  }));
-}
 
 /* ---------- 5. Una página por acción, fondo o fideicomiso ----------
    Datos: vector.json, cotizaciones.json (destacadas) e historico.json, los mismos
@@ -234,7 +222,7 @@ for (const { codigo, grupo, t, c } of titulos.values()) {
     t?.vpp ? `Su valor patrimonial proporcional (VPP) es de ${precio(t.vpp)}.` : "",
     ruedas ? `Se negoció en ${ruedas} ${ruedas === 1 ? "rueda" : "ruedas"} en el trimestre, sumando Quito y Guayaquil.` : ""
   ].filter(Boolean).join(" ");
-  ACCIONES.push({ id, codigo, nombre, grupo, t, cierre, cambio, precios, ruedas, f, resumen,
+  ACCIONES.push({ id, codigo, c, nombre, grupo, t, cierre, cambio, precios, ruedas, f, resumen,
     conDatos: cierre != null || !!t?.vpp || !!ruedas || precios.length > 0 });
 }
 
@@ -300,7 +288,67 @@ if (ACCIONES.length) escribir("acciones/index.html", `<!DOCTYPE html>
 <body><p><a href="/mercados/">Ver las acciones en Mercados</a></p></body></html>
 `);
 
-/* ---------- 7. Portada, lista de noticias, mapa del sitio y página 404 ---------- */
+/* ---------- 7. Una página por noticia ---------- */
+// Empresas de la bolsa que se nombran en una noticia: [["Banco Bolivariano", "/acciones/bld/"]]
+const plano = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const EMPRESAS = new Map();
+for (const x of [...ACCIONES].filter(x => x.grupo === "accion").sort((a, b) => !!b.c - !!a.c || (b.cierre > 0) - (a.cierre > 0))) {
+  for (const nombre of [x.nombre, x.t?.emisor || ""]) {
+    const corto = plano(nombre).replace(/\s*-\s*(preferidas|cert).*$/, "").replace(/\s+vn [\d.]+$/, "").replace(/[\s.]*(\b(s\.? ?a|c\.? ?a|cn s\.a|bbpc s\.a)\.?)$/, "").trim();
+    if (corto.length > 4 && !EMPRESAS.has(corto)) EMPRESAS.set(corto, x);
+  }
+}
+function empresasDe(texto) {
+  const limpio = [...texto].map(c => plano(c).slice(0, 1) || c).join(""), pares = [], ya = new Set();
+  if (limpio.length !== texto.length) return [];                       // por si hay símbolos raros
+  for (const [corto, x] of EMPRESAS) {
+    // Nombre completo, y sin número detrás ("Banco Pichincha 5" es una titularización, no el banco)
+    const m = limpio.match(new RegExp("(?<![a-z0-9])" + corto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-z0-9]| \\d)"));
+    if (m && !ya.has(x.id)) { ya.add(x.id); pares.push([texto.slice(m.index, m.index + corto.length), `/acciones/${x.id}/`]); }
+  }
+  return pares;
+}
+
+for (const n of NOTICIAS) {
+  const imagen = n.i ? absoluta(n.i) : n.im[0]?.src ? absoluta(n.im[0].src) : SITIO + "/img/compartir.png";
+  const empresas = empresasDe(n.b);
+  const minutos = Math.max(1, Math.round(n.b.split(/\s+/).length / 200));
+  const descripcion = n.d || n.b.replace(/\[\[.*?\]\]|[#*]/g, "").replace(/\[([^\[\]]+)\]\([^\s()]+\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, 160);
+  escribir(`noticias/${n.id}/index.html`, pagina({
+    info: { tipo: "nota", id: n.id, ...(empresas.length ? { empresas } : {}) }, titulo: `${n.t} | ${NOMBRE}`, descripcion, url: urlDe(n), imagen, tipo: "article",
+    extra: `<meta property="article:published_time" content="${n.f}">\n<meta property="article:section" content="${esc(n.s)}">\n`,
+    datos: {
+      "@context": "https://schema.org", "@type": "NewsArticle", headline: n.t, description: descripcion, image: [imagen],
+      datePublished: n.f, articleSection: n.s, inLanguage: "es-EC", mainEntityOfPage: urlDe(n),
+      author: slug(n.a) === "redaccion" ? { "@type": "Organization", name: NOMBRE, url: SITIO + "/" } : { "@type": "Person", name: n.a, ...(PERSONAS.some(p => plano(p.nombre).trim() === plano(n.a).trim()) ? { url: SITIO + "/quienes-somos/" } : {}) },
+      publisher: editor
+    },
+    contenido: `<article class="nota"><div class="nh"><h2><a href="/${slug(n.s)}/">${esc(n.s)}</a></h2></div><div class="ng"><div>
+<p class="sk">${esc(n.s)}</p>
+<h1 class="nt">${esc(n.t)}</h1>
+<p class="nd">${esc(n.d)}</p>
+<p class="by">Por ${esc(n.a)} · ${esc(fechaLarga(n.f))} · ${minutos} min de lectura</p>
+${n.i ? `<figure class="fig-nota"><img src="${esc(n.i)}" alt="${esc(n.p || n.t)}">${n.p ? `<figcaption>${esc(n.p)}</figcaption>` : ""}</figure>` : ""}
+<div class="nb">${G593?.enlazar ? G593.enlazar(cuerpo(n), empresas) : cuerpo(n)}</div>
+<div class="rel"><h4>Más noticias</h4><ul>${similares(n).map(x => `<li><a href="/noticias/${x.id}/">${esc(x.t)}</a></li>`).join("")}</ul></div>
+</div></div></article>`
+  }));
+}
+
+/* ---------- 8. Quiénes somos (quienes-somos.json, se escribe en /redactar) ---------- */
+if (hayQuienes) {
+  const url = SITIO + "/quienes-somos/";
+  const descripcion = String(quienes.presentacion).trim().split(/\n\s*\n/)[0].replace(/\*\*|^### /g, "").replace(/\[([^\[\]]+)\]\([^\s()]+\)/g, "$1").replace(/\s+/g, " ").trim();
+  escribir("quienes-somos/index.html", pagina({
+    info: { tipo: "texto" }, titulo: `Quiénes somos | ${NOMBRE}`, descripcion, url, imagen: SITIO + "/img/compartir.png",
+    datos: { "@context": "https://schema.org", "@type": "AboutPage", name: "Quiénes somos", description: descripcion, url, inLanguage: "es-EC",
+      mainEntity: { ...editor, "@type": "NewsMediaOrganization", email: ventana.DIARIO?.correo, sameAs: Object.values(ventana.DIARIO?.redes || {}).filter(Boolean),
+        employee: PERSONAS.map(p => ({ "@type": "Person", name: p.nombre.trim(), jobTitle: p.cargo || undefined, image: p.foto ? absoluta(p.foto) : undefined, sameAs: p.enlace || undefined })) } },
+    contenido: `<article class="nota"><h1 class="nt">Quiénes somos</h1><div class="nb" style="margin-top:22px">${G593?.quienesHtml ? G593.quienesHtml(quienes, textoAHtml) : textoAHtml(`${quienes.presentacion}\n\n${quienes.texto || ""}`)}</div></article>`
+  }));
+}
+
+/* ---------- 9. Portada, lista de noticias, mapa del sitio y página 404 ---------- */
 const lema = plantilla.match(/<meta name="description" content="([^"]*)"/)?.[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&") || NOMBRE;
 const compartir = SITIO + "/img/compartir.png";
 escribir("index.html", pagina({
@@ -318,7 +366,7 @@ escribir("noticias/index.html", pagina({
 const direccion = (url, f) => `  <url><loc>${esc(url)}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`;
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...SECCIONES.filter(x => x.conDatos).map(x => direccion(x.url, x.f)),
+${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...(hayQuienes ? [direccion(SITIO + "/quienes-somos/")] : []), ...SECCIONES.filter(x => x.conDatos).map(x => direccion(x.url, x.f)),
   ...NOTICIAS.map(n => direccion(urlDe(n), n.f)), ...ACCIONES.filter(x => x.conDatos).map(x => direccion(urlAccion(x), x.f))].join("\n")}
 </urlset>
 `);

@@ -442,6 +442,45 @@ function cuerpoHtml(texto, imagenes, graficos, textoAHtml, tablas) {
   return html;
 }
 
+// Página "Quiénes somos" (quienes-somos.json). La usan la web y la vista previa de /redactar.
+// ruta = función que ajusta la dirección de las fotos (en /redactar están un nivel arriba).
+function quienesHtml(d, textoAHtml, ruta = x => x) {
+  const personas = (d?.personas || []).filter(p => p?.nombre?.trim());
+  return textoAHtml(String(d?.presentacion || ""))
+    + (personas.length ? `<h3>${personas.length === 1 ? "Quién hace el diario" : "Quiénes hacen el diario"}</h3><div class="equipo">${personas.map(p => `<div class="persona">
+        ${p.foto ? `<img src="${esc(ruta(p.foto))}" alt="${esc("Foto de " + p.nombre)}" loading="lazy">` : ""}
+        <div><h4>${esc(p.nombre)}</h4>${p.cargo ? `<p class="cargo">${esc(p.cargo)}</p>` : ""}${textoAHtml(String(p.bio || ""))}${/^https?:\/\//.test(p.enlace || "") ? `<p class="cargo"><a href="${esc(p.enlace)}" target="_blank" rel="noopener">Ver perfil</a></p>` : ""}</div></div>`).join("")}</div>` : "")
+    + textoAHtml(String(d?.texto || ""));
+}
+
+// Negrita y enlaces dentro de una línea (los usan la web, el creador de páginas y /redactar):
+//   **palabras**                       = negrita
+//   [palabras](/noticias/titular/)     = enlace a otra página del diario
+//   [palabras](https://sitio.com/...)  = enlace a otra web (se abre en pestaña nueva)
+const RE_ENLACE = /\[([^\[\]]+)\]\((https?:\/\/[^\s()]+|\/(?!\/)[^\s()]*)\)/g;
+const enLinea = t => esc(t)
+  .replace(RE_ENLACE, (_, texto, url) => `<a href="${url}"${url[0] === "/" ? "" : ' target="_blank" rel="noopener"'}>${texto}</a>`)
+  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+// Enlaza la primera mención de cada empresa con su ficha de la bolsa.
+// pares = [["Banco Bolivariano", "/acciones/bld/"], ...] los calcula generar-paginas.mjs.
+// Solo toca párrafos y viñetas: nunca títulos, tablas, gráficos ni los enlaces que pusiste tú.
+function enlazar(html, pares) {
+  if (!pares?.length) return html;
+  const faltan = pares.filter(([, url]) => !html.includes(`href="${url}"`)).map(([nombre, url]) => [esc(nombre), url]);
+  return html.replace(/<(p|li)>([\s\S]*?)<\/\1>/g, (todo, et, dentro) => {
+    const trozos = dentro.split(/(<a [\s\S]*?<\/a>|<[^>]+>)/);        // los impares son enlaces o etiquetas
+    for (let i = 0; i < faltan.length; i++) {
+      const [nombre, url] = faltan[i], t = trozos.findIndex((x, n) => n % 2 === 0 && x.includes(nombre));
+      if (t < 0) continue;
+      const k = trozos[t].indexOf(nombre);
+      trozos.splice(t, 1, trozos[t].slice(0, k), `<a href="${esc(url)}">${nombre}</a>`, trozos[t].slice(k + nombre.length));
+      faltan.splice(i--, 1);
+    }
+    return `<${et}>${trozos.join("")}</${et}>`;
+  });
+}
+
 /* ---------- G-D2 · Tablas dentro de las noticias ---------- */
 
 // "a | b\nc | d" → [["a","b"],["c","d"]]. Todas las filas quedan del mismo ancho.
@@ -466,7 +505,7 @@ function alineaciones(t, celdas) {
     return llenas.length && llenas.filter(esCifra).length / llenas.length >= .6 ? "der" : "izq";
   });
 }
-const enLineaT = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const enLineaT = enLinea;
 let nTabla = 0;
 const ESTILOS_TABLA = ["clasica", "rayas", "bordes", "color", "minimal"];
 // Texto blanco o negro sobre el color de acento, el que se lea mejor
@@ -638,6 +677,6 @@ async function aImagen(g, ancho = 1000, alto = 560) {
 }
 
 window.G593 = { TIPOS, PALETA_CLARO, MAX_SERIES, esCircular, admitePanel, colorSerie, numEC, fmt, leerNum, MARCA,
-  cuerpoHtml, htmlGrafico, montar, destruir, cargarChart,
+  cuerpoHtml, enLinea, enlazar, quienesHtml, htmlGrafico, montar, destruir, cargarChart,
   leerFilas, escribirFilas, alineaciones, htmlTabla, aImagen, ESTILOS_TABLA };
 })();

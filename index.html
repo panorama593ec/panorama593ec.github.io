@@ -90,6 +90,8 @@ window.DIARIO = {
     linkedin:  "",
     youtube:   ""
   }
+
+  // La página "Quiénes somos" se escribe en  panorama593.com/redactar  (botón "Quiénes somos").
 };
 </script>
 <!-- ===================== FIN DE LA ZONA PARA EDITAR ===================== -->
@@ -577,7 +579,7 @@ button.kpi:hover{border-color:var(--cel)}
 <!-- 4.8 Pie de página: nombre, contacto, redes sociales y aviso legal (de la PARTE 1) -->
 <footer><div class="wrap">
   <div><span class="logo" id="lg2"></span><p style="margin-top:8px" id="pie"></p></div>
-  <div><h4>Contacto</h4><p id="mail"></p><p class="redes" id="redes2"></p></div>
+  <div><h4>Contacto</h4><p id="mail"></p><p class="redes" id="redes2"></p><p id="qs" hidden><a href="/quienes-somos/" style="text-decoration:underline">Quiénes somos</a></p></div>
   <div><h4>Aviso</h4><p id="avi"></p></div>
 </div></footer>
 
@@ -753,6 +755,7 @@ function aplicarMarca() {
   document.getElementById("pie").textContent = (C.lema || "") + (C.ciudad ? ". " + C.ciudad + "." : "");
   document.getElementById("mail").textContent = C.correo || "";
   document.getElementById("avi").textContent = C.aviso || "";
+  document.getElementById("qs").hidden = !PAGINA?.quienes;   // enlace del pie: sale cuando ya publicaste esa página
   // Franja de aviso: se oculta si "avisoPrueba" está vacío
   if (C.avisoPrueba) document.getElementById("flt").textContent = C.avisoPrueba;
   else document.getElementById("flash").hidden = true;
@@ -1084,10 +1087,10 @@ const tarjeta = (a, mismaPestana) => `<a class="card" ${enlace(a, mismaPestana)}
 //   "- " o "-" al inicio     = viñeta (lista con puntos)
 //   "1. " "2. "... al inicio = lista numerada
 //   **palabras**             = negrita
+//   [palabras](dirección)    = enlace
 // Varias viñetas seguidas (una por línea) forman una sola lista.
 function textoAHtml(texto) {
-  // Negrita: lo que está entre ** y ** (después de proteger los símbolos)
-  const enLinea = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const enLinea = G593.enLinea;                    // negrita y enlaces (graficos.js)
   let html = "";
   for (const bloque of texto.split(/\n\s*\n/)) {
     let lista = null, parrafo = [];                 // lista abierta ("ul"/"ol") y líneas del párrafo
@@ -1324,7 +1327,7 @@ function dibujarNoticia(id) {
         <p class="by">Por ${esc(nota.a)} · ${esc(fechaLarga(nota.f))} · ${minutos} min de lectura</p>
         ${nota.i ? `<figure class="fig-nota"><img src="${esc(nota.i)}" alt="${esc(nota.p || nota.t)}">${nota.p ? `<figcaption>${esc(nota.p)}</figcaption>` : ""}</figure>` : ""}
         ${relacionadas.length ? `<div class="rel"><h4>Notas relacionadas</h4><ul>${relacionadas.map(r => `<li><a ${enlace(r, true)}>${esc(r.t)}</a></li>`).join("")}</ul></div>` : ""}
-        <div class="nb">${G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml, nota.tb)}</div>
+        <div class="nb">${G593.enlazar(G593.cuerpoHtml(nota.b, nota.im, nota.gr, textoAHtml, nota.tb), PAGINA?.empresas)}</div>
         <div class="tools">
           <button class="btn ghost" type="button" id="cp">Copiar enlace</button>
           <a class="btn ghost" href="${PAGINA ? "/" : "#portada"}">Ir a la portada</a>
@@ -1594,6 +1597,7 @@ function mostrarPagina() {
   if (PAGINA?.tipo === "nota") { dibujarNoticia(PAGINA.id); return; }      // página propia de una noticia
   if (PAGINA?.tipo === "archivo") { dibujarMenu(); dibujarArchivo(); return; }
   if (PAGINA?.tipo === "accion") { dibujarFicha(PAGINA.codigo); return; }  // página propia de una acción
+  if (PAGINA?.tipo === "texto") { seccionActual = ""; dibujarMenu(); dibujarCinta(); return; }   // "Quiénes somos": el texto ya viene en la página
   if (PAGINA?.tipo === "seccion") { seccionActual = PAGINA.seccion; dibujarMenu(); dibujarPortada(); return; }   // página de una sección
   let destino = location.hash.slice(1);
   // Enlace antiguo (#nota-...): va a la página propia de esa noticia
