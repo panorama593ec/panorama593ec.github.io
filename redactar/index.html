@@ -122,6 +122,13 @@ details.portada[open]{padding-bottom:12px}
 .ins:hover,.ins:focus-within{opacity:1}
 .ins button{min-height:36px;padding:0 10px;border:1px dashed var(--line);border-radius:3px;background:none;color:var(--cel);font-size:13.5px;font-weight:600;cursor:pointer}
 
+.en-lista{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.en-lista button{display:block;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:15px}
+.en-lista button:hover{background:var(--panel)}
+.en-lista button[aria-pressed=true]{background:var(--celbg);box-shadow:inset 3px 0 var(--cel)}
+.en-lista small{display:block;color:var(--soft);font-size:13px}
+#v-quienes label.c input,#v-quienes label.c textarea{font-weight:400}
+
 /* ---------- R5 · Vista previa (estilos de la página de cada noticia) ---------- */
 .pv-col{position:sticky;top:64px;align-self:start;max-height:calc(100dvh - 78px);overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
 .pv-bar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -242,7 +249,7 @@ details.menu>div small{display:block;color:var(--soft);font-size:12.5px}
 <header class="cab">
   <div class="wrap">
     <a class="logo" href="#lista">PANORAMA <b>593</b><span>Redacción</span></a>
-    <a class="btn2" href="../">Ver la web</a>
+    <span style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn2" href="#lista">Noticias</a><a class="btn2" href="#quienes">Quiénes somos</a><a class="btn2" href="../">Ver la web</a></span>
   </div>
 </header>
 <div class="conex"><div class="wrap"><span id="conex-t">Comprobando conexión con GitHub…</span><button type="button" class="link" id="b-conectar">Conectar</button></div></div>
@@ -308,10 +315,11 @@ details.menu>div small{display:block;color:var(--soft);font-size:12.5px}
         <button type="button" class="btn2" data-cursor="imagen">+ Imagen</button>
         <button type="button" class="btn2" data-cursor="grafico">+ Gráfico</button>
         <button type="button" class="btn2" data-cursor="tabla">+ Tabla</button>
+        <button type="button" class="btn2" data-enlace title="Selecciona unas palabras y pulsa aquí (Ctrl+K)">🔗 Enlace</button>
       </div>
       <ol class="bloques" id="bloques" aria-label="Bloques de la noticia"></ol>
       <p class="contador" id="contador" aria-live="polite"></p>
-      <p class="nota-c">Arrastra cada bloque por el asa ⋮⋮ para moverlo, o usa ↑ ↓. También puedes soltar fotos desde tu computadora sobre la lista. Formato del texto: línea en blanco = párrafo · ### = subtítulo · - = viñeta · **negrita**.</p>
+      <p class="nota-c">Arrastra cada bloque por el asa ⋮⋮ para moverlo, o usa ↑ ↓. También puedes soltar fotos desde tu computadora sobre la lista. Formato del texto: línea en blanco = párrafo · ### = subtítulo · - = viñeta · **negrita** · 🔗 Enlace (Ctrl+K) sobre las palabras seleccionadas.</p>
     </section>
 
     <section class="pv-col" aria-label="Vista previa">
@@ -324,6 +332,37 @@ details.menu>div small{display:block;color:var(--soft);font-size:12.5px}
       </div>
       <div class="pv-marco" id="pvmarco"><div id="vista"></div></div>
       <div class="revision" id="revision"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ===================== VISTA 3: QUIÉNES SOMOS ===================== -->
+<main id="v-quienes" class="wrap" hidden>
+  <div class="ed-top">
+    <h1 style="font-size:30px">Quiénes somos</h1>
+    <div class="acc">
+      <span class="guardado" id="q-estado" role="status"></span>
+      <button type="button" class="btn2" id="q-descartar" hidden>Descartar cambios</button>
+      <a class="btn2" id="q-ver" href="../quienes-somos/" target="_blank" rel="noopener" hidden>Ver en la web</a>
+      <button type="button" class="btn" id="q-publicar">Publicar</button>
+    </div>
+  </div>
+  <div class="ed-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <section aria-label="Escribir la página">
+      <div class="campos">
+        <label class="c">Presentación <small>Qué es el diario y qué publica. El primer párrafo es el resumen que puede mostrar Google.</small><textarea id="q-presentacion" rows="10"></textarea></label>
+      </div>
+      <div class="lista-cab" style="padding-top:4px"><h2 style="font-size:24px">Personas</h2><button type="button" class="btn2" id="q-mas">+ Agregar persona</button></div>
+      <ol class="bloques" id="q-personas" aria-label="Personas del equipo" style="display:grid;gap:12px;margin-bottom:18px"></ol>
+      <div class="campos">
+        <label class="c">Resto de la página <small>Va después de las personas: fuentes, independencia, correcciones, aviso.</small><textarea id="q-texto" rows="14"></textarea></label>
+      </div>
+      <p class="nota-c">Formato: línea en blanco = párrafo · ### = subtítulo · - = viñeta · **negrita**. Para enlazar, selecciona unas palabras y pulsa <button type="button" class="btn2" data-enlace style="min-height:36px">🔗 Enlace</button></p>
+    </section>
+    <section class="pv-col" aria-label="Vista previa">
+      <div class="pv-bar"><h2>Vista previa</h2></div>
+      <div class="pv-marco"><h1 class="nt">Quiénes somos</h1><div class="nb" id="q-vista"></div></div>
+      <div class="revision" id="q-revision" role="status"></div>
     </section>
   </div>
 </main>
@@ -345,6 +384,21 @@ details.menu>div small{display:block;color:var(--soft);font-size:12.5px}
     <p class="msg-error" id="gh-error" role="alert"></p>
   </div>
   <div class="dl-pie"><button type="button" class="btn2" id="gh-quitar">Desconectar</button><button type="button" class="btn" id="gh-guardar">Conectar</button></div>
+</dialog>
+
+<!-- Ventana: poner un enlace -->
+<dialog class="dl" id="dl-enlace" aria-labelledby="den-t" style="width:min(640px,calc(100vw - 24px))">
+  <div class="dl-cab"><h2 id="den-t">Poner un enlace</h2><button type="button" class="mini" data-cerrar aria-label="Cerrar">✕</button></div>
+  <div style="padding:16px">
+    <div class="campos" style="margin:0">
+      <label class="c">Palabras que llevan el enlace <input type="text" id="en-texto" placeholder="Ej.: la inflación subió en noviembre"></label>
+      <label class="c">Buscar en tus noticias, secciones y acciones <input type="search" id="en-buscar" placeholder="Escribe una palabra del titular, una empresa o un código" autocomplete="off"></label>
+      <ul id="en-lista" class="en-lista" aria-label="Resultados"></ul>
+      <label class="c">O pega la dirección de otra página <input type="text" id="en-url" placeholder="https://…" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <p class="msg-error" id="en-error" role="alert"></p>
+  </div>
+  <div class="dl-pie"><button type="button" class="btn2" data-cerrar>Cancelar</button><button type="button" class="btn" id="en-poner">Poner enlace</button></div>
 </dialog>
 
 <!-- Ventana: editar un gráfico -->
@@ -591,7 +645,7 @@ $("gh-guardar").addEventListener("click", async () => {
     const r = await gh("");
     if (!r.permissions?.push) throw Object.assign(new Error(), { status: 403 });
     $("dl-gh").close(); await mostrarConexion(); avisar("Conectada a GitHub.", false);
-    ORIGINALES = await leerNoticias(); ruta();
+    ORIGINALES = await leerNoticias(); if (!qBorrador()) Q = null; ruta();
   } catch (e) {
     try { antes ? localStorage.setItem(CLAVE_LLAVE, antes) : localStorage.removeItem(CLAVE_LLAVE); } catch { /* nada */ }
     $("gh-error").textContent = e.status === 403 ? "La llave no tiene permiso de escritura: revisa el paso 4." : "La llave no funciona. Revisa que la copiaste completa y que elegiste el repositorio del paso 3.";
@@ -755,7 +809,7 @@ function autoAlto(ta) { ta.style.height = "auto"; ta.style.height = Math.max(100
 // --- Vista previa (igual que la página de la noticia) y revisión ---
 let vistaT;
 function textoAHtml(texto) {        // copia de la función de index.html (5.8)
-  const enLinea = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const enLinea = G593.enLinea;     // negrita y enlaces (graficos.js)
   let html = "";
   for (const bloque of String(texto || "").split(/\n\s*\n/)) {
     let lst = null, parrafo = [];
@@ -885,12 +939,12 @@ lista.addEventListener("input", e => {
 });
 
 // --- Fotos: se reducen a 1600 px de ancho y se comprimen ---
-function leerFoto(archivo) {
+function leerFoto(archivo, ancho = 1600) {
   return new Promise((ok, mal) => {
     if (!archivo?.type.startsWith("image/")) return mal(new Error("No es una imagen"));
     const url = URL.createObjectURL(archivo), img = new Image();
     img.onload = () => {
-      const k = Math.min(1, 1600 / img.naturalWidth), c = document.createElement("canvas");
+      const k = Math.min(1, ancho / img.naturalWidth), c = document.createElement("canvas");
       c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
@@ -1308,7 +1362,7 @@ document.addEventListener("keydown", e => {
    PARTE R15 · CONTADOR, EXPORTAR E IMPORTAR
    Nada de esto publica: solo descarga archivos a tu computadora.
    ===================================================================== */
-const limpiarMarcas = t => String(t).replace(/\*\*(.+?)\*\*/g, "$1").replace(/^###\s+/gm, "").replace(/^\s*[-•]\s*/gm, "");
+const limpiarMarcas = t => String(t).replace(/\[([^\[\]]+)\]\([^\s()]+\)/g, "$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^###\s+/gm, "").replace(/^\s*[-•]\s*/gm, "");
 function contar() {
   const textos = est.bloques.filter(b => b.tipo === "texto").map(b => b.texto);
   const todo = limpiarMarcas(textos.join("\n\n"));
@@ -1436,7 +1490,238 @@ $("b-importar").addEventListener("change", async e => {
 });
 
 /* =====================================================================
-   PARTE R12 · BOTONES GENERALES Y NAVEGACIÓN (#lista, #editar-...)
+   PARTE R11a · ENLACES
+   Se guardan en el texto como  [palabras](dirección) . Funciona en los
+   bloques de texto de las noticias y en "Quiénes somos".
+   ===================================================================== */
+const CON_ENLACES = "#bloques textarea, #q-presentacion, #q-texto, #q-personas textarea";
+let cajaEnlace = null, selEnlace = [0, 0], DESTINOS = null;
+document.addEventListener("focusout", e => { if (e.target.matches?.(CON_ENLACES)) { cajaEnlace = e.target; selEnlace = [e.target.selectionStart, e.target.selectionEnd]; } });
+
+// Todo lo que se puede enlazar dentro del diario: noticias publicadas, secciones y acciones
+async function cargarDestinos() {
+  const usados = new Set(), direcciones = new Map();       // mismas direcciones que crea generar-paginas.mjs
+  for (const n of [...ORIGINALES].sort((a, b) => a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0).reverse()) {
+    const base = slug(n.titulo || "") || "nota"; let id = base;
+    for (let i = 1; usados.has(id); i++) id = `${base}-${n.fecha}${i > 1 ? "-" + i : ""}`;
+    usados.add(id); direcciones.set(n, id);
+  }
+  const noticias = [...ORIGINALES].filter(n => n.titulo && idDe(n) !== claveActual).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))
+    .map(n => ({ t: n.titulo, d: `Noticia · ${n.fecha}`, u: `/noticias/${direcciones.get(n)}/` }));
+  if (!DESTINOS) {
+    const leer = f => fetch(f, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const [v, c] = await Promise.all([leer("../vector.json"), leer("../cotizaciones.json")]);
+    const nombres = new Map([...(v?.acciones || []), ...(v?.fondos || [])].map(x => [x.codigo, x.emisor]));
+    for (const x of c?.acciones || []) nombres.set(x.codigo, x.empresa);
+    DESTINOS = SECCIONES.map(s => ({ t: s, d: "Sección", u: `/${slug(s)}/` }))
+      .concat([...nombres].map(([k, n]) => ({ t: `${n} (${k})`, d: "Ficha de la bolsa", u: `/acciones/${slug(k)}/` })));
+  }
+  return noticias.concat(DESTINOS);
+}
+let destinosHoy = [];
+function listarDestinos() {
+  const q = sinTildes($("en-buscar").value.trim()).split(/\s+/).filter(Boolean), url = $("en-url").value.trim();
+  const r = destinosHoy.filter(x => { const t = sinTildes(x.t); return q.every(p => t.includes(p)); }).slice(0, 30);
+  $("en-lista").innerHTML = r.map(x => `<li><button type="button" data-u="${esc(x.u)}" aria-pressed="${x.u === url}">${esc(x.t)}<small>${esc(x.d)}</small></button></li>`).join("") || `<li class="nota-c" style="padding:10px 12px;margin:0">No hay resultados.</li>`;
+}
+async function abrirEnlace() {
+  const visible = cajaEnlace?.isConnected && !cajaEnlace.closest("[hidden]");
+  if (!visible) { avisar("Primero haz clic en el texto donde va el enlace.", false); return; }
+  // Si el cursor está sobre un enlace que ya existe, se abre para cambiarlo
+  const [a, b] = selEnlace, v = cajaEnlace.value;
+  let url = "", texto = v.slice(a, b);
+  for (const m of v.matchAll(/\[([^\[\]]+)\]\(([^\s()]+)\)/g)) if (a >= m.index && b <= m.index + m[0].length) { selEnlace = [m.index, m.index + m[0].length]; texto = m[1]; url = m[2]; }
+  $("en-texto").value = texto.replace(/\s+/g, " ").trim(); $("en-url").value = url; $("en-buscar").value = ""; $("en-error").textContent = "";
+  $("en-lista").innerHTML = ""; $("dl-enlace").showModal();
+  (texto ? $("en-buscar") : $("en-texto")).focus();
+  destinosHoy = await cargarDestinos(); listarDestinos();
+}
+document.querySelectorAll("[data-enlace]").forEach(x => x.addEventListener("click", abrirEnlace));
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k" || !e.target.matches?.(CON_ENLACES)) return;
+  e.preventDefault(); cajaEnlace = e.target; selEnlace = [e.target.selectionStart, e.target.selectionEnd]; abrirEnlace();
+});
+$("en-buscar").addEventListener("input", listarDestinos);
+$("en-url").addEventListener("input", listarDestinos);
+$("en-lista").addEventListener("click", e => {
+  const x = e.target.closest("[data-u]"); if (!x) return;
+  $("en-url").value = x.dataset.u;
+  if (!$("en-texto").value.trim()) $("en-texto").value = destinosHoy.find(y => y.u === x.dataset.u).t;
+  $("en-lista").querySelectorAll("[data-u]").forEach(y => y.setAttribute("aria-pressed", y === x));
+});
+// Deja la dirección lista: agrega https:// y acorta las de tu propia web
+function ajustarUrl(u) {
+  u = u.trim();
+  if (/^(www\.|[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$))/i.test(u)) u = "https://" + u;
+  u = u.replace(/^https?:\/\/(www\.)?panorama593\.com(?=\/|#|$)/i, "") || "/";
+  u = u.replace(/^\/?#nota-([a-z0-9-]+).*$/, "/noticias/$1/").replace(/^\/?#accion-([A-Za-z0-9-]+).*$/, (_, k) => `/acciones/${k.toLowerCase()}/`);
+  u = u.replace(/\(/g, "%28").replace(/\)/g, "%29");
+  return /^(https?:\/\/[^\s]+\.[^\s]+|\/(?!\/)[^\s]*)$/i.test(u) ? u : "";
+}
+$("en-poner").addEventListener("click", () => {
+  const texto = $("en-texto").value.replace(/[\[\]]/g, "").replace(/\s+/g, " ").trim(), url = $("en-url").value.trim() && ajustarUrl($("en-url").value);
+  if (!texto) { $("en-error").textContent = "Escribe las palabras que llevan el enlace."; return; }
+  if (!url) { $("en-error").textContent = "Elige un resultado de la lista o pega una dirección que empiece con https://"; return; }
+  const [a, b] = selEnlace, sel = cajaEnlace.value.slice(a, b);
+  const antes = sel.match(/^\s*/)[0], despues = sel.trim() ? sel.match(/\s*$/)[0] : "";
+  $("dl-enlace").close(); cajaEnlace.focus();
+  cajaEnlace.setRangeText(`${antes}[${texto}](${url})${despues}`, a, b, "end");
+  cajaEnlace.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
+/* =====================================================================
+   PARTE R11b · QUIÉNES SOMOS (archivo quienes-somos.json)
+   Igual que las noticias: el borrador se guarda solo en este navegador y
+   "Publicar" lo guarda en GitHub. La web crea panorama593.com/quienes-somos.
+   ===================================================================== */
+const CLAVE_Q = "p593-quienes";
+// Texto de partida, hasta que publiques la página por primera vez
+const Q_INICIAL = {
+  presentacion: `PANORAMA 593 es un diario digital de economía y mercados del Ecuador, hecho en Guayaquil. Explicamos con datos y en lenguaje claro qué pasa con las empresas, la banca y la bolsa de valores del país.
+
+### Qué publicamos
+
+- **Mercados:** precios de las acciones de las bolsas de Quito y Guayaquil, y hechos relevantes de los emisores.
+- **Economía, empresas y banca:** las noticias y cifras que mueven al Ecuador.
+- **Análisis y opinión:** revisión de emisiones y temas financieros, con la firma de su autor.
+- **Finanzas personales:** guías para entender el ahorro y la inversión.`,
+  personas: [{ nombre: "Sebastián Avilés", cargo: "[Cargo]", bio: "[Una o dos frases: estudios, experiencia y temas que cubre]", foto: "", enlace: "" }],
+  texto: `### De dónde salen los datos
+
+Los precios vienen del vector de precios de las bolsas de valores de Quito y Guayaquil, y los montos e índices, del reporte diario de la Bolsa de Valores de Quito.
+
+### Independencia y correcciones
+
+[Escribe aquí si reciben o no pagos de las empresas sobre las que informan, y cómo identifican la publicidad]
+
+Si encuentras un error, escríbenos a **panorama.593ec@gmail.com**.
+
+### Aviso
+
+La información del diario es referencial y no constituye recomendación de inversión.`
+};
+let Q = null, qPublicado = null, qSha = null, qT;       // lo que editas · lo publicado · su versión en GitHub
+const qBorrador = () => { try { return JSON.parse(localStorage.getItem(CLAVE_Q)); } catch { return null; } };
+const qGuardar = () => { try { localStorage.setItem(CLAVE_Q, JSON.stringify(Q)); return true; } catch { return false; } };
+const qBorrarBorrador = () => { clearTimeout(qT); try { localStorage.removeItem(CLAVE_Q); } catch { /* nada */ } };
+
+// Trae lo publicado. Si el archivo aún no existe, devuelve null.
+async function leerQuienes() {
+  if (llave()) {
+    try { const f = await gh(`/contents/quienes-somos.json?ref=${RAMA}`); qSha = f.sha; return JSON.parse(deBase64(f.content)); }
+    catch (e) { if (e.status !== 404) throw e; qSha = null; return null; }
+  }
+  const r = await fetch("../quienes-somos.json", { cache: "no-cache" });
+  return r.ok ? r.json() : null;
+}
+async function abrirQuienes() {
+  if (!Q) {
+    $("q-estado").textContent = "Cargando…"; $("q-publicar").disabled = true;
+    let fallo = false;
+    try { qPublicado = await leerQuienes(); } catch { fallo = true; }
+    const b = qBorrador();
+    Q = { presentacion: "", texto: "", ...structuredClone(b || qPublicado || Q_INICIAL) };
+    Q.personas = Array.isArray(Q.personas) ? Q.personas : [];
+    $("q-estado").textContent = fallo ? "No pude leer lo publicado. Revisa la conexión y recarga antes de publicar."
+      : b ? "Tiene cambios sin publicar" : qPublicado ? "Publicada, sin cambios" : "Todavía sin publicar";
+    $("q-publicar").disabled = fallo;
+    $("q-descartar").hidden = !b;
+  }
+  $("q-ver").hidden = !qPublicado;
+  $("q-presentacion").value = Q.presentacion; $("q-texto").value = Q.texto;
+  dibujarPersonas(); vistaQuienes();
+}
+function dibujarPersonas() {
+  $("q-personas").innerHTML = Q.personas.map((p, i) => `<li class="bq" data-i="${i}">
+    <div class="bq-cab"><span class="bq-tipo" style="padding-left:8px">Persona ${i + 1}</span>
+      <button type="button" class="mini" data-qmover="-1" aria-label="Subir" ${i ? "" : "disabled"}>↑</button>
+      <button type="button" class="mini" data-qmover="1" aria-label="Bajar" ${i === Q.personas.length - 1 ? "disabled" : ""}>↓</button>
+      <button type="button" class="mini" data-qborrar aria-label="Quitar persona">✕</button></div>
+    <div class="bq-cuerpo"><div class="campos" style="margin:0">
+      <div class="dos"><label class="c">Nombre <input type="text" data-q="nombre" value="${esc(p.nombre)}"></label>
+      <label class="c">Cargo <input type="text" data-q="cargo" value="${esc(p.cargo)}"></label></div>
+      <label class="c">Descripción <small>Estudios, experiencia y temas que cubre</small><textarea data-q="bio" rows="3" style="border:1px solid var(--line);padding:8px 10px;min-height:88px">${esc(p.bio)}</textarea></label>
+      <label class="c">Enlace a su perfil <small>Opcional: LinkedIn o X, completo con https://</small><input type="text" data-q="enlace" value="${esc(p.enlace)}"></label>
+      <div class="bar" style="margin:0">${p.foto ? `<img src="${esc(rutaImg(p.foto))}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:50%">` : "<span>Foto opcional</span>"}
+        <label class="btn2">${p.foto ? "Cambiar foto" : "Elegir foto"}<input type="file" accept="image/*" data-qfoto hidden></label>${p.foto ? `<button type="button" class="btn2" data-qsinfoto>Quitar foto</button>` : ""}</div>
+    </div></div></li>`).join("") || `<li class="nota-c">Aún no hay personas.</li>`;
+}
+// Lo que falta antes de publicar: [corchetes] sin completar, enlaces mal escritos...
+function faltaQuienes() {
+  const f = [];
+  if (!Q.presentacion.trim()) f.push("Falta la presentación.");
+  Q.personas.forEach((p, i) => {
+    if (!p.nombre?.trim()) f.push(`Falta el nombre de la persona ${i + 1}.`);
+    if (p.enlace?.trim() && !/^https?:\/\//.test(p.enlace.trim())) f.push(`El enlace de ${p.nombre || "la persona " + (i + 1)} debe empezar con https://`);
+  });
+  const textos = [Q.presentacion, Q.texto, ...Q.personas.flatMap(p => [p.nombre, p.cargo, p.bio])].join("\n");
+  for (const m of textos.match(/\[[^\]\n]+\](?!\()/g) || []) f.push(`Completa o borra: ${m}`);
+  return f;
+}
+function vistaQuienes() {
+  $("q-vista").innerHTML = G593.quienesHtml(Q, textoAHtml, rutaImg);
+  const f = faltaQuienes();
+  $("q-revision").innerHTML = f.length ? `<h3>Antes de publicar</h3><ul>${f.map(x => `<li class="aviso">${esc(x)}</li>`).join("")}</ul>` : `<ul><li class="ok">Lista para publicar</li></ul>`;
+}
+function cambioQuienes() {
+  $("q-descartar").hidden = false; $("q-estado").textContent = "Guardando borrador…";
+  clearTimeout(qT);
+  qT = setTimeout(() => { $("q-estado").textContent = qGuardar() ? "Borrador guardado (aún sin publicar)" : "No hay espacio para guardar el borrador: publica la página."; vistaQuienes(); }, 300);
+}
+for (const k of ["presentacion", "texto"]) $("q-" + k).addEventListener("input", e => { Q[k] = e.target.value; cambioQuienes(); });
+$("q-mas").addEventListener("click", () => {
+  Q.personas.push({ nombre: "", cargo: "", bio: "", foto: "", enlace: "" });
+  dibujarPersonas(); cambioQuienes();
+  $("q-personas").lastElementChild.querySelector("input").focus();
+});
+$("q-personas").addEventListener("input", e => { const k = e.target.dataset.q; if (k) { Q.personas[e.target.closest("li").dataset.i][k] = e.target.value; cambioQuienes(); } });
+$("q-personas").addEventListener("change", async e => {
+  if (!e.target.matches("[data-qfoto]") || !e.target.files[0]) return;
+  const p = Q.personas[e.target.closest("li").dataset.i];
+  try { p.foto = (await leerFoto(e.target.files[0], 600)).src; dibujarPersonas(); cambioQuienes(); } catch { avisar("Ese archivo no es una imagen.", false); }
+});
+$("q-personas").addEventListener("click", e => {
+  const li = e.target.closest("li[data-i]"); if (!li) return;
+  const i = +li.dataset.i, mover = e.target.closest("[data-qmover]");
+  if (mover) { const j = i + +mover.dataset.qmover; Q.personas.splice(j, 0, Q.personas.splice(i, 1)[0]); }
+  else if (e.target.closest("[data-qborrar]")) {
+    const [p] = Q.personas.splice(i, 1);
+    deshacer = () => { Q.personas.splice(i, 0, p); dibujarPersonas(); cambioQuienes(); };
+    avisar("Persona quitada.", true);
+  } else if (e.target.closest("[data-qsinfoto]")) Q.personas[i].foto = "";
+  else return;
+  dibujarPersonas(); cambioQuienes();
+});
+$("q-descartar").addEventListener("click", () => {
+  const antes = Q; qBorrarBorrador(); Q = null; abrirQuienes();
+  deshacer = () => { Q = antes; qGuardar(); abrirQuienes(); $("q-estado").textContent = "Tiene cambios sin publicar"; $("q-descartar").hidden = false; };
+  avisar("Se descartaron tus cambios.", true);
+});
+$("q-publicar").addEventListener("click", async () => {
+  if (!llave()) { abrirConexion(); return; }
+  vistaQuienes();
+  const f = faltaQuienes();
+  if (f.length) { avisar(f[0], false); $("q-revision").scrollIntoView({ block: "center" }); return; }
+  const b = $("q-publicar"); b.disabled = true; b.textContent = "Publicando…";
+  try {
+    for (const p of Q.personas) if (p.foto?.startsWith("data:")) { $("q-estado").textContent = `Subiendo la foto de ${p.nombre}…`; p.foto = await subirFoto(p.foto, `equipo-${slug(p.nombre).slice(0, 30)}-${Date.now().toString(36)}`); }
+    $("q-estado").textContent = "Guardando la página…";
+    const r = await gh("/contents/quienes-somos.json", { method: "PUT", body: JSON.stringify({ message: "Publica: Quiénes somos", content: aBase64(JSON.stringify(Q, null, 2) + "\n"), branch: RAMA, ...(qSha ? { sha: qSha } : {}) }) });
+    qSha = r.content.sha; qPublicado = structuredClone(Q); qBorrarBorrador();
+    dibujarPersonas(); $("q-descartar").hidden = true; $("q-ver").hidden = false;
+    $("q-estado").textContent = "Publicada. La web se actualiza en 1 o 2 minutos."; avisar("Página publicada.", false);
+  } catch (e) {
+    qGuardar(); $("q-descartar").hidden = false;
+    const msj = e.status === 401 || e.status === 403 ? "La llave de GitHub no funciona o venció. Conéctate de nuevo."
+      : e.status === 409 || e.status === 422 ? "La página cambió en otra computadora. Copia tu texto, recarga y vuelve a intentar."
+      : "No se pudo publicar. Revisa tu internet y vuelve a intentar.";
+    $("q-estado").textContent = msj; avisar(msj, false);
+    if (e.status === 401) abrirConexion();
+  } finally { b.disabled = false; b.textContent = "Publicar"; }
+});
+
+/* =====================================================================
+   PARTE R12 · BOTONES GENERALES Y NAVEGACIÓN (#lista, #editar-..., #quienes)
    ===================================================================== */
 document.querySelectorAll("[data-ancho]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-ancho]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1458,15 +1743,17 @@ $("b-descartar").addEventListener("click", () => {
 function ruta() {
   const h = location.hash.slice(1);
   const editar = h.startsWith("editar-") && ORIGINALES.length + Object.keys(R.nuevas).length > 0;
-  $("v-lista").hidden = editar; $("v-editar").hidden = !editar;
-  if (editar) abrirNoticia(h.slice(7)); else { G593.destruir($("vista")); dibujarLista(); }
+  const enQuienes = h === "quienes";
+  $("v-lista").hidden = editar || enQuienes; $("v-editar").hidden = !editar; $("v-quienes").hidden = !enQuienes;
+  if (enQuienes) { G593.destruir($("vista")); abrirQuienes(); }
+  else if (editar) abrirNoticia(h.slice(7)); else { G593.destruir($("vista")); dibujarLista(); }
   scrollTo(0, 0);
 }
 addEventListener("hashchange", ruta);
 
 $("b-publicar").addEventListener("click", publicar);
 // Aviso si cierras la pestaña mientras se publica
-addEventListener("beforeunload", e => { if ($("b-publicar").disabled) e.preventDefault(); });
+addEventListener("beforeunload", e => { if ($("b-publicar").disabled || $("q-publicar").textContent !== "Publicar") e.preventDefault(); });
 
 // Arranque: comprueba la llave y trae las noticias
 mostrarConexion();
