@@ -1,0 +1,13 @@
+{
+  "presentacion": "PANORAMA 593 es un medio digital de economía, finanzas y mercados del Ecuador, hecho en Guayaquil. Explicamos con datos y en lenguaje claro qué pasa con las empresas, la banca y la bolsa de valores del país.\n\n### Qué publicamos\n\n- **Mercados:** precios de las acciones de las bolsas de Quito y Guayaquil, y hechos relevantes de los emisores.\n- **Economía, empresas y banca:** las noticias y cifras que mueven al Ecuador.\n- **Análisis y opinión:** revisión de emisiones y temas financieros, con la firma de su autor.\n- **Finanzas personales:** guías para entender el ahorro y la inversión.",
+  "texto": "### De dónde salen los datos\n\nLos precios vienen del vector de precios de las bolsas de valores de Quito y Guayaquil, y los montos e índices, del reporte diario de la Bolsa de Valores de Quito.\n\n### Independencia y correcciones\nEste medio no acepta compensación económica de las empresas que son objeto de sus noticias o análisis.\n\n\nSi encuentras un error, escríbenos a **panorama.593ec@gmail.com**.\n\n### Aviso\n\nLa información del diario es referencial y no constituye recomendación de inversión.",
+  "personas": [
+    {
+      "nombre": "Sebastián Avilés",
+      "cargo": "Fundador",
+      "bio": "Licenciado en Administración Financiera por el Tecnológico de Monterrey con especialización en Banca de Inversión e Inversiones Alternativas. ",
+      "foto": "",
+      "enlace": ""
+    }
+  ]
+}
