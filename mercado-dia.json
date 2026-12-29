@@ -1,162 +1,124 @@
 {
   "fuente": "Reporte diario de la Bolsa de Valores de Quito.",
-  "fecha": "2026-12-24",
+  "fecha": "2026-12-28",
   "resumen": [
     {
       "nombre": "Renta Fija",
-      "bvq": 21802.76,
-      "total": 29456.19
+      "bvq": 102249.2,
+      "total": 138059.08
     },
     {
       "nombre": "Sector Privado",
-      "bvq": 7671.2,
-      "total": 14468.08
+      "bvq": 28300.09,
+      "total": 36413.82
     },
     {
       "nombre": "Sector Público",
-      "bvq": 14131.57,
-      "total": 14988.11
+      "bvq": 73949.11,
+      "total": 101645.26
     },
     {
       "nombre": "Renta Variable",
-      "bvq": 414.95,
-      "total": 423.17
+      "bvq": 165.04,
+      "total": 706.93
     },
     {
       "nombre": "TOTAL",
-      "bvq": 22217.71,
-      "total": 29879.36
+      "bvq": 102414.24,
+      "total": 138766.01
     }
   ],
   "tiposFija": [
     {
-      "valor": "NOTAS DE CREDITO",
-      "monto": 8746491.73
-    },
-    {
-      "valor": "CERT INVER DESMATERIALIZADO LP",
-      "monto": 5000000
-    },
-    {
-      "valor": "CERTIFICADO DE INVERSION L/P",
-      "monto": 2800000
-    },
-    {
       "valor": "NOTAS DEL TESORO",
-      "monto": 2455261.68
+      "monto": 58614831.5
     },
     {
-      "valor": "CERTIFICADO DE DEPOSITO",
-      "monto": 2004949.95
-    },
-    {
-      "valor": "PAPEL COMERCIAL CERO CUPON",
-      "monto": 392740.45
-    },
-    {
-      "valor": "OBLIGACIONES",
-      "monto": 258206
+      "valor": "POLIZAS DE ACUMULACION",
+      "monto": 12367763.6
     },
     {
       "valor": "BONOS DEL ESTADO",
-      "monto": 129816.24
+      "monto": 11493305.76
     },
     {
-      "valor": "FACTURA COMERCIAL NEGOCIABLE",
-      "monto": 8415.16
+      "valor": "PAPEL COMERCIAL CERO CUPON",
+      "monto": 8243603.42
+    },
+    {
+      "valor": "CERTIFICADOS DE INVERSION",
+      "monto": 4874390.57
+    },
+    {
+      "valor": "NOTAS DE CREDITO",
+      "monto": 3813834.32
+    },
+    {
+      "valor": "CERTIFICADO DE DEPOSITO",
+      "monto": 2701933.42
+    },
+    {
+      "valor": "OBLIGACIONES",
+      "monto": 104797.09
+    },
+    {
+      "valor": "NOTAS DE CREDITO ISD",
+      "monto": 25238.21
     },
     {
       "valor": "VALORES DE CONTENIDO CREDITICIO",
-      "monto": 6883.7
+      "monto": 7603.76
+    },
+    {
+      "valor": "BONOS DEL ESTADO C/P",
+      "monto": 1897.35
     }
   ],
   "tiposVariable": [
     {
       "valor": "ACCIONES",
-      "monto": 290713.09
+      "monto": 144853.17
     },
     {
       "valor": "CUOTAS DE PARTICIPACION",
-      "monto": 124236.81
+      "monto": 20184.85
     }
   ],
   "acciones": [
     {
       "emisor": "BANCO DE LA PRODUCCION S.A . PRODUBANCO",
       "codigo": "PRE",
-      "monto": 80166.48,
-      "cantidad": 37109,
-      "precio": 2.1603
-    },
-    {
-      "emisor": "BANCO DEL AUSTRO",
-      "codigo": "AST",
-      "monto": 93558.4,
-      "cantidad": 132720,
-      "precio": 0.72
+      "monto": 946,
+      "cantidad": 430,
+      "precio": 2.2
     },
     {
       "emisor": "BANCO GUAYAQUIL S.A.",
       "codigo": "GYL",
-      "monto": 21246.05,
-      "cantidad": 7706,
-      "precio": 2.75
+      "monto": 135846.14,
+      "cantidad": 48783,
+      "precio": 3
     },
     {
-      "emisor": "BANCO PICHINCHA C.A.",
-      "codigo": "PCD",
-      "monto": 7410,
-      "cantidad": 38,
-      "precio": 195
-    },
-    {
-      "emisor": "BOLSA DE VALORES DE QUITO",
-      "codigo": "BVQ",
-      "monto": 4210,
-      "cantidad": 1000,
-      "precio": 4.21
+      "emisor": "CERVECERIA NACIONAL CN S A",
+      "codigo": "CNC",
+      "monto": 3245,
+      "cantidad": 59,
+      "precio": 55
     },
     {
       "emisor": "CONCLINA C A CIA CONJU CLINICO NACIONAL",
       "codigo": "CNA",
-      "monto": 20339.5,
-      "cantidad": 4282,
+      "monto": 4750,
+      "cantidad": 1000,
       "precio": 4.75
     },
     {
       "emisor": "CORPORACION FAVORITA C.A.",
       "codigo": "SLU",
-      "monto": 38627.52,
-      "cantidad": 18296,
-      "precio": 2.1113
-    },
-    {
-      "emisor": "HOLCIM ECUADOR S.A.",
-      "codigo": "HLE",
-      "monto": 220,
-      "cantidad": 4,
-      "precio": 55
-    },
-    {
-      "emisor": "INGENIO AZUCARERO DEL NORTE",
-      "codigo": "ICM",
-      "monto": 20000,
-      "cantidad": 20000,
-      "precio": 1
-    },
-    {
-      "emisor": "INVERSANCARLOS",
-      "codigo": "ISC",
-      "monto": 1675.77,
-      "cantidad": 673,
-      "precio": 2.49
-    },
-    {
-      "emisor": "TECATEAK SA",
-      "codigo": "TCK",
-      "monto": 3259.37,
-      "cantidad": 821,
-      "precio": 3.97
+      "monto": 66.03,
+      "cantidad": 31,
+      "precio": 2.13
     }
   ],
   "rendimiento": [
@@ -164,85 +126,85 @@
       "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
       "valor": "BONOS DEL ESTADO",
       "precio": null,
-      "tea": 0.092025,
-      "plazo": 1337,
+      "tea": 0.085153,
+      "plazo": 1027,
       "monto": null
     },
     {
-      "emisor": "FID PRIMERA TIT DE CARTERA AUSTRAL",
-      "valor": "VALORES DE CONTENIDO CREDITICIO",
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "BONOS DEL ESTADO",
       "precio": null,
-      "tea": 0.087748,
-      "plazo": 1777,
+      "tea": 0.085153,
+      "plazo": 884,
       "monto": null
     },
     {
-      "emisor": "INMOBILIARIA LAVIE SA",
-      "valor": "OBLIGACIONES",
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "BONOS DEL ESTADO",
       "precio": null,
-      "tea": 0.086806,
-      "plazo": 785,
+      "tea": 0.085153,
+      "plazo": 1010,
       "monto": null
     },
     {
-      "emisor": "MICROFACTORING SA",
-      "valor": "OBLIGACIONES",
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "BONOS DEL ESTADO",
       "precio": null,
-      "tea": 0.086806,
-      "plazo": 623,
+      "tea": 0.085153,
+      "plazo": 1071,
       "monto": null
     }
   ],
   "mayorMonto": [
     {
-      "emisor": "BANCO PICHINCHA C.A.",
-      "valor": "CERT INVER DESMATERIALIZADO LP",
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "NOTAS DEL TESORO",
+      "precio": 99.8023,
+      "tea": 0.023243,
+      "plazo": 31,
+      "monto": 19960467.18
+    },
+    {
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "NOTAS DEL TESORO",
+      "precio": 98.2272,
+      "tea": 0.036015,
+      "plazo": 182,
+      "monto": 19645432.68
+    },
+    {
+      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
+      "valor": "NOTAS DEL TESORO",
+      "precio": 99.5505,
+      "tea": 0.026076,
+      "plazo": 63,
+      "monto": 9955052.94
+    },
+    {
+      "emisor": "BANCO GUAYAQUIL S.A.",
+      "valor": "POLIZAS DE ACUMULACION",
       "precio": 100,
-      "tea": 0.043995,
-      "plazo": 362,
+      "tea": 0.0275,
+      "plazo": 182,
       "monto": 5000000
-    },
-    {
-      "emisor": "BANECUADOR BP",
-      "valor": "CERTIFICADO DE INVERSION L/P",
-      "precio": 100,
-      "tea": 0.032494,
-      "plazo": 364,
-      "monto": 2800000
-    },
-    {
-      "emisor": "SERVICIO DE RENTAS INTERNAS",
-      "valor": "NOTAS DE CREDITO",
-      "precio": 97.61,
-      "tea": 0,
-      "plazo": 0,
-      "monto": 2172130.75
-    },
-    {
-      "emisor": "BANCO DE LA PRODUCCION S.A . PRODUBANCO",
-      "valor": "CERTIFICADO DE DEPOSITO",
-      "precio": 100.2475,
-      "tea": 0.042182,
-      "plazo": 77,
-      "monto": 2004949.95
     }
   ],
   "indices": [
     {
       "nombre": "ECUINDEX",
-      "valor": 1885.6553,
+      "valor": 1911.6799,
       "varDia": -0.001073,
       "varSemana": -0.000845
     },
     {
       "nombre": "Financiero",
-      "valor": 1826.029,
+      "valor": 1861.5505,
       "varDia": -0.001919,
       "varSemana": -0.00151
     },
     {
       "nombre": "Industrial",
-      "valor": 1832.954,
+      "valor": 1863.8881,
       "varDia": 0,
       "varSemana": 0
     },
@@ -254,15 +216,15 @@
     },
     {
       "nombre": "IVQ",
-      "valor": 59.7179,
-      "varDia": -0.541888,
-      "varSemana": -0.245189
+      "valor": 273.5634,
+      "varDia": 3.58093,
+      "varSemana": 1.204173
     },
     {
       "nombre": "IRRF",
-      "valor": 89.8052,
-      "varDia": -0.039731,
-      "varSemana": -0.134369
+      "valor": 87.3947,
+      "varDia": -0.026841,
+      "varSemana": -0.120843
     }
   ],
   "historialIndices": {
@@ -326,6 +288,10 @@
       [
         "2026-12-24",
         1885.6553
+      ],
+      [
+        "2026-12-28",
+        1911.6799
       ]
     ],
     "Financiero": [
@@ -388,6 +354,10 @@
       [
         "2026-12-24",
         1826.029
+      ],
+      [
+        "2026-12-28",
+        1861.5505
       ]
     ],
     "Industrial": [
@@ -450,6 +420,10 @@
       [
         "2026-12-24",
         1832.954
+      ],
+      [
+        "2026-12-28",
+        1863.8881
       ]
     ],
     "Servicios": [
@@ -511,6 +485,10 @@
       ],
       [
         "2026-12-24",
+        1755.6591
+      ],
+      [
+        "2026-12-28",
         1755.6591
       ]
     ],
@@ -574,6 +552,10 @@
       [
         "2026-12-24",
         59.7179
+      ],
+      [
+        "2026-12-28",
+        273.5634
       ]
     ],
     "IRRF": [
@@ -636,6 +618,10 @@
       [
         "2026-12-24",
         89.8052
+      ],
+      [
+        "2026-12-28",
+        87.3947
       ]
     ]
   }
