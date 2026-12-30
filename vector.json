@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-28",
+  "fecha": "2026-12-29",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -35,7 +35,7 @@
       "nominal": 1,
       "ruedasUIO": 18,
       "precioUIO": 0.72,
-      "ruedasGYE": 12,
+      "ruedasGYE": 11,
       "precioGYE": 0.68,
       "cierre": 0.72,
       "vpp": 1.4349,
@@ -46,11 +46,11 @@
       "emisor": "BANCO BOLIVARIANO",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 21,
-      "precioUIO": 2.35,
+      "ruedasUIO": 22,
+      "precioUIO": 2.34,
       "ruedasGYE": 13,
       "precioGYE": 2.34,
-      "cierre": 2.35,
+      "cierre": 2.34,
       "vpp": 1.3675,
       "anterior": 2.35
     },
@@ -73,12 +73,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 56,
-      "precioUIO": 3,
+      "precioUIO": 2.83,
       "ruedasGYE": 49,
-      "precioGYE": 2.79,
-      "cierre": 3,
+      "precioGYE": 3,
+      "cierre": 2.83,
       "vpp": 1.4252,
-      "anterior": 2.75
+      "anterior": 3
     },
     {
       "codigo": "MCH",
@@ -98,7 +98,7 @@
       "emisor": "BANCO PICHINCHA",
       "tipo": "Ordinaria",
       "nominal": 100,
-      "ruedasUIO": 47,
+      "ruedasUIO": 46,
       "precioUIO": 195,
       "ruedasGYE": 9,
       "precioGYE": 195,
@@ -112,10 +112,10 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 57,
-      "precioUIO": 2.16,
+      "precioUIO": 2.2,
       "ruedasGYE": 29,
       "precioGYE": 2.21,
-      "cierre": 2.16,
+      "cierre": 2.2,
       "vpp": 1.3233,
       "anterior": 2.16
     },
@@ -139,7 +139,7 @@
       "nominal": 1,
       "ruedasUIO": 5,
       "precioUIO": 48,
-      "ruedasGYE": 2,
+      "ruedasGYE": 1,
       "precioGYE": 47.5,
       "cierre": 48,
       "vpp": 5.4794,
@@ -228,13 +228,13 @@
       "emisor": "CERVECERIA NACIONAL CN S.A.",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 26,
+      "ruedasUIO": 27,
       "precioUIO": 55,
       "ruedasGYE": 9,
       "precioGYE": 55,
       "cierre": 55,
       "vpp": 7.5775,
-      "anterior": 52
+      "anterior": 55
     },
     {
       "codigo": "CNP",
@@ -295,8 +295,8 @@
       "nominal": 1,
       "ruedasUIO": 2,
       "precioUIO": 4.75,
-      "ruedasGYE": 1,
-      "precioGYE": 3.93,
+      "ruedasGYE": 0,
+      "precioGYE": null,
       "cierre": 4.75,
       "vpp": 1.8951,
       "anterior": 4.75
@@ -333,10 +333,10 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 60,
-      "precioUIO": 2.11,
-      "ruedasGYE": 39,
+      "precioUIO": 2.12,
+      "ruedasGYE": 38,
       "precioGYE": 2.12,
-      "cierre": 2.11,
+      "cierre": 2.12,
       "vpp": 2.2458,
       "anterior": 2.11
     },
@@ -371,7 +371,7 @@
       "emisor": "CRIDESA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 4,
+      "ruedasUIO": 5,
       "precioUIO": 7.15,
       "ruedasGYE": 1,
       "precioGYE": 7,
@@ -724,7 +724,7 @@
       "nominal": 1,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 28,
+      "ruedasGYE": 27,
       "precioGYE": 7.7,
       "cierre": 7.7,
       "vpp": 3.7603,
@@ -832,7 +832,7 @@
       "precioGYE": 1.99,
       "cierre": 1.99,
       "vpp": null,
-      "anterior": 1.96
+      "anterior": 1.99
     },
     {
       "codigo": "TRA",
@@ -945,7 +945,7 @@
       "emisor": "FONDO DE INVERSIÓN COTIZADO FIDUCIA ETF",
       "tipo": "Fondo de inversión",
       "nominal": 1,
-      "ruedasUIO": 35,
+      "ruedasUIO": 34,
       "precioUIO": 1.076046,
       "ruedasGYE": 3,
       "precioGYE": 1.074793,
@@ -1075,26 +1075,13 @@
       "emisor": "FONDO DE INVERSIÓN COLECTIVO ATLAS",
       "tipo": "Fondo de inversión",
       "nominal": 100,
-      "ruedasUIO": 39,
-      "precioUIO": 110.13,
+      "ruedasUIO": 40,
+      "precioUIO": 110.32,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 110.13,
+      "cierre": 110.32,
       "vpp": null,
       "anterior": 110.13
-    },
-    {
-      "codigo": "FPE",
-      "emisor": "FONDO COLECTIVO DE INVERSIÓN FONDO PAIS ECUADOR",
-      "tipo": "Fondo de inversión",
-      "nominal": 1000,
-      "ruedasUIO": 0,
-      "precioUIO": null,
-      "ruedasGYE": 0,
-      "precioGYE": null,
-      "cierre": null,
-      "vpp": 977.0074,
-      "anterior": null
     },
     {
       "codigo": "FIV",
@@ -1116,11 +1103,11 @@
       "nominal": 200,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 11,
+      "ruedasGYE": 12,
       "precioGYE": 208,
       "cierre": 208,
       "vpp": null,
-      "anterior": 204
+      "anterior": 208
     },
     {
       "codigo": "FOM",
@@ -1129,9 +1116,9 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 12,
-      "precioGYE": 102.08,
-      "cierre": 102.08,
+      "ruedasGYE": 13,
+      "precioGYE": 102.39,
+      "cierre": 102.39,
       "vpp": null,
       "anterior": 102.08
     },
@@ -1155,9 +1142,9 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 15,
-      "precioGYE": 100.32,
-      "cierre": 100.32,
+      "ruedasGYE": 16,
+      "precioGYE": 100.64,
+      "cierre": 100.64,
       "vpp": null,
       "anterior": 100.32
     },
@@ -1185,7 +1172,7 @@
       "precioGYE": null,
       "cierre": 1.009242,
       "vpp": null,
-      "anterior": 1
+      "anterior": 1.009242
     }
   ]
 }
