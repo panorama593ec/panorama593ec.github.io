@@ -1223,5 +1223,23 @@
         ]
       }
     ]
+  },
+  {
+    "seccion": "Banca",
+    "titulo": "Cooperativas de Ecuador: activos del sector financiero popular y solidario crecen 50% desde 2021",
+    "entradilla": "Los depósitos aumentaron 56% y el crédito, 38%, entre diciembre de 2021 y mayo de 2026, según la SEPS. A julio, la morosidad del sector era de 7,9%.",
+    "autor": "Sebastián Avilés",
+    "fecha": "2026-12-30",
+    "principal": false,
+    "imagen": "/img/cooperativas-de-ecuador-activos-del-sect-myaytvnv-portada.jpg",
+    "pie": "Cooperativas del Ecuador",
+    "texto": "Los activos del Sector Financiero Popular y Solidario (SFPS), del que forman parte las cooperativas de ahorro y crédito, crecieron **50%** entre diciembre de 2021 y mayo de 2026. Pasaron de US$ 21.540 millones a US$ 32.325 millones, según un balance que la Superintendencia de Economía Popular y Solidaria (SEPS) publicó en agosto.\n\n### Los depósitos crecen más que el crédito\n\nEn ese período, los depósitos subieron **56%**, de US$ 17.299 millones a US$ 26.964 millones. La SEPS atribuye este aumento a la confianza de los socios. Por tipo de depósito, la evolución fue la siguiente:\n\n- **Depósitos a plazo:** pasaron de US$ 12.311 millones a US$ 19.280 millones, un alza de 56,6%.\n- **Depósitos a la vista:** pasaron de US$ 4.688 millones a US$ 7.383 millones, un alza de 57,5%.\n\nLa cartera de crédito creció a un ritmo menor, **38%**, de US$ 15.073 millones a US$ 20.834 millones. Según la entidad, estos recursos llegan a emprendedores, pequeños productores, agricultores y comercios locales.\n\n[[imagen 1]]\n\n### Cómo estaba el sector en julio\n\nEl reporte estadístico de la SEPS con corte a julio de 2026 muestra que las cifras siguieron en aumento después de mayo:\n\n- **Activos:** US$ 32.550 millones.\n- **Cartera de crédito:** US$ 21.132 millones.\n- **Depósitos:** US$ 27.138 millones.\n- **Entidades:** 391, con 6,47 millones de socios.\n\n### Morosidad y solvencia\n\nLa morosidad del sector fue de **7,9%** en julio de 2026, frente a 8% en diciembre de 2025. La solvencia se ubicó en 16,2%, por debajo del 16,9% con el que cerró 2025, según los datos de la SEPS y del Informe de Estabilidad Financiera de la Junta de Política y Regulación Financiera y Monetaria.\n\nLa morosidad mide qué parte de los créditos tiene pagos atrasados. La solvencia compara el patrimonio de las entidades con los riesgos que asumen.\n\nLa SEPS señaló que mantendrá una supervisión técnica y orientada a riesgos para proteger el ahorro de los socios.\n\nLee también: [cómo evolucionaron los depósitos en el sector financiero privado](/noticias/depositos-en-la-banca-privada-crecen-13-7-anual-en-promedio-/).\n\nFuentes: Superintendencia de Economía Popular y Solidaria (agosto y julio de 2026), Junta de Política y Regulación Financiera y Monetaria.",
+    "imagenes": [
+      {
+        "src": "/img/cooperativas-de-ecuador-activos-del-sect-myaytvnv-1.jpg",
+        "alt": "Banco Pichincha",
+        "pie": "Fuente: El Universo"
+      }
+    ]
   }
 ]
