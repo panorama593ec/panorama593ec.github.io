@@ -46,12 +46,17 @@
 .g-lienzo{position:relative;height:clamp(270px,40vw,370px);margin-top:10px}
 .g-lienzo.circ{height:380px}
 @media(max-width:560px){.g-lienzo.circ{height:470px}}
-.g-tabla{margin-top:10px;overflow-x:auto;max-height:420px;overflow-y:auto}
+.g-tabla{margin-top:10px;overflow-x:auto}
 .g-tabla table{border-collapse:collapse;width:100%;font-size:14px}
 .g-tabla th,.g-tabla td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
 .g-tabla th:first-child,.g-tabla td:first-child{text-align:left}
 .g-tabla thead th{position:sticky;top:0;background:var(--bg);font-weight:600;color:var(--soft)}
 .g-tabla td{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Botones "Anteriores" y "Siguientes" de los datos (10 por página) */
+.g-pag{position:sticky;left:0;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px;font-size:13.5px;color:var(--soft)}
+.g-pag button{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.g-pag button:hover:not(:disabled){border-color:var(--cel);color:var(--cel)}
+.g-pag button:disabled{opacity:.35;cursor:default}
 .g-pie{margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
 .g-falla{padding:16px;background:var(--panel);color:var(--soft);font-size:14px}
 
@@ -146,3 +151,5 @@
 
 /* ---------- Enlaces dentro del texto de las noticias ---------- */
 .nb p a,.nb li a,.nb td a{color:var(--cel);text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:700px){.g-per button{min-height:42px}}

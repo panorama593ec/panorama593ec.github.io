@@ -22,6 +22,9 @@
                             Guarda también el historial del ECUINDEX.
          cotizaciones.json  el MONTO negociado en Quito de tus destacadas.
 
+  Y acepta el BOLETÍN DE OFERTAS Y DEMANDAS ("ofertas-y-demandas.xls"). Con él prepara:
+         ordenes.json       las órdenes de compra y de venta pendientes de cada día.
+
   El Excel se lee en tu computadora: no se envía a ningún lado.
   Usa la librería SheetJS (archivo xlsx.full.min.js, en esta misma carpeta).
   Partes:  1 ESTILOS · 2 ESTRUCTURA · 3 FUNCIONAMIENTO
@@ -66,12 +69,12 @@ ol{padding-left:1.3em} li{margin:6px 0}
 <!-- ======================= 2 · ESTRUCTURA ======================= -->
 <div class="wrap">
   <h1>Cargar el Excel de precios</h1>
-  <p class="note">Sirve para los dos Excel: el <b>vector de precios</b> (Vectores Final.xls) y el <b>reporte diario de la Bolsa de Quito</b> (ecuindex.xls). La página reconoce sola cuál es. El archivo se lee en tu computadora; no se sube a ningún lado.</p>
+  <p class="note">Sirve para tres Excel: el <b>vector de precios</b> (Vectores Final.xls), el <b>reporte diario de la Bolsa de Quito</b> (ecuindex.xls) y el <b>boletín de ofertas y demandas</b> (ofertas-y-demandas.xls). La página reconoce sola cuál es. El archivo se lee en tu computadora; no se sube a ningún lado.</p>
 
   <!-- Paso 1: elegir el Excel -->
   <div class="box">
     <h2><span class="paso">1</span>Elige el Excel</h2>
-    <label for="xl">Archivo .xls o .xlsx (vector de precios o reporte diario)<input id="xl" type="file" accept=".xls,.xlsx"></label>
+    <label for="xl">Archivo .xls o .xlsx (vector de precios, reporte diario u ofertas y demandas)<input id="xl" type="file" accept=".xls,.xlsx"></label>
     <p id="estado" class="note" style="margin-top:10px" role="status"></p>
   </div>
 
@@ -119,6 +122,23 @@ ol{padding-left:1.3em} li{margin:6px 0}
       <li>En GitHub, en la página principal (donde está index.html), pulsa <b>Add file → Upload files</b>.</li>
       <li>Arrastra <b>mercado-dia.json</b> y <b>cotizaciones.json</b> (si terminan en "(1)", quítale el "(1)" al nombre).</li>
       <li>Pulsa <b>Commit changes</b>. En unos minutos se ve en la sección Mercados.</li>
+    </ol>
+  </div>
+
+  <!-- Boletín de ofertas y demandas: revisar y descargar (oculto hasta elegir ese Excel) -->
+  <div class="box" id="revisarO" hidden>
+    <h2><span class="paso">2</span>Revisa las ofertas y demandas</h2>
+    <p id="resumenO"></p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Código</th><th>Emisor</th><th style="text-align:right">Quieren comprar</th><th style="text-align:right">Quieren vender</th></tr></thead><tbody id="accO"></tbody></table></div>
+  </div>
+  <div class="box" id="bajarO" hidden>
+    <h2><span class="paso">3</span>Descarga y sube a GitHub</h2>
+    <button class="btn" type="button" id="o1">Descargar ordenes.json</button>
+    <ol>
+      <li>El archivo queda en tu carpeta <b>Descargas</b>.</li>
+      <li>En GitHub, en la página principal (donde está index.html), pulsa <b>Add file → Upload files</b>.</li>
+      <li>Arrastra <b>ordenes.json</b> (si termina en "(1)", quítale el "(1)" al nombre) y pulsa <b>Commit changes</b>.</li>
+      <li>¿Tienes boletines de varios días? Cárgalos aquí uno tras otro y descarga una sola vez al final.</li>
     </ol>
   </div>
 </div>
@@ -336,8 +356,12 @@ function leerReporteDiario(libro) {
 // Ej.: "BANCO DE LA PRODUCCION S.A . PRODUBANCO" → "BANCO PRODUBANCO" (PRE)
 const VACIAS = new Set("S A C SA CA DE LA DEL EL LOS LAS Y BANCO CORPORACION COMPANIA BOLSA VALORES SOCIEDAD ANONIMA ECUADOR VN".split(" "));
 const palabrasDe = t => new Set(limpio(t).split(/[^A-Z0-9]+/).filter(w => w.length >= 3 && !VACIAS.has(w)));
+// Las bolsas de valores solo se emparejan con las bolsas: si no, "BOLSA DE VALORES DE
+// GUAYAQUIL" se confunde con "BANCO GUAYAQUIL" (comparten la palabra GUAYAQUIL).
+const esBolsa = t => limpio(t).startsWith("BOLSA DE VALORES");
 function codigoPara(emisor, titulos) {
   const suyas = palabrasDe(emisor);
+  titulos = titulos.filter(t => esBolsa(t.emisor) === esBolsa(emisor));
   let mejor = null, puntos = 0;
   for (const t of titulos) {
     let p = 0;
@@ -353,6 +377,21 @@ function codigoPara(emisor, titulos) {
    de vector.json y cotizaciones.json tal como están hoy en el diario.   */
 const pedir = archivo => fetch("../" + archivo, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
 
+
+// Cotizaciones más recientes. GitHub tarda unos minutos en publicar, así que también se mira
+// la última que armó esta página en este navegador; y si el vector publicado es más nuevo que
+// las cotizaciones, se toman de ahí el cierre y el anterior.
+const GUARDADA = "p593-ultimas-cotizaciones";
+async function pedirCotizaciones(vector) {
+  let c = await pedir("cotizaciones.json");
+  try { const g = JSON.parse(localStorage.getItem(GUARDADA)); if (c && g?.acciones && g.fecha > c.fecha) c = g; } catch {}
+  if (c && vector?.fecha > c.fecha) {
+    const v = Object.fromEntries([...(vector.acciones || []), ...(vector.fondos || [])].map(r => [r.codigo, r]));
+    c = { ...c, fecha: vector.fecha, acciones: c.acciones.map(a => { const x = v[limpio(a.codigo)]; return x?.cierre == null ? a : { ...a, cierre: x.cierre, anterior: x.anterior ?? a.anterior }; }) };
+  }
+  return c;
+}
+const guardarCotizaciones = c => { try { localStorage.setItem(GUARDADA, JSON.stringify(c)); } catch {} };
 
 /* ---------- 3.4 Armar los archivos nuevos ---------- */
 let leido = null, vectorViejo = null, cotizViejas = null, historicoViejo = null;
@@ -392,6 +431,7 @@ function armar() {
   // Si en esta misma visita ya leíste el reporte diario, se suman sus montos
   // (así los dos botones bajan el mismo cotizaciones.json, con cierre Y montos nuevos).
   if (montoDia) { cotizNuevas = conMontos(cotizNuevas); cotizMontos = cotizNuevas; document.getElementById("r2").disabled = false; }
+  if (cotizViejas) guardarCotizaciones(cotizNuevas);
 
   // historico.json: se agrega el día de este Excel (si ya estaba esa fecha, se reemplaza).
   // Por cada código: [cierre, precio Quito, precio Guayaquil, ruedas Quito, ruedas Guayaquil, VPP]
@@ -454,6 +494,8 @@ function armarReporte(diaViejo) {
   const base = cotizNuevas || cotizViejas;
   cotizMontos = base ? conMontos(base) : null;
   if (cotizNuevas) cotizNuevas = cotizMontos;
+  if (cotizMontos) guardarCotizaciones(cotizMontos);
+  const mezcla = cotizMontos && cotizMontos.fecha !== reporte.fecha;   // cierre de un día con montos de otro
 
   // Resumen en pantalla
   const ecu = reporte.indices.find(i => limpio(i.nombre) === "ECUINDEX");
@@ -461,6 +503,7 @@ function armarReporte(diaViejo) {
     + (ecu ? `ECUINDEX ${ecu.valor.toLocaleString("en-US", { maximumFractionDigits: 2 })} (${(ecu.varDia * 100).toFixed(2)} % en el día). ` : "")
     + `${reporte.indices.length} índices, ${reporte.acciones.length} acciones negociadas, ${reporte.rendimiento.length} valores de mayor rendimiento.`
     + `<br>El historial del ECUINDEX tendrá <b>${(historial.ECUINDEX || []).length} días</b>.`
+    + (mezcla ? `<br><span class="err">Ojo: el último cierre es del ${esc(cotizMontos.fecha)} y este reporte es del ${esc(reporte.fecha)}. Carga primero el vector de precios de ese día.</span>` : "")
     + (cotizViejas ? "" : ` <span class="err">No pudimos leer cotizaciones.json: abre esta página desde panorama593.com/actualizar.</span>`);
   const cifra = x => x == null ? "—" : "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.getElementById("accR").innerHTML = reporte.acciones.map(a =>
@@ -478,6 +521,54 @@ document.getElementById("r0").addEventListener("click", () => {
 });
 
 
+/* ---------- 3.4c Leer el boletín de ofertas y demandas ---------- */
+// Lee el boletín diario de ofertas y demandas de la Bolsa de Quito (.xls) con SheetJS.
+// Devuelve { fecha, p: { CÓDIGO: { n: nombre, c: [[acciones, precio]], v: [[acciones, precio]] } } }
+//   c = demandas (quieren comprar)   v = ofertas (quieren vender)
+// Busca cada columna por su título. Solo toma la parte de RENTA VARIABLE.
+const esBoletin = libro => libro.SheetNames.some(n => /OFERTAS\s+Y\s+DEMANDAS/i.test(n));
+function leerBoletin(libro) {
+  const hoja = libro.SheetNames.find(n => /OFERTAS\s+Y\s+DEMANDAS/i.test(n));
+  if (!hoja) throw new Error("Este Excel no es el boletín de ofertas y demandas de la Bolsa de Quito.");
+  const F = XLSX.utils.sheet_to_json(libro.Sheets[hoja], { header: 1, raw: true, defval: "" });
+  const t = x => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
+  const n = F.slice(0, 10).flat().find(x => typeof x === "number" && x > 40000 && x < 80000);
+  if (!n) throw new Error("No encontramos la fecha del boletín.");
+  const d = XLSX.SSF.parse_date_code(n), fecha = `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+  const ini = F.findIndex(f => f.some(x => t(x) === "RENTA VARIABLE"));
+  const tit = F.findIndex((f, i) => i > ini && f.some(x => t(x) === "DEMANDAS") && f.some(x => t(x) === "OFERTAS"));
+  if (ini < 0 || tit < 0) throw new Error("No encontramos la tabla de renta variable (demandas y ofertas).");
+  const sub = F[tit + 1].map(t), cE = F[tit].findIndex(x => t(x) === "EMISOR"), cCod = sub.indexOf("LQ") - 1, corte = F[tit].findIndex(x => t(x) === "OFERTAS");
+  const cN = [sub.indexOf("NUMERO"), sub.lastIndexOf("NUMERO")], cP = [sub.indexOf("PRECIO"), sub.lastIndexOf("PRECIO")];
+  if (cE < 0 || cCod < 0 || !(cN[0] >= 0 && cP[0] >= 0 && cN[0] < corte && cP[0] < corte && cN[1] >= corte && cP[1] >= corte)) throw new Error("El boletín cambió de formato: no reconocemos sus columnas.");
+  const p = {}; let cod = null;
+  for (const f of F.slice(tit + 2)) {
+    const nombre = String(f[cE]).replace(/\s+/g, " ").trim(), c = t(f[cCod]);
+    if (t(nombre).startsWith("RENTA FIJA")) break;
+    if (c) { cod = c; p[c] ||= { n: nombre.replace(/\.+$/, ""), c: [], v: [] }; } else if (nombre) cod = null;   // un subtítulo cierra la acción anterior
+    if (!cod) continue;
+    ["c", "v"].forEach((k, i) => { const a = f[cN[i]], q = f[cP[i]]; if (typeof a === "number" && typeof q === "number") p[cod][k].push([Math.trunc(a), q]); });
+  }
+  for (const k in p) if (!p[k].c.length && !p[k].v.length) delete p[k];
+  if (!Object.keys(p).length) throw new Error("El boletín no trae órdenes de renta variable.");
+  return { fecha, p };
+}
+
+let ordenes = null;                       // lo publicado + los boletines leídos en esta visita
+async function armarOrdenes(dia) {
+  const publicado = ordenes || await pedir("ordenes.json");
+  const ya = (publicado?.dias || []).some(d => d.fecha === dia.fecha);
+  ordenes = { nota: "Órdenes de compra (c) y de venta (v) pendientes: [número de acciones, precio]. No son operaciones cerradas.",
+    dias: [...(publicado?.dias || []).filter(d => d.fecha !== dia.fecha), dia].sort((x, y) => x.fecha < y.fecha ? -1 : 1) };
+  const total = l => l.length ? l.reduce((t, [n]) => t + n, 0).toLocaleString("en-US") : "—";
+  document.getElementById("resumenO").innerHTML = `<span class="ok">Boletín del ${esc(dia.fecha)} leído.</span> ${Object.keys(dia.p).length} instrumentos con órdenes.`
+    + `${ya ? " Ese día ya estaba: se reemplaza." : ""}<br>El archivo tendrá <b>${ordenes.dias.length} ${ordenes.dias.length === 1 ? "día" : "días"}</b>.`;
+  document.getElementById("accO").innerHTML = Object.entries(dia.p).map(([k, x]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(x.n)}</td><td class="n">${total(x.c)}</td><td class="n">${total(x.v)}</td></tr>`).join("");
+  document.getElementById("revisarO").hidden = document.getElementById("bajarO").hidden = false;
+}
+document.getElementById("o1").addEventListener("click", () => descargar("ordenes.json", ordenes, true));
+
+
 /* ---------- 3.5 Botones y casillas ---------- */
 const estado = document.getElementById("estado");
 
@@ -490,25 +581,29 @@ document.getElementById("xl").addEventListener("change", async e => {
   try {
     const libro = XLSX.read(await archivo.arrayBuffer(), { type: "array" });
     // Oculta lo de la vez anterior
-    for (const id of ["revisar", "bajar", "revisarR", "bajarR"]) document.getElementById(id).hidden = true;
+    for (const id of ["revisar", "bajar", "revisarR", "bajarR", "revisarO", "bajarO"]) document.getElementById(id).hidden = true;
+    // ¿Es el boletín de ofertas y demandas?
+    if (esBoletin(libro)) { await armarOrdenes(leerBoletin(libro)); estado.textContent = ""; return; }
     // ¿Es el reporte diario de la Bolsa de Quito? (no tiene hoja "Renta Variable")
     if (!libro.SheetNames.some(n => limpio(n).includes("RENTA VARIABLE")) && esReporteDiario(libro)) {
       reporte = leerReporteDiario(libro);
       let diaViejo;
-      [vectorViejo, cotizViejas, diaViejo] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json"), pedir("mercado-dia.json")]);
+      [vectorViejo, diaViejo] = await Promise.all([pedir("vector.json"), pedir("mercado-dia.json")]);
+      cotizViejas = await pedirCotizaciones(vectorViejo);
       estado.textContent = "";
       armarReporte(diaViejo);
       return;
     }
     leido = leerRentaVariable(libro);
-    [vectorViejo, cotizViejas, historicoViejo] = await Promise.all([pedir("vector.json"), pedir("cotizaciones.json"), pedir("historico.json")]);
+    [vectorViejo, historicoViejo] = await Promise.all([pedir("vector.json"), pedir("historico.json")]);
+    cotizViejas = await pedirCotizaciones(vectorViejo);
     document.getElementById("fe").value = leido.fecha || aTexto(new Date());
     estado.textContent = "";
     armar();
   } catch (err) {
     estado.className = "err";
     estado.textContent = "No se pudo leer: " + err.message;
-    for (const id of ["revisar", "bajar", "revisarR", "bajarR"]) document.getElementById(id).hidden = true;
+    for (const id of ["revisar", "bajar", "revisarR", "bajarR", "revisarO", "bajarO"]) document.getElementById(id).hidden = true;
   }
 });
 

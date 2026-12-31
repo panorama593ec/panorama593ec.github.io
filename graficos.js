@@ -339,7 +339,7 @@ function configGrafico(g, animar, ancho) {
 // g.inicio (opcional) = posiciones de las series que se ven al abrir, ej. [0]
 function estadoInicial(g) {
   const ini = Array.isArray(g.inicio) && g.inicio.length ? g.inicio : null;
-  return { sel: g.series.map((_, i) => ini ? ini.includes(i) : g.selector === "uno" ? i === 0 : true), n: 0, tab: "graf" };
+  return { sel: g.series.map((_, i) => ini ? ini.includes(i) : g.selector === "uno" ? i === 0 : true), n: 0, tab: "graf", pag: 1 };          // pag = página abierta en "Datos"
 }
 // El gráfico recortado según el panel. Cada serie conserva su color.
 function vistaDe(g, est) {
@@ -389,12 +389,22 @@ function spreadHtml(v) {
     <div class="g-sp-f">${caja(pri, "Inicio")}${real !== pri ? caja(real, "Último dato") : ""}${caja(fut, "Escenario", " esc")}</div>
     ${cambio == null ? "" : `<span class="g-km">${cambio >= 0 ? "Se amplió" : "Se redujo"} ${fmtSpread(Math.abs(cambio), v).replace(/^\+/, "")} desde ${esc(v.etiquetas[pri])}</span>`}</div>`;
 }
-// Tabla con los mismos datos que muestra el gráfico
-function tablaHtml(v) {
+// Tabla con los mismos datos que muestra el gráfico, de FILAS_DATOS en FILAS_DATOS.
+// Si el gráfico es por fechas (tiene selector de periodo), va primero lo más reciente.
+const FILAS_DATOS = 10;
+function tablaHtml(v, pag = 1) {
+  const total = v.etiquetas.length, paginas = Math.max(1, Math.ceil(total / FILAS_DATOS));
+  pag = Math.min(Math.max(1, pag), paginas);
+  const desde = (pag - 1) * FILAS_DATOS, hasta = Math.min(desde + FILAS_DATOS, total), quedan = Math.min(FILAS_DATOS, total - hasta);
+  const orden = v.etiquetas.map((_, i) => i);
+  if (v.periodo && !v.proyeccion) orden.reverse();
   const series = v.series.slice(0, TIPOS[v.tipo].una ? 1 : MAX_SERIES), sp = v.spreadDatos;
   return `<table><thead><tr><th scope="col"></th>${series.map(s => `<th scope="col">${esc(s.nombre)}</th>`).join("")}${sp ? `<th scope="col">Spread</th>` : ""}</tr></thead><tbody>`
-    + v.etiquetas.map((e, i) => `<tr><th scope="row">${esc(e)}${v.proyeccion && i >= v.etiquetas.indexOf(v.proyeccion) && v.etiquetas.indexOf(v.proyeccion) >= 0 ? " (esc.)" : ""}</th>${series.map(s => `<td>${fmt(s.datos[i], v)}</td>`).join("")}${sp ? `<td>${sp[i] == null ? "–" : fmtSpread(sp[i], v)}</td>` : ""}</tr>`).join("")
-    + `</tbody></table>`;
+    + orden.map((i, k) => `<tr${k >= desde && k < hasta ? "" : " hidden"}><th scope="row">${esc(v.etiquetas[i])}${v.proyeccion && i >= v.etiquetas.indexOf(v.proyeccion) && v.etiquetas.indexOf(v.proyeccion) >= 0 ? " (esc.)" : ""}</th>${series.map(s => `<td>${fmt(s.datos[i], v)}</td>`).join("")}${sp ? `<td>${sp[i] == null ? "–" : fmtSpread(sp[i], v)}</td>` : ""}</tr>`).join("")
+    + `</tbody></table>`
+    + (paginas > 1 ? `<div class="g-pag"><button type="button" data-gpag="-1"${pag === 1 ? " disabled" : ""}>‹ Anteriores</button>`
+      + `<span aria-live="polite">${desde + 1} a ${hasta} de ${total}</span>`
+      + `<button type="button" data-gpag="1"${quedan <= 0 ? " disabled" : ""}>Siguientes${quedan > 0 ? " " + quedan : ""} ›</button></div>` : "");
 }
 // Caja completa de un gráfico. El dibujo se hace cuando entra en pantalla.
 function htmlGrafico(g, i) {
@@ -585,7 +595,7 @@ function actualizar(fig) {
   const v = vistaDe(fig._g, fig._est);
   const kp = fig.querySelector(".g-kpis"); if (kp) kp.innerHTML = cifrasHtml(v);
   const sp = fig.querySelector(".g-sp-hueco"); if (sp) sp.innerHTML = spreadHtml(v);
-  fig.querySelector(".g-tabla").innerHTML = tablaHtml(v);
+  fig.querySelector(".g-tabla").innerHTML = tablaHtml(v, fig._est.pag);
   const ch = fig._chart; if (!ch) return;
   const cfg = configGrafico(v, true, fig.clientWidth);
   ch.data.labels = cfg.data.labels;
@@ -609,7 +619,7 @@ new MutationObserver(redibujarTodo).observe(raiz, { attributes: true, attributeF
 let zoom = null;
 document.addEventListener("click", e => {
   const fig = e.target.closest(".graf");
-  const sel = e.target.closest("[data-gsel]"), per = e.target.closest("[data-gper]"), tab = e.target.closest("[data-gtab]");
+  const sel = e.target.closest("[data-gsel]"), per = e.target.closest("[data-gper]"), tab = e.target.closest("[data-gtab]"), pag = e.target.closest("[data-gpag]");
   if (fig && sel) {
     const k = +sel.dataset.gsel, est = fig._est;
     if (fig._g.selector === "uno") est.sel = est.sel.map((_, i) => i === k);
@@ -617,9 +627,15 @@ document.addEventListener("click", e => {
     fig.querySelectorAll("[data-gsel]").forEach(b => b.setAttribute("aria-pressed", est.sel[+b.dataset.gsel]));
     actualizar(fig);
   } else if (fig && per) {
-    fig._est.n = +per.dataset.gper;
+    fig._est.n = +per.dataset.gper; fig._est.pag = 1;
     fig.querySelectorAll("[data-gper]").forEach(b => b.setAttribute("aria-pressed", b === per));
     actualizar(fig);
+  } else if (fig && pag) {
+    // Anteriores o siguientes 10 datos: cambia solo la tabla de este gráfico
+    const zona = fig.querySelector(".g-tabla"), mover = pag.dataset.gpag;
+    fig._est.pag += +mover;
+    zona.innerHTML = tablaHtml(vistaDe(fig._g, fig._est), fig._est.pag);
+    (zona.querySelector(`[data-gpag="${mover}"]:not(:disabled)`) || zona.querySelector("[data-gpag]:not(:disabled)"))?.focus({ preventScroll: true });
   } else if (fig && tab) {
     const datos = tab.dataset.gtab === "datos";
     fig.querySelectorAll("[data-gtab]").forEach(b => b.setAttribute("aria-selected", b === tab));

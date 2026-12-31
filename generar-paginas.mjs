@@ -9,6 +9,7 @@
      noticias/index.html           la lista de todas las noticias
      acciones/slu/index.html       una página por acción, con precio y datos
      mercados/, economia/, ...     una página por sección del menú
+     economia/noticias/, .../2/    todas las noticias de cada sección, por páginas
      quienes-somos/index.html      la página "Quiénes somos", si ya la publicaste
      sitemap.xml y robots.txt      el mapa del sitio para los buscadores
      404.html                      aviso cuando un enlace no existe
@@ -40,9 +41,9 @@ const escribir = (ruta, texto) => {
   fs.writeFileSync(destino, texto);
 };
 
-// Agrega la versión a graficos.js y graficos.css (?v=...), para que el navegador de los
+// Agrega la versión a graficos.js, graficos.css, historial.js y ordenes.js (?v=...), para que el navegador de los
 // lectores no use una copia vieja guardada cuando esos archivos cambian.
-const conVersion = html => html.replace(/((?:src|href)="(?:\.\.\/)?)(graficos\.(?:js|css))"/g, (todo, antes, archivo) => {
+const conVersion = html => html.replace(/((?:src|href)="(?:\.\.\/)?)(graficos\.(?:js|css)|(?:historial|ordenes)\.js)"/g, (todo, antes, archivo) => {
   const ruta = path.join(ORIGEN, archivo);
   return fs.existsSync(ruta) ? `${antes}${archivo}?v=${createHash("sha1").update(fs.readFileSync(ruta)).digest("hex").slice(0, 8)}"` : todo;
 });
@@ -261,6 +262,11 @@ const TEXTOS = {
   "internacional": ["Internacional: noticias económicas del mundo", "Noticias económicas internacionales y su efecto en Ecuador."],
   "opinion": ["Opinión: análisis de economía y finanzas", "Columnas y análisis sobre economía, empresas y finanzas de Ecuador."]
 };
+// Cuántas noticias van en la sección y en cada página de la lista: se leen de index.html (5.10)
+const numero = (nombre, plan) => Number(plantilla.match(new RegExp(`const ${nombre} = (\\d+)`))?.[1]) || plan;
+const enSeccion = x => x.esMercados ? numero("NOTAS_EN_MERCADOS", 3) : numero("NOTAS_EN_SECCION", 6), POR_PAGINA = numero("NOTAS_POR_PAGINA", 8);
+const deSeccion = s => slug(s) === "internacional" ? "internacionales" : "de " + s.toLowerCase();
+const LISTAS = [];                                                     // para el mapa del sitio
 const SECCIONES = SECS.filter(s => s !== "Portada" && slug(s)).map(s => {
   const notas = NOTICIAS.filter(n => n.s === s), esMercados = slug(s) === "mercados";
   return { s, id: slug(s), url: `${SITIO}/${slug(s)}/`, notas, esMercados, conDatos: notas.length > 0 || (esMercados && ACCIONES.length > 0) };
@@ -276,10 +282,28 @@ for (const x of SECCIONES) {
   escribir(`${x.id}/index.html`, pagina({
     info: { tipo: "seccion", seccion: x.s }, titulo: `${titulo} | ${NOMBRE}`, descripcion, url: x.url, imagen: SITIO + "/img/compartir.png", indexar: x.conDatos,
     datos: { "@context": "https://schema.org", "@type": "CollectionPage", name: titulo, description: descripcion, url: x.url, inLanguage: "es-EC", publisher: editor },
-    contenido: `<div class="blkh"><h2>${esc(x.s)}</h2></div><div class="grid">${x.notas.map(n =>
+    contenido: `<div class="blkh"><h2>${esc(x.s)}</h2></div><div class="grid seis">${x.notas.slice(0, enSeccion(x)).map(n =>
       `<a class="card" href="/noticias/${n.id}/"><div><span class="kick">${esc(n.s)}</span> <span class="by">· ${esc(n.a)} · ${esc(fechaCorta(n.f))}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p></a>`).join("")}</div>${
+      x.notas.length ? `<div class="masn"><a class="btn" href="/${x.id}/noticias/">${x.esMercados ? "Consultar más" : "Más"} noticias ${esc(deSeccion(x.s))} →</a></div>` : ""}${
       x.esMercados ? `<h2>Acciones, fondos y fideicomisos</h2><ul>${ACCIONES.map(a => `<li><a href="/acciones/${a.id}/">${esc(a.nombre)} (${esc(a.codigo)})</a>: ${esc(precio(a.cierre))}</li>`).join("")}</ul>` : ""}`
   }));
+
+  // Todas las noticias de la sección: /economia/noticias/, /economia/noticias/2/, ...
+  if (!x.notas.length) continue;
+  const total = Math.ceil(x.notas.length / POR_PAGINA), rutaPagina = n => `/${x.id}/noticias/${n > 1 ? n + "/" : ""}`;
+  for (let n = 1; n <= total; n++) {
+    const url = SITIO + rutaPagina(n), nombre = `Noticias ${deSeccion(x.s)}${n > 1 ? `, página ${n}` : ""}`;
+    const notas = x.notas.slice((n - 1) * POR_PAGINA, n * POR_PAGINA);
+    const texto = `Todas las noticias ${deSeccion(x.s)} publicadas en ${NOMBRE}, de la más reciente a la más antigua${n > 1 ? ` (página ${n} de ${total})` : ""}.`;
+    LISTAS.push([url, notas[0].f]);
+    escribir(`${rutaPagina(n).slice(1)}index.html`, pagina({
+      info: { tipo: "lista", seccion: x.s, n }, titulo: `${nombre} | ${NOMBRE}`, descripcion: texto, url, imagen: SITIO + "/img/compartir.png",
+      datos: { "@context": "https://schema.org", "@type": "CollectionPage", name: nombre, description: texto, url, inLanguage: "es-EC", publisher: editor },
+      contenido: `<a class="volver" href="/${x.id}/">← Volver a ${esc(x.s)}</a><div class="blkh"><h2>Todas las noticias ${esc(deSeccion(x.s))}</h2></div><ul class="arcl">${notas.map(a =>
+        `<li><a href="/noticias/${a.id}/"><span class="fe">${esc(fechaCorta(a.f))}</span><div><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p></div></a></li>`).join("")}</ul><p>${
+        Array.from({ length: total }, (_, i) => `<a href="${rutaPagina(i + 1)}">Página ${i + 1}</a>`).join(" · ")}</p>`
+    }));
+  }
 }
 // /acciones/ (sin código) lleva a la sección Mercados, que tiene la lista completa
 if (ACCIONES.length) escribir("acciones/index.html", `<!DOCTYPE html>
@@ -366,7 +390,7 @@ escribir("noticias/index.html", pagina({
 const direccion = (url, f) => `  <url><loc>${esc(url)}</loc>${f ? `<lastmod>${f}</lastmod>` : ""}</url>`;
 escribir("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...(hayQuienes ? [direccion(SITIO + "/quienes-somos/")] : []), ...SECCIONES.filter(x => x.conDatos).map(x => direccion(x.url, x.f)),
+${[direccion(SITIO + "/"), direccion(SITIO + "/noticias/"), ...(hayQuienes ? [direccion(SITIO + "/quienes-somos/")] : []), ...SECCIONES.filter(x => x.conDatos).map(x => direccion(x.url, x.f)), ...LISTAS.map(([url, f]) => direccion(url, f)),
   ...NOTICIAS.map(n => direccion(urlDe(n), n.f)), ...ACCIONES.filter(x => x.conDatos).map(x => direccion(urlAccion(x), x.f))].join("\n")}
 </urlset>
 `);
