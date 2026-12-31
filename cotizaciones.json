@@ -1,11 +1,11 @@
 {
-  "fecha": "2026-12-30",
+  "fecha": "2026-12-31",
   "acciones": [
     {
       "codigo": "SLU",
       "empresa": "Corporación Favorita",
-      "cierre": 2.15,
-      "anterior": 2.12,
+      "cierre": 2.12,
+      "anterior": 2.15,
       "monto": 53445.12
     },
     {
@@ -26,7 +26,7 @@
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
       "cierre": 3,
-      "anterior": 2.83,
+      "anterior": 3,
       "monto": 91923.3
     },
     {

@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-30",
+  "fecha": "2026-12-31",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -48,7 +48,7 @@
       "nominal": 1,
       "ruedasUIO": 23,
       "precioUIO": 2.34,
-      "ruedasGYE": 13,
+      "ruedasGYE": 14,
       "precioGYE": 2.34,
       "cierre": 2.34,
       "vpp": 1.3675,
@@ -74,11 +74,11 @@
       "nominal": 1,
       "ruedasUIO": 56,
       "precioUIO": 3,
-      "ruedasGYE": 48,
-      "precioGYE": 3,
+      "ruedasGYE": 49,
+      "precioGYE": 3.02,
       "cierre": 3,
       "vpp": 1.4252,
-      "anterior": 2.83
+      "anterior": 3
     },
     {
       "codigo": "MCH",
@@ -98,7 +98,7 @@
       "emisor": "BANCO PICHINCHA",
       "tipo": "Ordinaria",
       "nominal": 100,
-      "ruedasUIO": 46,
+      "ruedasUIO": 47,
       "precioUIO": 195,
       "ruedasGYE": 9,
       "precioGYE": 195,
@@ -163,13 +163,13 @@
       "emisor": "BOLSA DE VALORES DE QUITO BVQ SOCIEDAD ANÓNIMA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 22,
-      "precioUIO": 4.2,
+      "ruedasUIO": 23,
+      "precioUIO": 4.28,
       "ruedasGYE": 1,
       "precioGYE": 4.05,
-      "cierre": 4.2,
+      "cierre": 4.28,
       "vpp": 1.7386,
-      "anterior": 4.21
+      "anterior": 4.2
     },
     {
       "codigo": "BRI",
@@ -332,13 +332,13 @@
       "emisor": "CORPORACION FAVORITA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 60,
-      "precioUIO": 2.15,
+      "ruedasUIO": 61,
+      "precioUIO": 2.12,
       "ruedasGYE": 38,
       "precioGYE": 2.12,
-      "cierre": 2.15,
+      "cierre": 2.12,
       "vpp": 2.2458,
-      "anterior": 2.12
+      "anterior": 2.15
     },
     {
       "codigo": "AFR",
@@ -553,11 +553,11 @@
       "emisor": "INDUSTRIAS ALES",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 1,
-      "precioUIO": 0.44,
+      "ruedasUIO": 2,
+      "precioUIO": 0.75,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 0.44,
+      "cierre": 0.75,
       "vpp": 1.3691,
       "anterior": 0.44
     },
@@ -934,11 +934,11 @@
       "nominal": 100,
       "ruedasUIO": 4,
       "precioUIO": 101.19,
-      "ruedasGYE": 19,
-      "precioGYE": 100.99,
-      "cierre": 100.99,
+      "ruedasGYE": 20,
+      "precioGYE": 101.99,
+      "cierre": 101.99,
       "vpp": 109.5678,
-      "anterior": 101.44
+      "anterior": 100.99
     },
     {
       "codigo": "ETF",
@@ -1172,7 +1172,7 @@
       "precioGYE": null,
       "cierre": 1.012395,
       "vpp": null,
-      "anterior": 1.009242
+      "anterior": 1.012395
     }
   ]
 }
