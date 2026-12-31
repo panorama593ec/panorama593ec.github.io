@@ -1,222 +1,165 @@
 {
   "fuente": "Reporte diario de la Bolsa de Valores de Quito.",
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-31",
   "resumen": [
     {
       "nombre": "Renta Fija",
-      "bvq": 174242.09,
-      "total": 184762.73
+      "bvq": 2841.83,
+      "total": 3835.21
     },
     {
       "nombre": "Sector Privado",
-      "bvq": 70040.28,
-      "total": 74067.92
+      "bvq": 1296.14,
+      "total": 2150.04
     },
     {
       "nombre": "Sector Público",
-      "bvq": 104201.81,
-      "total": 110694.81
+      "bvq": 1545.69,
+      "total": 1685.17
     },
     {
       "nombre": "Renta Variable",
-      "bvq": 405.97,
-      "total": 718.98
+      "bvq": 85.63,
+      "total": 200.83
     },
     {
       "nombre": "TOTAL",
-      "bvq": 174648.06,
-      "total": 185481.71
+      "bvq": 2927.46,
+      "total": 4036.04
     }
   ],
   "tiposFija": [
     {
-      "valor": "NOTAS DEL TESORO",
-      "monto": 73014308.38
-    },
-    {
       "valor": "PAPEL COMERCIAL CERO CUPON",
-      "monto": 57981091.69
+      "monto": 1207866.55
     },
     {
       "valor": "BONOS DEL ESTADO",
-      "monto": 16166513.67
+      "monto": 915142.85
     },
     {
       "valor": "NOTAS DE CREDITO",
-      "monto": 7995951.96
-    },
-    {
-      "valor": "CERTIFICADOS DE INVERSION.",
-      "monto": 7000000
-    },
-    {
-      "valor": "CERTIFICADO DE DEPOSITO",
-      "monto": 6836265.07
-    },
-    {
-      "valor": "CERTIFICADOS DE INVERSION",
-      "monto": 2668732.71
+      "monto": 630545.8
     },
     {
       "valor": "OBLIGACIONES",
-      "monto": 1269851.54
-    },
-    {
-      "valor": "CERTIFICADO DE INVERSION L/P",
-      "monto": 1075415.45
-    },
-    {
-      "valor": "VALORES DE CONTENIDO CREDITICIO",
-      "monto": 198916.82
-    },
-    {
-      "valor": "NOTAS DE CREDITO ISD",
-      "monto": 25034.15
-    },
-    {
-      "valor": "CERTIFICADO DE DEPOSITO L/P",
-      "monto": 10009.96
+      "monto": 88273.91
     }
   ],
   "tiposVariable": [
     {
       "valor": "ACCIONES",
-      "monto": 204632.03
-    },
-    {
-      "valor": "CUOTAS DE PARTICIPACION",
-      "monto": 201334
+      "monto": 85630.38
     }
   ],
   "acciones": [
     {
-      "emisor": "BANCO BOLIVARIANO C.A.",
-      "codigo": "BLD",
-      "monto": 32947.2,
-      "cantidad": 14080,
-      "precio": 2.34
+      "emisor": "BANCO PICHINCHA C.A.",
+      "codigo": "PCD",
+      "monto": 53015,
+      "cantidad": 277,
+      "precio": 195
     },
     {
-      "emisor": "BANCO DE LA PRODUCCION S.A . PRODUBANCO",
-      "codigo": "PRE",
-      "monto": 14810.16,
-      "cantidad": 6722,
-      "precio": 2.2032
-    },
-    {
-      "emisor": "BANCO GUAYAQUIL S.A.",
-      "codigo": "GYL",
-      "monto": 91923.3,
-      "cantidad": 31929,
-      "precio": 2.83
-    },
-    {
-      "emisor": "CERVECERIA NACIONAL CN S A",
-      "codigo": "CNC",
-      "monto": 168,
-      "cantidad": 3,
-      "precio": 56
+      "emisor": "BOLSA DE VALORES DE QUITO",
+      "codigo": "BVQ",
+      "monto": 13583,
+      "cantidad": 3190,
+      "precio": 4.28
     },
     {
       "emisor": "CORPORACION FAVORITA C.A.",
       "codigo": "SLU",
-      "monto": 53445.12,
-      "cantidad": 25208,
-      "precio": 2.1202
+      "monto": 15844.88,
+      "cantidad": 7474,
+      "precio": 2.12
     },
     {
-      "emisor": "CRIDESA",
-      "codigo": "CRS",
-      "monto": 11118.25,
-      "cantidad": 1555,
-      "precio": 7.15
-    },
-    {
-      "emisor": "HOLCIM ECUADOR S.A.",
-      "codigo": "HLE",
-      "monto": 220,
-      "cantidad": 4,
-      "precio": 55
+      "emisor": "INDUSTRIAS ALES",
+      "codigo": "IND",
+      "monto": 3187.5,
+      "cantidad": 4250,
+      "precio": 0.75
     }
   ],
   "rendimiento": [
     {
-      "emisor": "NATLUK SA",
+      "emisor": "ARTES GRAFICAS SENEFELDER C A",
+      "valor": "OBLIGACIONES",
+      "precio": null,
+      "tea": 0.114621,
+      "plazo": 1580,
+      "monto": null
+    },
+    {
+      "emisor": "ARTES GRAFICAS SENEFELDER C A",
       "valor": "PAPEL COMERCIAL CERO CUPON",
       "precio": null,
-      "tea": 0.100013,
-      "plazo": 359,
+      "tea": 0.087003,
+      "plazo": 161,
       "monto": null
     },
     {
       "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
       "valor": "BONOS DEL ESTADO",
       "precio": null,
-      "tea": 0.096524,
-      "plazo": 2517,
+      "tea": 0.084614,
+      "plazo": 1021,
       "monto": null
     },
     {
-      "emisor": "SUPERDEPORTE S.A.",
-      "valor": "OBLIGACIONES",
+      "emisor": "AZZORTI VENTA DIRECTA SA",
+      "valor": "PAPEL COMERCIAL CERO CUPON",
       "precio": null,
-      "tea": 0.092025,
-      "plazo": 1767,
-      "monto": null
-    },
-    {
-      "emisor": "CARTIMEX S.A.",
-      "valor": "OBLIGACIONES",
-      "precio": null,
-      "tea": 0.090413,
-      "plazo": 1379,
+      "tea": 0.082573,
+      "plazo": 75,
       "monto": null
     }
   ],
   "mayorMonto": [
     {
-      "emisor": "BANCO PICHINCHA C.A.",
-      "valor": "PAPEL COMERCIAL CERO CUPON",
-      "precio": 99.7638,
-      "tea": 0.027848,
-      "plazo": 31,
-      "monto": 56865339.72
-    },
-    {
-      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
-      "valor": "NOTAS DEL TESORO",
-      "precio": 99.5576,
-      "tea": 0.026077,
-      "plazo": 62,
-      "monto": 34845171.29
-    },
-    {
-      "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
-      "valor": "NOTAS DEL TESORO",
-      "precio": 99.3049,
-      "tea": 0.028295,
-      "plazo": 90,
-      "monto": 34756703.08
-    },
-    {
       "emisor": "MIN DE DESARROLLO ECONOMICO Y PRODUCTIVO",
       "valor": "BONOS DEL ESTADO",
-      "precio": 100,
-      "tea": 0.085405,
-      "plazo": 2258,
-      "monto": 10000000
+      "precio": 100.0001,
+      "tea": 0.073238,
+      "plazo": 567,
+      "monto": 890000.5
+    },
+    {
+      "emisor": "INTEROC S A",
+      "valor": "PAPEL COMERCIAL CERO CUPON",
+      "precio": 98.117,
+      "tea": 0.049733,
+      "plazo": 141,
+      "monto": 637760.32
+    },
+    {
+      "emisor": "SERVICIO DE RENTAS INTERNAS",
+      "valor": "NOTAS DE CREDITO",
+      "precio": 97.7,
+      "tea": 0,
+      "plazo": 0,
+      "monto": 195400
+    },
+    {
+      "emisor": "SERVICIO DE RENTAS INTERNAS",
+      "valor": "NOTAS DE CREDITO",
+      "precio": 96.7,
+      "tea": 0,
+      "plazo": 0,
+      "monto": 188436.28
     }
   ],
   "indices": [
     {
       "nombre": "ECUINDEX",
-      "valor": 1911.9234,
+      "valor": 1913.3609,
       "varDia": -0.001073,
       "varSemana": -0.000845
     },
     {
       "nombre": "Financiero",
-      "valor": 1860.6355,
+      "valor": 1863.1112,
       "varDia": -0.001919,
       "varSemana": -0.00151
     },
@@ -234,15 +177,15 @@
     },
     {
       "nombre": "IVQ",
-      "valor": 461.0005,
-      "varDia": 0.685169,
-      "varSemana": 1.522046
+      "valor": 7.5074,
+      "varDia": -0.963074,
+      "varSemana": -0.874286
     },
     {
       "nombre": "IRRF",
-      "valor": 81.8096,
-      "varDia": -0.063906,
-      "varSemana": -0.151856
+      "valor": 84.8305,
+      "varDia": 0.022713,
+      "varSemana": -0.055393
     }
   ],
   "historialIndices": {
@@ -314,6 +257,14 @@
       [
         "2026-12-29",
         1911.9234
+      ],
+      [
+        "2026-12-30",
+        1914.2479
+      ],
+      [
+        "2026-12-31",
+        1913.3609
       ]
     ],
     "Financiero": [
@@ -384,6 +335,14 @@
       [
         "2026-12-29",
         1860.6355
+      ],
+      [
+        "2026-12-30",
+        1860.6355
+      ],
+      [
+        "2026-12-31",
+        1863.1112
       ]
     ],
     "Industrial": [
@@ -453,6 +412,14 @@
       ],
       [
         "2026-12-29",
+        1863.8881
+      ],
+      [
+        "2026-12-30",
+        1863.8881
+      ],
+      [
+        "2026-12-31",
         1863.8881
       ]
     ],
@@ -524,6 +491,14 @@
       [
         "2026-12-29",
         1758.8241
+      ],
+      [
+        "2026-12-30",
+        1768.319
+      ],
+      [
+        "2026-12-31",
+        1758.8241
       ]
     ],
     "IVQ": [
@@ -594,6 +569,14 @@
       [
         "2026-12-29",
         461.0005
+      ],
+      [
+        "2026-12-30",
+        203.31
+      ],
+      [
+        "2026-12-31",
+        7.5074
       ]
     ],
     "IRRF": [
@@ -664,6 +647,14 @@
       [
         "2026-12-29",
         81.8096
+      ],
+      [
+        "2026-12-30",
+        82.9466
+      ],
+      [
+        "2026-12-31",
+        84.8305
       ]
     ]
   }
