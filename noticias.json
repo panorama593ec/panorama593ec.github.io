@@ -1169,5 +1169,59 @@
         "pie": "Fuente: Facebook Metaltronic Group"
       }
     ]
+  },
+  {
+    "seccion": "Economía",
+    "titulo": "Economía de Ecuador 2026: empleo, exportaciones y crédito crecen al cierre del año, según el Gobierno",
+    "entradilla": "El empleo adecuado llegó a 41,3%, las exportaciones subieron 11,5% y las reservas alcanzaron US$ 11.602 millones. Estas son las cifras del balance oficial.",
+    "autor": "Sebastián Avilés",
+    "fecha": "2026-12-30",
+    "principal": true,
+    "imagen": "/img/economia-de-ecuador-2026-empleo-exportac-myay61m6-portada.jpg",
+    "pie": "Cámara Marítima del Ecuador",
+    "texto": "Ecuador cierra 2026 con más empleo adecuado, mayores exportaciones y un aumento del crédito, según el balance difundido por el Ministerio de Desarrollo Económico y Productivo. El Gobierno atribuye estos resultados a sus políticas económicas.\n\n### Crecimiento y empleo\n\nLa economía creció **5,3%** en el tercer trimestre de 2026 frente al mismo período de 2025, [impulsada por las exportaciones](/noticias/la-economia-de-ecuador-crecio-5-3-en-el-tercer-trimestre-de-/). En octubre, el Indicador Mensual de Actividad Económica (IMAEc) registró un alza interanual más moderada, de 1,8%.\n\nEn el mercado laboral, estos fueron los cambios entre noviembre de 2025 y noviembre de 2026:\n\n- **Empleo adecuado:** [subió de 36,3% a 41,3%](/noticias/el-empleo-adecuado-sube-a-41-3-en-noviembre-de-2026-y-el-sub/), cinco puntos porcentuales más.\n- **Subempleo:** bajó de 18,7% a 14,2%, es decir, 4,5 puntos menos.\n\n### Ventas e inflación\n\nLas ventas totales sumaron **US$ 274.504 millones** entre enero y noviembre, 13,8% más que los US$ 241.118 millones del mismo período de 2025. El Ministerio interpreta esta alza como un mayor dinamismo del consumo. El consumo de los hogares, que el Banco Central mide por separado, creció 1,4% interanual en el tercer trimestre.\n\nLa inflación anual fue de [2% en noviembre](/noticias/la-inflacion-anual-de-ecuador-sube-a-2-00-en-noviembre-de-20/). El Gobierno la presenta como la más baja de Sudamérica, y en la [comparación regional de Bloomberg Línea](https://www.bloomberglinea.com/latinoamerica/asi-cerro-la-inflacion-de-noviembre-2026-en-america-latina-de-mexico-a-argentina/) Ecuador aparece por debajo de Paraguay (2,2%), Uruguay (5,04%) y Perú (6,27%).\n\n[[imagen 1]]\n\n### Exportaciones\n\nEntre enero y octubre de 2026, las ventas al exterior crecieron en sus principales categorías:\n\n- **Exportaciones totales:** US$ 34.024,4 millones, 11,5% más que en 2025.\n- **No petroleras:** US$ 25.602 millones, un alza de 6,8%.\n- **No tradicionales:** US$ 6.343 millones, un aumento de 3,5%.\n\nEl balance oficial no menciona las importaciones, que en ese período aumentaron 20,7%. Por eso, el [superávit comercial se redujo 35%](/noticias/exportaciones-de-ecuador-alcanzan-un-record-de-us-34-024-mil/) frente a 2025, hasta US$ 3.282 millones.\n\n[[grafico 1]]\n\n### Crédito y depósitos\n\nLa banca pública otorgó créditos por **US$ 6.792 millones** entre enero y noviembre, 12% más que en el mismo período de 2025. Los recursos se canalizaron a través de BanEcuador, la CFN, el BIESS, el BDE y la CONAFIPS.\n\nEn el sector financiero privado, el Ministerio reportó estas cifras a noviembre de 2026:\n\n- **Depósitos:** US$ 66.009 millones, 11,2% más que un año antes.\n- **Cartera de crédito productivo de la banca:** US$ 27.219 millones, un crecimiento de 13,8%.\n\n### Reservas y liquidez\n\nLas reservas internacionales alcanzaron **US$ 11.602 millones** al 18 de diciembre de 2026, 18,4% más que los US$ 9.795 millones de diciembre de 2025. La liquidez de la economía llegó a US$ 107.331 millones en noviembre, con un aumento interanual de 8,7%.\n\n### Los planes de largo plazo\n\nEl Gobierno también destacó tres iniciativas:\n\n- **Agenda de Crecimiento Ecuador al 2040:** una hoja de ruta para atraer inversiones, fortalecer la producción y promover el empleo.\n- **Taxonomía Verde Nacional:** un proceso, ya iniciado, para definir qué actividades económicas se consideran ambientalmente sostenibles.\n- **Financiamiento sostenible:** para 2026 se fijó una meta de entre US$ 300 millones y US$ 450 millones, con un escenario deseable de US$ 900 millones. El comunicado no indica cuánto se ha movilizado.\n\n[[imagen 2]]\n\nFuentes: Ministerio de Desarrollo Económico y Productivo, Banco Central del Ecuador, Bloomberg Línea.",
+    "imagenes": [
+      {
+        "src": "/img/economia-de-ecuador-2026-empleo-exportac-myay61m6-1.jpg",
+        "alt": "Crecimiento de ventas en Ecuador",
+        "pie": ""
+      },
+      {
+        "src": "/img/economia-de-ecuador-2026-empleo-exportac-myay61m6-2.jpg",
+        "alt": "Agenda de Crecimiento Ecuador al 2040",
+        "pie": ""
+      }
+    ],
+    "graficos": [
+      {
+        "tipo": "combinado",
+        "titulo": "Exportaciones entre Enero y Octubre",
+        "subtitulo": "Exportaciones en millones de dólares",
+        "fuente": "",
+        "formato": "moneda",
+        "decimales": 1,
+        "unidad": "millones",
+        "periodo": false,
+        "selector": "",
+        "kpis": false,
+        "etiquetas": [
+          "Exportaciones Totales",
+          "Exportaciones no Petroleras",
+          "Exportaciones no Tradicionales"
+        ],
+        "series": [
+          {
+            "nombre": "Exportaciones",
+            "color": "#1478b8",
+            "datos": [
+              34024.4,
+              25602,
+              6343
+            ],
+            "tipo": "barra"
+          }
+        ]
+      }
+    ]
   }
 ]
