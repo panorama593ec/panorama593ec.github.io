@@ -1,11 +1,11 @@
 {
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-30",
   "acciones": [
     {
       "codigo": "SLU",
       "empresa": "Corporación Favorita",
-      "cierre": 2.12,
-      "anterior": 2.11,
+      "cierre": 2.15,
+      "anterior": 2.12,
       "monto": 53445.12
     },
     {
@@ -25,15 +25,15 @@
     {
       "codigo": "GYL",
       "empresa": "Banco Guayaquil",
-      "cierre": 2.83,
-      "anterior": 3,
+      "cierre": 3,
+      "anterior": 2.83,
       "monto": 91923.3
     },
     {
       "codigo": "PRE",
       "empresa": "Produbanco",
       "cierre": 2.2,
-      "anterior": 2.16,
+      "anterior": 2.2,
       "monto": 14810.16
     },
     {
@@ -47,7 +47,7 @@
       "codigo": "BLD",
       "empresa": "Banco Bolivariano",
       "cierre": 2.34,
-      "anterior": 2.35,
+      "anterior": 2.34,
       "monto": 32947.2
     },
     {

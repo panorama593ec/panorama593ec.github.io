@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-30",
   "fuente": "Vector de precios de renta variable de las bolsas de valores de Quito y Guayaquil (trimestre móvil).",
   "acciones": [
     {
@@ -46,13 +46,13 @@
       "emisor": "BANCO BOLIVARIANO",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 22,
+      "ruedasUIO": 23,
       "precioUIO": 2.34,
       "ruedasGYE": 13,
       "precioGYE": 2.34,
       "cierre": 2.34,
       "vpp": 1.3675,
-      "anterior": 2.35
+      "anterior": 2.34
     },
     {
       "codigo": "SGC",
@@ -73,12 +73,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 56,
-      "precioUIO": 2.83,
-      "ruedasGYE": 49,
+      "precioUIO": 3,
+      "ruedasGYE": 48,
       "precioGYE": 3,
-      "cierre": 2.83,
+      "cierre": 3,
       "vpp": 1.4252,
-      "anterior": 3
+      "anterior": 2.83
     },
     {
       "codigo": "MCH",
@@ -117,7 +117,7 @@
       "precioGYE": 2.21,
       "cierre": 2.2,
       "vpp": 1.3233,
-      "anterior": 2.16
+      "anterior": 2.2
     },
     {
       "codigo": "SLA",
@@ -163,11 +163,11 @@
       "emisor": "BOLSA DE VALORES DE QUITO BVQ SOCIEDAD ANÓNIMA",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 21,
-      "precioUIO": 4.21,
+      "ruedasUIO": 22,
+      "precioUIO": 4.2,
       "ruedasGYE": 1,
       "precioGYE": 4.05,
-      "cierre": 4.21,
+      "cierre": 4.2,
       "vpp": 1.7386,
       "anterior": 4.21
     },
@@ -228,7 +228,7 @@
       "emisor": "CERVECERIA NACIONAL CN S.A.",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 27,
+      "ruedasUIO": 26,
       "precioUIO": 55,
       "ruedasGYE": 9,
       "precioGYE": 55,
@@ -333,12 +333,12 @@
       "tipo": "Ordinaria",
       "nominal": 1,
       "ruedasUIO": 60,
-      "precioUIO": 2.12,
+      "precioUIO": 2.15,
       "ruedasGYE": 38,
       "precioGYE": 2.12,
-      "cierre": 2.12,
+      "cierre": 2.15,
       "vpp": 2.2458,
-      "anterior": 2.11
+      "anterior": 2.12
     },
     {
       "codigo": "AFR",
@@ -709,7 +709,7 @@
       "emisor": "MUTUALISTA PICHINCHA - CERT. DE APORTACION",
       "tipo": "Certificado de aportación",
       "nominal": 100,
-      "ruedasUIO": 19,
+      "ruedasUIO": 18,
       "precioUIO": 94.49,
       "ruedasGYE": 2,
       "precioGYE": null,
@@ -787,7 +787,7 @@
       "emisor": "SOCIEDAD AGRICOLA E IND. SAN CARLOS",
       "tipo": "Ordinaria",
       "nominal": 1,
-      "ruedasUIO": 5,
+      "ruedasUIO": 4,
       "precioUIO": 0.45,
       "ruedasGYE": 1,
       "precioGYE": null,
@@ -935,8 +935,8 @@
       "ruedasUIO": 4,
       "precioUIO": 101.19,
       "ruedasGYE": 19,
-      "precioGYE": 101.44,
-      "cierre": 101.44,
+      "precioGYE": 100.99,
+      "cierre": 100.99,
       "vpp": 109.5678,
       "anterior": 101.44
     },
@@ -945,7 +945,7 @@
       "emisor": "FONDO DE INVERSIÓN COTIZADO FIDUCIA ETF",
       "tipo": "Fondo de inversión",
       "nominal": 1,
-      "ruedasUIO": 34,
+      "ruedasUIO": 33,
       "precioUIO": 1.076046,
       "ruedasGYE": 3,
       "precioGYE": 1.074793,
@@ -1075,13 +1075,13 @@
       "emisor": "FONDO DE INVERSIÓN COLECTIVO ATLAS",
       "tipo": "Fondo de inversión",
       "nominal": 100,
-      "ruedasUIO": 40,
+      "ruedasUIO": 39,
       "precioUIO": 110.32,
       "ruedasGYE": 0,
       "precioGYE": null,
       "cierre": 110.32,
       "vpp": null,
-      "anterior": 110.13
+      "anterior": 110.32
     },
     {
       "codigo": "FIV",
@@ -1116,11 +1116,11 @@
       "nominal": 100,
       "ruedasUIO": 0,
       "precioUIO": null,
-      "ruedasGYE": 13,
+      "ruedasGYE": 12,
       "precioGYE": 102.39,
       "cierre": 102.39,
       "vpp": null,
-      "anterior": 102.08
+      "anterior": 102.39
     },
     {
       "codigo": "FMO",
@@ -1146,7 +1146,7 @@
       "precioGYE": 100.64,
       "cierre": 100.64,
       "vpp": null,
-      "anterior": 100.32
+      "anterior": 100.64
     },
     {
       "codigo": "FCZ",
@@ -1166,11 +1166,11 @@
       "emisor": "FONDO INVERSION COTIZADO FIDUCIA ECUINDEX",
       "tipo": "Fondo de inversión",
       "nominal": 1,
-      "ruedasUIO": 2,
-      "precioUIO": 1.009242,
+      "ruedasUIO": 3,
+      "precioUIO": 1.012395,
       "ruedasGYE": 0,
       "precioGYE": null,
-      "cierre": 1.009242,
+      "cierre": 1.012395,
       "vpp": null,
       "anterior": 1.009242
     }
